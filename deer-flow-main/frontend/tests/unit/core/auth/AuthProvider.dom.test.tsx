@@ -196,3 +196,28 @@ test("a response whose body completes after an account switch cannot restore the
 
   expect(ctx!.user).toEqual(nextUser);
 });
+
+test("logout navigates to '/' predashboard without useRequireAuth bouncing to /login", async () => {
+  globalThis.fetch = rs.fn(async () =>
+    new Response(null, { status: 204 }),
+  ) as unknown as typeof globalThis.fetch;
+
+  function GuardedProbe() {
+    ctx = useRequireAuth();
+    return null;
+  }
+
+  render(
+    <AuthProvider initialUser={initialUser}>
+      <GuardedProbe />
+    </AuthProvider>,
+  );
+
+  await act(async () => {
+    await ctx!.logout();
+  });
+
+  expect(ctx!.user).toBeNull();
+  expect(push).toHaveBeenCalledTimes(1);
+  expect(push).toHaveBeenCalledWith("/");
+});

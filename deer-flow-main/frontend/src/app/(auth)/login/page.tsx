@@ -84,6 +84,7 @@ export default function LoginPage() {
       redirectPath={redirectPath}
       initialError={initialError}
       skipAnimation={skipAnimation}
+      onExitToSite={() => router.push("/")}
       onAuthSuccess={(authMode, targetPath) => {
         triggerEntryAnimation(authMode);
         router.push(targetPath);

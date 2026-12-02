@@ -1,10 +1,11 @@
+"use client";
+
+import { useParams } from "next/navigation";
+
 import { BuilderWorkspace } from "@/components/app-builder/builder-workspace";
 
-export default async function AppBuilderProjectPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+export default function AppBuilderProjectPage() {
+  const params = useParams<{ id: string }>();
+  const id = typeof params?.id === "string" ? params.id : undefined;
   return <BuilderWorkspace initialProjectId={id} />;
 }

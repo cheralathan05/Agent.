@@ -36,6 +36,9 @@ class ManagedModelProvider:
 
 PROVIDERS = (
     ManagedModelProvider("openai", "OpenAI", "https://api.openai.com/v1"),
+    ManagedModelProvider("google", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai"),
+    ManagedModelProvider("groq", "Groq", "https://api.groq.com/openai/v1"),
+    ManagedModelProvider("openrouter", "OpenRouter", "https://openrouter.ai/api/v1"),
     ManagedModelProvider("anthropic", "Anthropic", "https://api.anthropic.com", "langchain_anthropic:ChatAnthropic", "anthropic-messages", defaults={"max_tokens": 4096}, authentication="x-api-key"),
     ManagedModelProvider("deepseek", "DeepSeek", "https://api.deepseek.com", _DEEPSEEK, endpoint_parameter="api_base"),
     ManagedModelProvider("qwen-cn", "Alibaba Cloud Bailian / Qwen (China)", "https://dashscope.aliyuncs.com/compatible-mode/v1", _DEEPSEEK, endpoint_parameter="api_base"),

@@ -37,5 +37,6 @@ services:
       - key: LUMINA_AI_HOME
         value: /app/backend/.lumina-ai
       # Add at least one LLM provider env var in the Render dashboard (Environment tab):
-      # GEMINI_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, or OLLAMA_BASE_URL.
-      # Or upload your config.yaml under Secret Files (/etc/secrets/config.yaml).
+      # GEMINI_API_KEY / GOOGLE_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY,
+      # DEEPSEEK_API_KEY, OPENROUTER_API_KEY, or OLLAMA_BASE_URL.
+      # Or add a model in the UI under Settings -> Models, or upload config.yaml to /etc/secrets/config.yaml.

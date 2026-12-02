@@ -229,7 +229,10 @@ def _resolve_model_name(requested_model_name: str | None = None, *, app_config: 
     app_config = app_config or get_app_config()
     default_model_name = app_config.models[0].name if app_config.models else None
     if default_model_name is None:
-        raise ValueError("No chat models are configured. Please configure at least one model in config.yaml.")
+        raise ValueError(
+            "No chat models are configured. Add a model in Settings -> Models, or set an LLM API key env var "
+            "(GEMINI_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, DEEPSEEK_API_KEY, OPENROUTER_API_KEY) / config.yaml."
+        )
 
     if requested_model_name and app_config.get_model_config(requested_model_name):
         return requested_model_name

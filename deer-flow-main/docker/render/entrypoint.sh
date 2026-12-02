@@ -18,9 +18,15 @@ if [ ! -f "$LUMINA_AI_CONFIG_PATH" ]; then
     cp /etc/secrets/config.yaml "$LUMINA_AI_CONFIG_PATH"
   elif [ -f /app/config.example.yaml ]; then
     cp /app/config.example.yaml "$LUMINA_AI_CONFIG_PATH"
-    # Auto-wire database and optional LLM providers from environment variables if set.
-    /app/backend/.venv/bin/python - <<'PY'
+  fi
+fi
+
+# Auto-wire database and optional LLM providers from environment variables when
+# config.yaml exists (even if seeded from example or a secrets file with no models).
+if [ -f "$LUMINA_AI_CONFIG_PATH" ]; then
+  /app/backend/.venv/bin/python - <<'PY'
 import os
+import sys
 from pathlib import Path
 import yaml
 
@@ -29,7 +35,7 @@ data = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
 updated = False
 
 database_url = (os.environ.get("DATABASE_URL") or "").strip()
-if database_url:
+if database_url and (data.get("database") or {}).get("backend") != "postgres":
     db_cfg = dict(data.get("database") or {})
     db_cfg["backend"] = "postgres"
     db_cfg["postgres_url"] = "$DATABASE_URL"
@@ -37,54 +43,105 @@ if database_url:
     updated = True
 
 models = list(data.get("models") or [])
+if not models:
+    def _has_env(name: str) -> bool:
+        return bool((os.environ.get(name) or "").strip())
 
-ollama_url = (os.environ.get("OLLAMA_BASE_URL") or "").strip()
-ollama_model = (os.environ.get("OLLAMA_MODEL") or "qwen2.5:0.5b").strip()
-if ollama_url:
-    models.append({
-        "name": "ollama-local",
-        "display_name": f"{ollama_model} (Ollama Tunnel)",
-        "use": "langchain_ollama:ChatOllama",
-        "model": ollama_model,
-        "base_url": ollama_url,
-    })
+    ollama_url = (os.environ.get("OLLAMA_BASE_URL") or "").strip()
+    ollama_model = (os.environ.get("OLLAMA_MODEL") or "qwen2.5:0.5b").strip()
+    if ollama_url:
+        models.append({
+            "name": "ollama-local",
+            "display_name": f"{ollama_model} (Ollama Tunnel)",
+            "use": "langchain_ollama:ChatOllama",
+            "model": ollama_model,
+            "base_url": ollama_url,
+        })
 
-if os.environ.get("GROQ_API_KEY"):
-    models.append({
-        "name": "groq-llama",
-        "display_name": "Llama 3.3 70B (Groq)",
-        "use": "langchain_openai:ChatOpenAI",
-        "model": "llama-3.3-70b-versatile",
-        "api_base": "https://api.groq.com/openai/v1",
-        "api_key": "$GROQ_API_KEY",
-    })
+    if _has_env("GROQ_API_KEY"):
+        groq_model = (os.environ.get("GROQ_MODEL") or "llama-3.3-70b-versatile").strip()
+        models.append({
+            "name": "groq-llama",
+            "display_name": f"{groq_model} (Groq)",
+            "use": "langchain_openai:ChatOpenAI",
+            "model": groq_model,
+            "base_url": "https://api.groq.com/openai/v1",
+            "api_key": "$GROQ_API_KEY",
+        })
 
-if os.environ.get("GEMINI_API_KEY"):
-    models.append({
-        "name": "gemini-flash",
-        "display_name": "Gemini 2.5 Flash",
-        "use": "langchain_google_genai:ChatGoogleGenerativeAI",
-        "model": "gemini-2.5-flash",
-        "google_api_key": "$GEMINI_API_KEY",
-    })
+    gemini_env = "GEMINI_API_KEY" if _has_env("GEMINI_API_KEY") else ("GOOGLE_API_KEY" if _has_env("GOOGLE_API_KEY") else "")
+    if gemini_env:
+        gemini_model = (os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash").strip()
+        models.append({
+            "name": "gemini-flash",
+            "display_name": f"{gemini_model} (Gemini)",
+            "use": "langchain_google_genai:ChatGoogleGenerativeAI",
+            "model": gemini_model,
+            "google_api_key": f"${gemini_env}",
+        })
 
-if os.environ.get("OPENAI_API_KEY"):
-    models.append({
-        "name": "gpt-4o-mini",
-        "display_name": "GPT-4o mini",
-        "use": "langchain_openai:ChatOpenAI",
-        "model": "gpt-4o-mini",
-        "api_key": "$OPENAI_API_KEY",
-    })
+    if _has_env("OPENAI_API_KEY"):
+        openai_model = (os.environ.get("OPENAI_MODEL") or "gpt-4o-mini").strip()
+        openai_entry = {
+            "name": "gpt-4o-mini",
+            "display_name": f"{openai_model} (OpenAI)",
+            "use": "langchain_openai:ChatOpenAI",
+            "model": openai_model,
+            "api_key": "$OPENAI_API_KEY",
+        }
+        openai_base = (os.environ.get("OPENAI_BASE_URL") or os.environ.get("OPENAI_API_BASE") or "").strip()
+        if openai_base:
+            openai_entry["base_url"] = openai_base
+        models.append(openai_entry)
 
-if models:
-    data["models"] = models
-    updated = True
+    if _has_env("ANTHROPIC_API_KEY"):
+        anthropic_model = (os.environ.get("ANTHROPIC_MODEL") or "claude-sonnet-4-20250514").strip()
+        models.append({
+            "name": "claude-sonnet",
+            "display_name": f"{anthropic_model} (Anthropic)",
+            "use": "langchain_anthropic:ChatAnthropic",
+            "model": anthropic_model,
+            "api_key": "$ANTHROPIC_API_KEY",
+            "max_tokens": 4096,
+        })
+
+    if _has_env("DEEPSEEK_API_KEY"):
+        deepseek_model = (os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat").strip()
+        models.append({
+            "name": "deepseek-chat",
+            "display_name": f"{deepseek_model} (DeepSeek)",
+            "use": "luminaai.models.patched_deepseek:PatchedChatDeepSeek",
+            "model": deepseek_model,
+            "api_base": "https://api.deepseek.com",
+            "api_key": "$DEEPSEEK_API_KEY",
+        })
+
+    if _has_env("OPENROUTER_API_KEY"):
+        openrouter_model = (os.environ.get("OPENROUTER_MODEL") or "openai/gpt-4o-mini").strip()
+        models.append({
+            "name": "openrouter-default",
+            "display_name": f"{openrouter_model} (OpenRouter)",
+            "use": "langchain_openai:ChatOpenAI",
+            "model": openrouter_model,
+            "base_url": "https://openrouter.ai/api/v1",
+            "api_key": "$OPENROUTER_API_KEY",
+        })
+
+    if models:
+        data["models"] = models
+        updated = True
+        print(f"[render-entrypoint] Auto-configured {len(models)} chat model(s) from environment variables.", file=sys.stderr)
+    else:
+        print(
+            "[render-entrypoint] WARNING: No models configured in config.yaml and no LLM API key env var "
+            "(GEMINI_API_KEY, GOOGLE_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, DEEPSEEK_API_KEY, "
+            "OPENROUTER_API_KEY, OLLAMA_BASE_URL) is set. Add a model in Settings -> Models or set an env var.",
+            file=sys.stderr,
+        )
 
 if updated:
     cfg_path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
 PY
-  fi
 fi
 
 if [ ! -f "$LUMINA_AI_EXTENSIONS_CONFIG_PATH" ]; then
@@ -142,6 +199,9 @@ while [ "$i" -lt 60 ]; do
   i=$((i + 1))
   sleep 1
 done
+
+# Pre-warm auth/Postgres connection pool before nginx accepts public traffic.
+curl -fsS --max-time 20 http://127.0.0.1:8001/api/v1/auth/setup-status >/dev/null 2>&1 || true
 
 nginx -g 'daemon off;' &
 NGINX_PID=$!

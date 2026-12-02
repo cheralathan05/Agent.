@@ -471,7 +471,7 @@ export function InputBox({
   const mentionInFlight = useRef(false);
   const dismissedMention = useRef<string | null>(null);
   const [modelDialogOpen, setModelDialogOpen] = useState(false);
-  const { models } = useModels();
+  const { models, isLoading: modelsLoading } = useModels();
   const { user } = useAuth();
   const { thread, isMock } = useThread();
   const { attachments, textInput } = usePromptInputController();
@@ -3561,7 +3561,8 @@ export function InputBox({
                 >
                   <div className="flex min-w-0 flex-col text-left">
                     <span className="flex-1 truncate text-left text-xs font-normal">
-                      {selectedModel?.display_name}
+                      {selectedModel?.display_name ??
+                        (!modelsLoading ? t.modelPicker.noModels : "")}
                     </span>
                   </div>
                 </PromptInputButton>

@@ -10,10 +10,12 @@ import { useAuth } from "@/core/auth/AuthProvider";
 import { parseAuthError } from "@/core/auth/types";
 import { useI18n } from "@/core/i18n/hooks";
 
+import { useSettingsDialog } from "./settings-dialog-store";
 import { SettingsSection } from "./settings-section";
 
 export function AccountSettingsPage() {
   const { user, logout } = useAuth();
+  const { setSettingsOpen } = useSettingsDialog();
   const { t } = useI18n();
   const isSsoUser = Boolean(user?.oauth_provider);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -161,7 +163,10 @@ export function AccountSettingsPage() {
         <Button
           variant="destructive"
           size="sm"
-          onClick={logout}
+          onClick={() => {
+            setSettingsOpen(false);
+            void logout();
+          }}
           className="gap-2"
         >
           <LogOutIcon className="size-4" />

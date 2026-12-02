@@ -1143,6 +1143,16 @@ function MonolithEntryOverlay({
     window.addEventListener("keydown", onStageKeyDown);
     root.addEventListener("click", onStageAdvanceClick);
 
+    // Advance Stage 1 automatically so post-login/signup transitions never
+    // stall on the initial portal gate when the user does not scroll or click.
+    const autoAdvanceTimer = window.setInterval(() => {
+      if (tunnelDrive.stage2Triggered) {
+        window.clearInterval(autoAdvanceTimer);
+        return;
+      }
+      stepBeat(1);
+    }, 720);
+
     const onTicker = () => {
       cursor.smoothNormX += (cursor.targetNormX - cursor.smoothNormX) * 0.09;
       cursor.smoothNormY += (cursor.targetNormY - cursor.smoothNormY) * 0.09;
@@ -1201,6 +1211,7 @@ function MonolithEntryOverlay({
     }, root);
 
     return () => {
+      window.clearInterval(autoAdvanceTimer);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);

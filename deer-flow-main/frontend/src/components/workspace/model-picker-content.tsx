@@ -21,7 +21,10 @@ import { projectModelChoices } from "@/core/models/favorites";
 import { rememberModel, useRecentModels } from "@/core/models/recent";
 import { type Model } from "@/core/models/types";
 import { useModelFavorites } from "@/core/models/use-model-favorites";
+import { isStaticWebsiteOnly } from "@/core/static-mode";
 import { cn } from "@/lib/utils";
+
+import { openSettingsDialog } from "./settings";
 
 export const ModelPicker = PopoverPrimitive.Root;
 export const ModelPickerTrigger = PopoverPrimitive.Trigger;
@@ -352,10 +355,24 @@ export function ModelPickerContent({
         </div>
         <div className="min-h-0 overflow-x-hidden overflow-y-auto py-0.5">
           {visibleModels.length === 0 ? (
-            <div className="text-muted-foreground py-6 text-center text-sm">
-              {query || provider
-                ? t.modelPicker.noResults
-                : t.modelPicker.noModels}
+            <div className="text-muted-foreground space-y-2.5 px-3 py-6 text-center text-sm">
+              <p>
+                {query || provider
+                  ? t.modelPicker.noResults
+                  : t.modelPicker.noModels}
+              </p>
+              {!(query || provider) &&
+                user?.system_role === "admin" &&
+                !isStaticWebsiteOnly() && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openSettingsDialog("models")}
+                  >
+                    {t.settings.models.title}
+                  </Button>
+                )}
             </div>
           ) : (
             <>

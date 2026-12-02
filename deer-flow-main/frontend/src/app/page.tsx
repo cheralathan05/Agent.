@@ -1,5 +1,3 @@
-import { redirect } from "next/navigation";
-
 import { Footer } from "@/components/landing/footer";
 import { Header } from "@/components/landing/header";
 import { Hero as TerrainShowcaseSection } from "@/components/landing/hero";
@@ -13,32 +11,9 @@ import { ManifestInspectorSection } from "@/components/landing/sections/manifest
 import { ManifestoSection } from "@/components/landing/sections/manifesto-section";
 import { ReferencesLiveSection } from "@/components/landing/sections/references-live-section";
 import { TheWaySection } from "@/components/landing/sections/the-way-section";
-import { getServerSideUser } from "@/core/auth/server";
-import { ACCOUNT_DISABLED_LOGIN_URL, assertNever } from "@/core/auth/types";
 import { DEFAULT_LOCALE } from "@/core/i18n/locale";
 
-export const dynamic = "force-dynamic";
-
-export default async function LandingPage() {
-  const result = await getServerSideUser();
-
-  switch (result.tag) {
-    case "authenticated":
-      break;
-    case "needs_setup":
-    case "system_setup_required":
-      redirect("/setup");
-    case "account_disabled":
-      redirect(ACCOUNT_DISABLED_LOGIN_URL);
-    case "unauthenticated":
-    case "gateway_unavailable":
-      redirect("/login");
-    case "config_error":
-      throw new Error(result.message);
-    default:
-      assertNever(result);
-  }
-
+export default function LandingPage() {
   return (
     <div id="top" className="min-h-screen w-full overflow-x-clip bg-[#F4F0E8] text-[#141416]">
       <Header locale={DEFAULT_LOCALE} />

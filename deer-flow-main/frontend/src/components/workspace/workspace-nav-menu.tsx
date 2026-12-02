@@ -3,6 +3,7 @@
 import {
   ChevronsUpDown,
   InfoIcon,
+  LogOutIcon,
   Settings2Icon,
   SettingsIcon,
 } from "lucide-react";
@@ -21,7 +22,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { useAuth } from "@/core/auth/AuthProvider";
 import { useI18n } from "@/core/i18n/hooks";
+import { isStaticWebsiteOnly } from "@/core/static-mode";
 
 import { useSettingsDialog } from "./settings";
 import { useWorkspaceSidebarExpanded } from "./workspace-sidebar-frame";
@@ -47,10 +50,12 @@ function NavMenuButtonContent({
 }
 
 export function WorkspaceNavMenu() {
-  const { openSettings } = useSettingsDialog();
+  const { openSettings, setSettingsOpen } = useSettingsDialog();
+  const { user, logout } = useAuth();
   const [mounted, setMounted] = useState(false);
   const isSidebarOpen = useWorkspaceSidebarExpanded();
   const { t } = useI18n();
+  const showLogout = user !== null && !isStaticWebsiteOnly();
 
   useEffect(() => {
     setMounted(true);
@@ -94,6 +99,20 @@ export function WorkspaceNavMenu() {
                   <InfoIcon />
                   {t.workspace.about}
                 </DropdownMenuItem>
+                {showLogout && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => {
+                        setSettingsOpen(false);
+                        void logout();
+                      }}
+                    >
+                      <LogOutIcon />
+                      {t.workspace.logout}
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (

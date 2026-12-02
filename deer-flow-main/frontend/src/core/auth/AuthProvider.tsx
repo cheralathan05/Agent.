@@ -39,6 +39,8 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const LoggingOutRefContext =
+  createContext<React.RefObject<boolean> | null>(null);
 
 /**
  * True when the SSR auth verdict for this auth-page render was
@@ -78,6 +80,7 @@ export function AuthProvider({
   const authRequestRef = React.useRef(0);
   const authRefreshInFlightRef = React.useRef(false);
   const reconnectPendingRef = React.useRef(false);
+  const loggingOutRef = React.useRef(false);
   const router = useRouter();
   const pathname = usePathname();
   const staticMode = isStaticWebsiteOnly();
@@ -93,6 +96,7 @@ export function AuthProvider({
     authRequestRef.current++;
     authRefreshInFlightRef.current = false;
     reconnectPendingRef.current = false;
+    loggingOutRef.current = false;
     setUser(next);
     setAuthKnown(true);
     setIsLoading(false);
@@ -164,6 +168,7 @@ export function AuthProvider({
    */
   const logout = useCallback(async () => {
     // Immediately clear local state to prevent UI flicker
+    loggingOutRef.current = true;
     authRequestRef.current++;
     authRefreshInFlightRef.current = false;
     reconnectPendingRef.current = false;
@@ -195,7 +200,7 @@ export function AuthProvider({
       return;
     }
 
-    // Redirect to home page
+    // Redirect to predashboard home page
     router.push("/");
   }, [staticMode, router]);
 
@@ -260,9 +265,11 @@ export function AuthProvider({
 
   return (
     <AuthContext.Provider value={value}>
-      <AuthQueryScopeContext.Provider value={authQueryScope}>
-        {children}
-      </AuthQueryScopeContext.Provider>
+      <LoggingOutRefContext.Provider value={loggingOutRef}>
+        <AuthQueryScopeContext.Provider value={authQueryScope}>
+          {children}
+        </AuthQueryScopeContext.Provider>
+      </LoggingOutRefContext.Provider>
     </AuthContext.Provider>
   );
 }
@@ -285,17 +292,19 @@ export function useAuth(): AuthContextType {
  */
 export function useRequireAuth(): AuthContextType {
   const auth = useAuth();
+  const loggingOutRef = useContext(LoggingOutRefContext);
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
     if (isStaticWebsiteOnly()) return;
+    if (loggingOutRef?.current) return;
 
     // Only redirect if we're sure user is not authenticated (not just loading)
     if (!auth.isLoading && !auth.isAuthenticated) {
       router.push(buildLoginUrl(currentReturnPath()));
     }
-  }, [auth.isAuthenticated, auth.isLoading, router, pathname]);
+  }, [auth.isAuthenticated, auth.isLoading, loggingOutRef, router, pathname]);
 
   return auth;
 }
