@@ -18,6 +18,8 @@ import { Input } from "@/components/ui/input";
 import { useAgents, useImportAgentPackage } from "@/core/agents";
 import { useI18n } from "@/core/i18n/hooks";
 
+import { WorkspaceSidebarTrigger } from "../workspace-sidebar-trigger";
+
 import { AgentCard } from "./agent-card";
 
 export function AgentGallery() {
@@ -78,12 +80,15 @@ export function AgentGallery() {
   return (
     <div className="flex size-full flex-col">
       {/* Page header */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b px-6 py-4">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold">{t.agents.title}</h1>
-          <p className="text-muted-foreground mt-0.5 text-sm">
-            {t.agents.description}
-          </p>
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b px-4 py-3 sm:px-6 sm:py-4">
+        <div className="flex min-w-0 items-start gap-2">
+          <WorkspaceSidebarTrigger className="mt-0.5 shrink-0 md:hidden" />
+          <div className="min-w-0">
+            <h1 className="text-xl font-semibold">{t.agents.title}</h1>
+            <p className="text-muted-foreground mt-0.5 text-sm">
+              {t.agents.description}
+            </p>
+          </div>
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2">
           <input
@@ -108,7 +113,7 @@ export function AgentGallery() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6">
         {isLoading ? (
           <div className="text-muted-foreground flex h-40 items-center justify-center text-sm">
             {t.common.loading}

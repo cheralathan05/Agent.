@@ -86,7 +86,7 @@ export function TokenUsageIndicator({
           )}
         >
           <CoinsIcon size={14} />
-          <span>{t.tokenUsage.label}</span>
+          <span className="hidden sm:inline">{t.tokenUsage.label}</span>
           <span className="font-mono">
             {preferences.headerTotal
               ? usage
@@ -105,7 +105,11 @@ export function TokenUsageIndicator({
           <ChevronDownIcon className="size-3" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="bottom" align="end" className="w-80">
+      <DropdownMenuContent
+        side="bottom"
+        align="end"
+        className="w-80 max-w-[calc(100vw-1rem)]"
+      >
         <DropdownMenuLabel>{t.tokenUsage.title}</DropdownMenuLabel>
         <div className="px-2 py-1 text-xs">
           {usage ? (

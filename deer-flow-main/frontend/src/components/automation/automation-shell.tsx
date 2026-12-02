@@ -24,6 +24,8 @@ import { useDevAutomation } from "@/core/dev-automation/context";
 import { OPEN_SEARCH_EVENT } from "@/core/search/api";
 import { cn } from "@/lib/utils";
 
+import { WorkspaceSidebarTrigger } from "../workspace/workspace-sidebar-trigger";
+
 export function StatusBadge({ status }: { status: string }) {
   const norm = status.toLowerCase();
   let cls = "border-border bg-secondary text-muted-foreground";
@@ -86,7 +88,7 @@ export function ProjectSelector({ className }: { className?: string }) {
       value={selectedProjectId ?? ""}
       onValueChange={(val) => setSelectedProjectId(val || null)}
     >
-      <SelectTrigger className={cn("h-8 w-52 text-xs", className)}>
+      <SelectTrigger className={cn("h-8 w-44 text-xs sm:w-52", className)}>
         <SelectValue placeholder="Select project…" />
       </SelectTrigger>
       <SelectContent>
@@ -129,26 +131,29 @@ export function AutomationShell({
   return (
     <div className="bg-background flex h-full min-h-0 flex-col overflow-hidden">
       {/* Top Shared Header */}
-      <header className="border-border bg-card/60 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b px-6 py-3 backdrop-blur-sm">
-        <div className="min-w-0">
-          <div className="text-muted-foreground flex items-center gap-1.5 font-mono text-[11px] tracking-wider uppercase">
-            <Link
-              href="/workspace/automation"
-              className="hover:text-foreground"
-            >
-              LuminaAI
-            </Link>
-            <ChevronRight className="size-3" />
-            <span>Developer Automation</span>
-            <ChevronRight className="size-3" />
-            <span className="text-foreground">{breadcrumb}</span>
+      <header className="border-border bg-card/60 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b px-4 py-3 backdrop-blur-sm sm:px-6">
+        <div className="flex min-w-0 items-start gap-2">
+          <WorkspaceSidebarTrigger className="mt-0.5 shrink-0 md:hidden" />
+          <div className="min-w-0">
+            <div className="text-muted-foreground flex flex-wrap items-center gap-1.5 font-mono text-[11px] tracking-wider uppercase">
+              <Link
+                href="/workspace/automation"
+                className="hover:text-foreground"
+              >
+                LuminaAI
+              </Link>
+              <ChevronRight className="size-3" />
+              <span>Developer Automation</span>
+              <ChevronRight className="size-3" />
+              <span className="text-foreground">{breadcrumb}</span>
+            </div>
+            <div className="mt-1 flex items-center gap-3">
+              <h1 className="text-foreground text-lg font-semibold tracking-tight">
+                {title}
+              </h1>
+            </div>
+            <p className="text-muted-foreground text-xs">{description}</p>
           </div>
-          <div className="mt-1 flex items-center gap-3">
-            <h1 className="text-foreground text-lg font-semibold tracking-tight">
-              {title}
-            </h1>
-          </div>
-          <p className="text-muted-foreground text-xs">{description}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -230,7 +235,7 @@ export function AutomationShell({
       </header>
 
       {/* Main Scrollable Content */}
-      <main className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
         <div className="mx-auto max-w-7xl space-y-6">{children}</div>
       </main>
     </div>

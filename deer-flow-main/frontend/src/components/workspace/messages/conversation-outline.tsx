@@ -97,7 +97,7 @@ export function ConversationOutline({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="center"
-          className="border-border/80 bg-popover/95 max-h-[min(72vh,36rem)] w-72 overflow-y-auto rounded-2xl p-2 shadow-xl backdrop-blur-sm sm:max-h-[min(80vh,40rem)]"
+          className="border-border/80 bg-popover/95 max-h-[min(72vh,36rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl p-2 shadow-xl backdrop-blur-sm sm:max-h-[min(80vh,40rem)]"
           data-testid="conversation-outline-menu"
           side="left"
           sideOffset={8}

@@ -625,7 +625,7 @@ export default function ChatPage() {
               )}
             >
               {!isMock && <WorkspaceSidebarTrigger className="md:hidden" />}
-              <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-medium">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-medium sm:gap-2">
                 <ThreadTitle
                   threadId={threadId}
                   thread={thread}
@@ -643,7 +643,7 @@ export default function ChatPage() {
                   <ProjectAffiliationBadge projectId={affiliatedProjectId} />
                 )}
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                 {!isNewThread &&
                   !isMock &&
                   env.NEXT_PUBLIC_STATIC_WEBSITE_ONLY !== "true" && (
@@ -743,14 +743,14 @@ export default function ChatPage() {
               <div
                 className={cn(
                   "right-0 bottom-0 left-0 z-30 flex justify-center px-3 sm:px-4",
-                  isWelcomeMode ? "absolute" : "relative shrink-0 pb-4",
+                  isWelcomeMode ? "absolute" : "relative shrink-0 pb-7 sm:pb-5",
                 )}
               >
                 <div
                   className={cn(
                     "relative w-full",
                     isWelcomeMode &&
-                      "-translate-y-[calc(50vh-48px)] sm:-translate-y-[calc(50vh-96px)]",
+                      "-translate-y-[calc(50dvh-48px)] sm:-translate-y-[calc(50dvh-96px)]",
                     isWelcomeMode
                       ? "max-w-(--container-width-sm)"
                       : "max-w-(--container-width-md)",
@@ -923,7 +923,7 @@ function ProjectAffiliationBadge({ projectId }: { projectId: string }) {
   return (
     <Link
       href={`/workspace/projects/${encodeURIComponent(project.id)}`}
-      className="text-muted-foreground hover:text-foreground inline-flex max-w-40 shrink-0 items-center gap-1 truncate rounded-full border px-2 py-0.5 text-xs font-normal transition-colors"
+      className="text-muted-foreground hover:text-foreground inline-flex max-w-24 shrink-0 items-center gap-1 truncate rounded-full border px-2 py-0.5 text-xs font-normal transition-colors sm:max-w-40"
     >
       <Folder className="size-3 shrink-0" />
       <span className="truncate">{project.name}</span>

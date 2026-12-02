@@ -39,7 +39,7 @@ export async function WorkspaceContent({
         <DevAutomationProvider>
           <ExtensionPageBootstrap />
           <SidebarProvider
-            className="h-screen"
+            className="h-dvh"
             defaultOpen={initialSidebarOpen}
           >
             <WorkspaceSidebar />

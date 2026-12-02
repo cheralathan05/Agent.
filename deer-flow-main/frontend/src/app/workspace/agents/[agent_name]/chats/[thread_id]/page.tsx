@@ -527,7 +527,7 @@ export default function AgentChatPage() {
                 </span>
               </div>
 
-              <div className="flex min-w-0 flex-1 items-center text-sm font-medium">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-medium sm:gap-2">
                 <ThreadTitle
                   threadId={threadId}
                   thread={thread}
@@ -542,7 +542,7 @@ export default function AgentChatPage() {
                     />
                   )}
               </div>
-              <div className="flex shrink-0 items-center sm:mr-4">
+              <div className="flex shrink-0 items-center gap-1 sm:mr-4 sm:gap-2">
                 {!isNewThread &&
                   !isMock &&
                   env.NEXT_PUBLIC_STATIC_WEBSITE_ONLY !== "true" && (
@@ -644,14 +644,14 @@ export default function AgentChatPage() {
               <div
                 className={cn(
                   "right-0 bottom-0 left-0 z-30 flex justify-center px-3 sm:px-4",
-                  isWelcomeMode ? "absolute" : "relative shrink-0 pb-4",
+                  isWelcomeMode ? "absolute" : "relative shrink-0 pb-7 sm:pb-5",
                 )}
               >
                 <div
                   className={cn(
                     "relative w-full",
                     isWelcomeMode &&
-                      "-translate-y-[calc(50vh-48px)] sm:-translate-y-[calc(50vh-96px)]",
+                      "-translate-y-[calc(50dvh-48px)] sm:-translate-y-[calc(50dvh-96px)]",
                     isWelcomeMode
                       ? "max-w-(--container-width-sm)"
                       : "max-w-(--container-width-md)",

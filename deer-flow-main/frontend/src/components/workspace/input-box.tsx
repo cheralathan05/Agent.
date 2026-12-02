@@ -3338,7 +3338,7 @@ export function InputBox({
                   </div>
                 </PromptInputActionMenuTrigger>
               </ModeHoverGuide>
-              <PromptInputActionMenuContent className="w-80">
+              <PromptInputActionMenuContent className="w-80 max-w-[calc(100vw-1rem)]">
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="text-muted-foreground text-xs">
                     {t.inputBox.mode}
@@ -3477,15 +3477,17 @@ export function InputBox({
             {supportReasoningEffort && thinkingForRun && (
               <PromptInputActionMenu>
                 <PromptInputActionMenuTrigger
-                  className="hidden gap-1! px-2! sm:inline-flex"
+                  className="inline-flex max-w-28 gap-1! px-2! sm:max-w-none"
                   disabled={composerLocked}
                 >
-                  <div className="text-xs font-normal">
-                    {t.inputBox.reasoningEffort}:{" "}
+                  <div className="truncate text-xs font-normal">
+                    <span className="hidden sm:inline">
+                      {t.inputBox.reasoningEffort}:{" "}
+                    </span>
                     {reasoningEffortLabel(effectiveReasoningEffort)}
                   </div>
                 </PromptInputActionMenuTrigger>
-                <PromptInputActionMenuContent className="w-70">
+                <PromptInputActionMenuContent className="w-70 max-w-[calc(100vw-1rem)]">
                   <DropdownMenuGroup>
                     <DropdownMenuLabel className="text-muted-foreground text-xs">
                       {t.inputBox.reasoningEffort}

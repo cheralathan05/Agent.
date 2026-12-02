@@ -879,7 +879,7 @@ function SidecarModeMenu({
           </div>
         </PromptInputActionMenuTrigger>
       </ModeHoverGuide>
-      <PromptInputActionMenuContent className="w-80">
+      <PromptInputActionMenuContent className="w-80 max-w-[calc(100vw-1rem)]">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="text-muted-foreground text-xs">
             {t.inputBox.mode}

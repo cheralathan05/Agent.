@@ -70,7 +70,7 @@ export function TrashView() {
   const emptyTrash = useEmptyTrash();
 
   return (
-    <div className="mx-auto flex w-full max-w-(--container-width-md) flex-col gap-6 p-6 pt-8">
+    <div className="mx-auto flex w-full max-w-(--container-width-md) flex-col gap-6 p-4 pt-6 sm:p-6 sm:pt-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-lg font-semibold">{t.trash.title}</h1>
         {documents.length > 0 && (
@@ -282,23 +282,25 @@ function TrashDocumentRow({
   };
 
   return (
-    <li className="flex items-center gap-3 rounded-md border p-3">
-      {getFileIcon(document.name, "size-5 shrink-0")}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium">{document.name}</span>
-        <span className="text-muted-foreground text-xs">
-          {t.trash.originProject(
-            document.trash_origin?.project_name ?? t.trash.unknownProject,
-          )}
-          {" · "}
-          {formatArtifactBytes(document.size_bytes)}
-          {" · "}
-          {t.trash.retentionLeft(
-            retentionDaysLeft(document.trashed_at, retentionDays),
-          )}
-        </span>
+    <li className="flex flex-col gap-3 rounded-md border p-3 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        {getFileIcon(document.name, "size-5 shrink-0")}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate text-sm font-medium">{document.name}</span>
+          <span className="text-muted-foreground text-xs">
+            {t.trash.originProject(
+              document.trash_origin?.project_name ?? t.trash.unknownProject,
+            )}
+            {" · "}
+            {formatArtifactBytes(document.size_bytes)}
+            {" · "}
+            {t.trash.retentionLeft(
+              retentionDaysLeft(document.trashed_at, retentionDays),
+            )}
+          </span>
+        </div>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center justify-end gap-1">
         <Button
           variant="outline"
           size="sm"

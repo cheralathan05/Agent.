@@ -343,9 +343,11 @@ export function BrowserViewPanel({
         event.stopPropagation();
       }}
     >
-      <header className="flex shrink-0 items-center gap-2 border-b px-3 py-2">
+      <header className="flex shrink-0 items-center gap-1.5 border-b px-2.5 py-2 sm:gap-2 sm:px-3">
         <MonitorIcon className="size-4 shrink-0" />
-        <span className="shrink-0 text-sm font-medium">Browser</span>
+        <span className="hidden shrink-0 text-sm font-medium sm:inline">
+          Browser
+        </span>
         <div className="flex shrink-0 items-center">
           <Button
             size="icon-sm"
@@ -448,7 +450,7 @@ export function BrowserViewPanel({
           {displayUrl ? (
             <img
               ref={surfaceRef}
-              className="absolute inset-0 h-full w-full cursor-default object-contain object-center"
+              className="absolute inset-0 h-full w-full cursor-default touch-manipulation object-contain object-center"
               src={displayUrl}
               alt={frame?.title ?? "Browser view"}
               draggable={false}

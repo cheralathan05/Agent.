@@ -50,7 +50,7 @@ export function MobileNav({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild className="sm:hidden">
+      <SheetTrigger asChild>
         <Button variant="ghost" size="icon" aria-label="Open menu">
           <MenuIcon className="size-5" />
         </Button>

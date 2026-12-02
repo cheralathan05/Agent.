@@ -29,6 +29,8 @@ import type {
 } from "@/core/collect/types";
 import { cn } from "@/lib/utils";
 
+import { WorkspaceSidebarTrigger } from "../workspace/workspace-sidebar-trigger";
+
 export type CollectViewTab =
   | "workspace"
   | "execution"
@@ -166,10 +168,11 @@ export function CollectShell({
   const ollamaOnline = Boolean(health?.ollama?.available);
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#08090a] text-zinc-100">
+    <div className="flex min-h-dvh w-full flex-col bg-[#08090a] text-zinc-100">
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#08090a]/95 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <WorkspaceSidebarTrigger className="shrink-0 text-zinc-300 hover:text-white md:hidden" />
             <Link
               href="/workspace/collect"
               onClick={(e) => {
@@ -193,7 +196,7 @@ export function CollectShell({
                   if (val) onSelectCollection(val);
                 }}
               >
-                <SelectTrigger className="h-8 w-[200px] border-white/[0.08] bg-[#111214] text-xs text-zinc-200 sm:w-[260px]">
+                <SelectTrigger className="h-8 w-[145px] border-white/[0.08] bg-[#111214] text-xs text-zinc-200 sm:w-[260px]">
                   <SelectValue placeholder="Select research session" />
                 </SelectTrigger>
                 <SelectContent className="border-white/10 bg-[#111214] text-zinc-100">

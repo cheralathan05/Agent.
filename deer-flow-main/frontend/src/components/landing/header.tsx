@@ -90,9 +90,13 @@ export async function Header({
         <div className="pointer-events-auto md:hidden">
           <MobileNav
             links={[
-              { href: "/workspace", label: "Workspace" },
+              { href: "/#top", label: "Homepage" },
+              { href: "/#manifest", label: "Manifest" },
+              { href: "/#solutions", label: "Solutions" },
+              { href: "/#deployments", label: "Work" },
               { href: `/${lang}/docs`, label: t.home.docs },
               { href: "/blog/posts", label: t.home.blog },
+              { href: "/workspace", label: "Workspace" },
             ]}
             search={search}
           />

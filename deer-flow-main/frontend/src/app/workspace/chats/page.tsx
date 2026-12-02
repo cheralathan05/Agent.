@@ -100,7 +100,7 @@ export default function ChatsPage() {
           onValueChange={setView}
           className="flex size-full flex-col"
         >
-          <header className="mx-auto flex w-full max-w-(--container-width-md) shrink-0 flex-col gap-3 pt-8">
+          <header className="mx-auto flex w-full max-w-(--container-width-md) shrink-0 flex-col gap-3 px-4 pt-6 sm:px-6 sm:pt-8">
             {!staticWebsite && (
               <TabsList aria-label={t.pages.chats}>
                 <TabsTrigger value="active">{t.chats.activeChats}</TabsTrigger>
@@ -111,7 +111,7 @@ export default function ChatsPage() {
             )}
             <Input
               type="search"
-              className="h-12 w-full max-w-(--container-width-md) text-xl"
+              className="h-11 w-full max-w-(--container-width-md) text-base sm:h-12 sm:text-xl"
               placeholder={t.chats.searchChats}
               autoFocus
               value={search}
@@ -183,7 +183,7 @@ export default function ChatsPage() {
                                 <div className="flex-1" />
                                 <ThreadChannelBadge
                                   source={channelSource}
-                                  className="hidden sm:inline-flex"
+                                  className="shrink-0"
                                 />
                               </div>
                               {thread.updated_at && (

@@ -73,11 +73,13 @@ export function AccountSettingsPage() {
     <div className="space-y-8">
       <SettingsSection title={t.settings.account.profileTitle}>
         <div className="space-y-2">
-          <div className="grid grid-cols-[max-content_max-content] items-center gap-4">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2">
             <span className="text-muted-foreground text-sm">
               {t.settings.account.email}
             </span>
-            <span className="text-sm font-medium">{user?.email ?? "—"}</span>
+            <span className="text-sm font-medium break-all">
+              {user?.email ?? "—"}
+            </span>
             <span className="text-muted-foreground text-sm">
               {t.settings.account.role}
             </span>

@@ -160,9 +160,9 @@ export function SubtaskCard({
             variant="ghost"
             onClick={() => setCollapsed(!collapsed)}
           >
-            <div className="flex w-full items-center justify-between">
+            <div className="flex w-full min-w-0 items-center justify-between gap-2">
               <ChainOfThoughtStep
-                className="min-w-24 flex-1 font-normal"
+                className="min-w-0 flex-1 font-normal"
                 label={
                   <span className="block truncate" title={task.description}>
                     {task.status === "in_progress" ? (
@@ -181,7 +181,7 @@ export function SubtaskCard({
                 }
                 icon={<ClipboardListIcon />}
               ></ChainOfThoughtStep>
-              <div className="flex min-w-0 items-center gap-1">
+              <div className="flex min-w-0 shrink-0 items-center gap-1">
                 {collapsed && (
                   <div
                     className={cn(
@@ -190,13 +190,16 @@ export function SubtaskCard({
                     )}
                   >
                     {modelLabel && (
-                      <span className="max-w-32 truncate" title={modelLabel}>
+                      <span
+                        className="hidden max-w-32 truncate sm:inline"
+                        title={modelLabel}
+                      >
                         {modelLabel}
                       </span>
                     )}
                     {runtimeUsageLabel && (
                       <span
-                        className="max-w-28 truncate"
+                        className="hidden max-w-28 truncate sm:inline"
                         title={runtimeUsageLabel}
                       >
                         {runtimeUsageLabel}
@@ -204,7 +207,7 @@ export function SubtaskCard({
                     )}
                     {icon}
                     <FlipDisplay
-                      className="max-w-[420px] truncate pb-1"
+                      className="max-w-28 truncate pb-1 sm:max-w-[420px]"
                       uniqueKey={task.latestMessage?.id ?? ""}
                     >
                       {task.status === "in_progress" &&
@@ -217,7 +220,7 @@ export function SubtaskCard({
                 )}
                 <ChevronUp
                   className={cn(
-                    "text-muted-foreground size-4",
+                    "text-muted-foreground size-4 shrink-0",
                     !collapsed ? "" : "rotate-180",
                   )}
                 />

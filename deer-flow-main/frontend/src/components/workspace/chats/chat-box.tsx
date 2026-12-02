@@ -452,7 +452,7 @@ const ChatBoxContent: React.FC<ChatBoxProps> = ({
           }}
         >
           <SheetContent
-            className="w-[calc(100vw-1rem)] max-w-none gap-0 p-0 sm:max-w-md [&>button]:hidden"
+            className="w-full max-w-none gap-0 p-0 sm:max-w-lg [&>button]:hidden"
             side="right"
           >
             <SheetHeader className="sr-only">
@@ -469,7 +469,9 @@ const ChatBoxContent: React.FC<ChatBoxProps> = ({
                 Browse the side panel for this conversation.
               </SheetDescription>
             </SheetHeader>
-            <div className="min-h-0 flex-1 p-3 pt-10">{rightPanelContent}</div>
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              {rightPanelContent}
+            </div>
           </SheetContent>
         </Sheet>
       </>

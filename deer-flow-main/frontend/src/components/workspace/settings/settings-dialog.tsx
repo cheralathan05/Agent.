@@ -198,7 +198,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
       onOpenChange={(open) => props.onOpenChange?.(open)}
     >
       <DialogContent
-        className="flex h-[75vh] max-h-[calc(100vh-2rem)] flex-col sm:max-w-5xl md:max-w-6xl"
+        className="flex h-[88dvh] max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1rem)] max-w-none flex-col p-4 sm:h-[80dvh] sm:p-6 md:max-w-5xl lg:max-w-6xl"
         aria-describedby={undefined}
       >
         <DialogHeader className="gap-1">
@@ -207,24 +207,24 @@ export function SettingsDialog(props: SettingsDialogProps) {
             {t.settings.description}
           </p>
         </DialogHeader>
-        <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-          <nav className="bg-sidebar min-h-0 overflow-y-auto rounded-lg border p-2">
-            <ul className="space-y-1 pr-1">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 md:grid md:grid-cols-[220px_minmax(0,1fr)] md:gap-4">
+          <nav className="bg-sidebar shrink-0 overflow-x-auto rounded-lg border p-1.5 md:min-h-0 md:overflow-x-visible md:overflow-y-auto md:p-2">
+            <ul className="flex gap-1 md:flex-col md:space-y-1 md:pr-1">
               {sections.map(({ id, label, icon: Icon }) => {
                 const active = activeId === id;
                 return (
-                  <li key={id}>
+                  <li key={id} className="shrink-0">
                     <button
                       type="button"
                       onClick={() => setActiveSection(id)}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                        "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors md:w-full md:gap-3 md:px-3 md:py-2",
                         active
                           ? "bg-primary text-primary-foreground shadow-sm"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >
-                      <Icon className="size-4" />
+                      <Icon className="size-4 shrink-0" />
                       <span>{label}</span>
                     </button>
                   </li>
@@ -232,8 +232,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
               })}
             </ul>
           </nav>
-          <ScrollArea className="h-full min-h-0 rounded-lg border">
-            <div className="space-y-8 p-6">
+          <ScrollArea className="min-h-0 flex-1 rounded-lg border">
+            <div className="space-y-6 p-4 sm:space-y-8 sm:p-6">
               {activeId === "models" && <ModelSettingsPage />}
               {activeId === "users" && <UserSettingsPage />}
               {activeId === "account" && <AccountSettingsPage />}

@@ -189,8 +189,8 @@ function SkillList({ skills, query }: { skills: Skill[]; query: string }) {
         </p>
       </div>
       <header className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <Tabs value={filter} onValueChange={setFilter}>
-          <TabsList className="bg-muted/50 h-9 rounded-lg">
+        <Tabs value={filter} onValueChange={setFilter} className="max-w-full">
+          <TabsList className="bg-muted/50 h-9 max-w-full overflow-x-auto rounded-lg">
             <TabsTrigger value="public" className="rounded-md px-3 text-xs">
               {t.capabilities.builtin}
             </TabsTrigger>
@@ -205,7 +205,7 @@ function SkillList({ skills, query }: { skills: Skill[]; query: string }) {
             </TabsTrigger>
           </TabsList>
         </Tabs>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input
             ref={fileInputRef}
             type="file"

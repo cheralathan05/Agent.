@@ -102,7 +102,7 @@ export default function ProjectPage() {
       <WorkspaceHeader />
       <WorkspaceBody>
         <ScrollArea className="size-full">
-          <div className="mx-auto flex w-full max-w-(--container-width-md) flex-col gap-8 p-6 pt-8">
+          <div className="mx-auto flex w-full max-w-(--container-width-md) flex-col gap-6 p-4 pt-6 sm:gap-8 sm:p-6 sm:pt-8">
             {projectUnavailable ? (
               <ProjectNotFoundState />
             ) : project == null ? (
@@ -117,7 +117,10 @@ export default function ProjectPage() {
                   onValueChange={setTab}
                   className="flex flex-col gap-6"
                 >
-                  <TabsList aria-label={project.name}>
+                  <TabsList
+                    aria-label={project.name}
+                    className="max-w-full overflow-x-auto"
+                  >
                     <TabsTrigger value="chats">
                       {t.projects.threads}
                     </TabsTrigger>
@@ -297,9 +300,10 @@ function ProjectSettingsSection({ project }: { project: Project }) {
         >
           {t.projects.namePlaceholder}
         </label>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Input
             id="project-name-input"
+            className="min-w-0 flex-1"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t.projects.namePlaceholder}

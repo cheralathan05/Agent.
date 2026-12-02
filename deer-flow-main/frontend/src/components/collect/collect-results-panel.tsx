@@ -375,7 +375,7 @@ export function CollectResultsPanel({
               onQueryChange({ location: e.target.value, page: 1 })
             }
             placeholder="Location filter..."
-            className="h-8 w-[140px] border-white/10 bg-[#08090a] text-xs text-zinc-100 placeholder:text-zinc-500"
+            className="h-8 w-full border-white/10 bg-[#08090a] text-xs text-zinc-100 placeholder:text-zinc-500 sm:w-[140px]"
           />
 
           <Select
@@ -387,7 +387,7 @@ export function CollectResultsPanel({
               })
             }
           >
-            <SelectTrigger className="h-8 w-[145px] border-white/10 bg-[#08090a] text-xs">
+            <SelectTrigger className="h-8 w-full border-white/10 bg-[#08090a] text-xs sm:w-[145px]">
               <Filter className="mr-1.5 h-3 w-3 text-zinc-400" />
               <SelectValue placeholder="Verification" />
             </SelectTrigger>
@@ -413,7 +413,7 @@ export function CollectResultsPanel({
               });
             }}
           >
-            <SelectTrigger className="h-8 w-[165px] border-white/10 bg-[#08090a] text-xs">
+            <SelectTrigger className="h-8 w-full border-white/10 bg-[#08090a] text-xs sm:w-[165px]">
               <ArrowUpDown className="mr-1.5 h-3 w-3 text-zinc-400" />
               <SelectValue placeholder="Sort" />
             </SelectTrigger>

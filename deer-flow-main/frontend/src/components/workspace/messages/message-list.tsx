@@ -15,8 +15,8 @@ import {
   useMemo,
   useRef,
   useState,
-  type MouseEvent,
   type ReactNode,
+  type SyntheticEvent,
 } from "react";
 import { toast } from "sonner";
 
@@ -993,7 +993,7 @@ export function MessageList({
 
   const handleAssistantTextSelection = useCallback(
     (
-      event: MouseEvent<HTMLDivElement>,
+      event: SyntheticEvent<HTMLDivElement>,
       message: Message,
       displayIndex: number,
     ) => {
@@ -1057,9 +1057,14 @@ export function MessageList({
           SELECTION_TOOLBAR_MARGIN -
           SELECTION_TOOLBAR_ESTIMATED_HEIGHT >=
         0;
+      const centerX = rect.left + rect.width / 2;
+      const clampedX =
+        typeof window !== "undefined"
+          ? Math.max(120, Math.min(window.innerWidth - 120, centerX))
+          : centerX;
       setSelectionToolbar({
         context: nextContext,
-        x: rect.left + rect.width / 2,
+        x: clampedX,
         y: fitsAbove
           ? rect.top - SELECTION_TOOLBAR_MARGIN
           : rect.bottom + SELECTION_TOOLBAR_MARGIN,
@@ -1512,6 +1517,13 @@ export function MessageList({
                               groupIndex + 1,
                             )
                           }
+                          onTouchEnd={(event) =>
+                            handleAssistantTextSelection(
+                              event,
+                              msg,
+                              groupIndex + 1,
+                            )
+                          }
                         >
                           {item}
                         </div>
@@ -1891,7 +1903,7 @@ export function MessageList({
       {selectionToolbar && sidecar && (
         <div
           className={cn(
-            "bg-popover text-popover-foreground border-border fixed z-50 flex -translate-x-1/2 items-center gap-1 rounded-full border p-1 shadow-lg",
+            "bg-popover text-popover-foreground border-border fixed z-50 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-full border p-1 shadow-lg",
             selectionToolbar.placement === "bottom"
               ? "translate-y-0"
               : "-translate-y-full",

@@ -64,7 +64,10 @@ export function ToolApprovalMode({
           {labels[mode]}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-80" align="start">
+      <DropdownMenuContent
+        className="w-80 max-w-[calc(100vw-1rem)]"
+        align="start"
+      >
         <DropdownMenuLabel>{copy.modeLabel}</DropdownMenuLabel>
         {feature.data.allowed_modes.map((option) => (
           <DropdownMenuItem

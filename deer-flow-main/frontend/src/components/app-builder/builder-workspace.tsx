@@ -56,7 +56,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { WorkspaceSidebarTrigger } from "@/components/workspace/workspace-sidebar-trigger";
 import { appBuilderApi } from "@/core/app-builder/api";
 import type {
   BuilderAttachment,
@@ -147,6 +155,7 @@ export function BuilderWorkspace({
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileAiOpen, setMobileAiOpen] = useState(false);
 
   const [health, setHealth] = useState<BuilderHealthSummary | null>(null);
   const [projects, setProjects] = useState<BuilderProject[]>([]);
@@ -503,7 +512,7 @@ export function BuilderWorkspace({
   /* ── RENDER 1: LANDING SCREEN ("Hello, what are we building today?") ─────── */
   if (!bundle && !loading) {
     return (
-      <div className="flex min-h-screen w-full flex-col bg-[#060709] text-zinc-100">
+      <div className="flex min-h-dvh w-full flex-col bg-[#060709] text-zinc-100">
         <input
           ref={fileInputRef}
           type="file"
@@ -515,12 +524,13 @@ export function BuilderWorkspace({
           }}
         />
 
-        <header className="flex items-center justify-between border-b border-white/[0.08] px-6 py-3.5">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-white/15 bg-white/[0.06] font-mono text-xs">
+        <header className="flex items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-3 sm:px-6 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-white sm:gap-2.5">
+            <WorkspaceSidebarTrigger className="shrink-0 text-zinc-300 hover:text-white md:hidden" />
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/[0.06] font-mono text-xs">
               B
             </span>
-            <span>Universal App Builder</span>
+            <span className="truncate">Universal App Builder</span>
           </div>
           <div className="flex items-center gap-2.5">
             <div
@@ -794,7 +804,7 @@ export function BuilderWorkspace({
   /* ── LOADING STATE ─────────────────────────────────────────────────────── */
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#060709] text-xs text-zinc-400">
+      <div className="flex min-h-dvh items-center justify-center bg-[#060709] text-xs text-zinc-400">
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         Loading AI Software Engineering Workspace...
       </div>
@@ -815,12 +825,192 @@ export function BuilderWorkspace({
       ? (lastAssistantWithCard?.question_card_json ?? null)
       : null);
 
+  const aiArchitectPanelContent = (
+    <>
+      <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3 text-xs">
+        <div className="flex items-center gap-2 font-semibold text-white">
+          <MessageSquare className="h-3.5 w-3.5 text-zinc-400" />
+          AI Architect
+        </div>
+        <span className="font-mono text-[10px] text-zinc-500">
+          {proj.model_name}
+        </span>
+      </div>
+
+      <div className="flex-1 space-y-3 overflow-y-auto p-3.5">
+        {bundle.messages.map((m) => {
+          const isUser = m.role === "user";
+          return (
+            <div
+              key={m.id}
+              className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
+            >
+              <div
+                className={cn(
+                  "max-w-[94%] rounded-lg border px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap",
+                  isUser
+                    ? "border-white/15 bg-white/[0.08] text-white"
+                    : "border-white/[0.07] bg-[#121318] text-zinc-200",
+                )}
+              >
+                {m.content}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Interactive Question Card */}
+        {activeCard && (
+          <div className="rounded-xl border border-white/15 bg-[#121318] p-3 text-xs">
+            <div className="font-semibold text-white">{activeCard.title}</div>
+            <p className="mt-1 text-[11px] text-zinc-400">
+              {activeCard.explanation}
+            </p>
+            <div className="mt-2.5 space-y-1.5">
+              {activeCard.options.map((opt) => {
+                const selected = selectedCardOptions.includes(opt.value);
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    disabled={sendingChat}
+                    onClick={() => {
+                      if (activeCard.multi_select) {
+                        setSelectedCardOptions((prev) =>
+                          prev.includes(opt.value)
+                            ? prev.filter((x) => x !== opt.value)
+                            : [...prev, opt.value],
+                        );
+                      } else {
+                        void handleSendChat({
+                          questionKey: activeCard.key,
+                          selectedOption: opt.value,
+                          decisionMode: "answer",
+                        });
+                      }
+                    }}
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-md border px-2.5 py-2 text-left text-[11px] transition-colors",
+                      selected
+                        ? "border-white bg-white/10 text-white"
+                        : "border-white/10 bg-[#08090a] text-zinc-300 hover:border-white/25",
+                    )}
+                  >
+                    <span>{opt.label}</span>
+                    {opt.recommended && (
+                      <span className="ml-1 shrink-0 font-mono text-[9px] text-emerald-400">
+                        REC
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {activeCard.multi_select && selectedCardOptions.length > 0 && (
+                <Button
+                  size="sm"
+                  disabled={sendingChat}
+                  onClick={() =>
+                    void handleSendChat({
+                      questionKey: activeCard.key,
+                      multiSelected: selectedCardOptions,
+                      selectedOption: selectedCardOptions.join(", "),
+                      decisionMode: "answer",
+                    })
+                  }
+                  className="h-7 bg-white text-[11px] text-black hover:bg-zinc-200"
+                >
+                  <Check className="mr-1 h-3 w-3" />
+                  Apply Selected
+                </Button>
+              )}
+              {activeCard.allow_decide && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={sendingChat}
+                  onClick={() =>
+                    void handleSendChat({
+                      questionKey: activeCard.key,
+                      decisionMode: "recommend",
+                    })
+                  }
+                  className="h-7 border-white/12 bg-[#08090a] text-[11px]"
+                >
+                  You decide
+                </Button>
+              )}
+              {activeCard.allow_skip && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={sendingChat}
+                  onClick={() =>
+                    void handleSendChat({
+                      questionKey: activeCard.key,
+                      decisionMode: "skip",
+                    })
+                  }
+                  className="h-7 text-[11px] text-zinc-400"
+                >
+                  Skip
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div ref={chatEndRef} />
+      </div>
+
+      <div className="border-t border-white/[0.08] p-3">
+        <div className="rounded-lg border border-white/10 bg-[#0d0e12] p-2">
+          <Textarea
+            value={chatInput}
+            onChange={(e) => setChatInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                void handleSendChat();
+              }
+            }}
+            rows={2}
+            placeholder={
+              bundle.files.length > 0
+                ? "Modify app (e.g. 'Change theme to black and purple')..."
+                : "Answer, ask, or say 'You decide'..."
+            }
+            className="min-h-[48px] resize-none border-0 bg-transparent p-0.5 text-base text-white placeholder:text-zinc-500 focus-visible:ring-0 md:text-xs"
+          />
+          <div className="mt-1.5 flex justify-end">
+            <Button
+              size="sm"
+              disabled={sendingChat || !chatInput.trim()}
+              onClick={() => void handleSendChat()}
+              className="h-7 bg-white px-3 text-[11px] text-black hover:bg-zinc-200"
+            >
+              {sendingChat ? (
+                <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+              ) : (
+                <Send className="mr-1 h-3 w-3" />
+              )}
+              Send
+            </Button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+
   /* ── RENDER 2: 3-PANE AI DEVELOPMENT ENVIRONMENT ───────────────────────── */
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#060709] text-zinc-100">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-[#060709] text-zinc-100">
       {/* Top IDE Bar */}
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#08090c] px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] bg-[#08090c] px-3 py-2.5 sm:gap-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+          <WorkspaceSidebarTrigger className="shrink-0 text-zinc-300 hover:text-white md:hidden" />
           <Button
             size="sm"
             variant="ghost"
@@ -864,7 +1054,7 @@ export function BuilderWorkspace({
             value={proj.id}
             onValueChange={(id) => router.push(`/workspace/builder/${id}`)}
           >
-            <SelectTrigger className="h-8 w-[180px] border-white/10 bg-[#101114] text-xs text-white sm:w-[220px]">
+            <SelectTrigger className="h-8 w-[115px] border-white/10 bg-[#101114] text-xs text-white sm:w-[220px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="border-white/10 bg-[#111214] text-zinc-100">
@@ -887,30 +1077,46 @@ export function BuilderWorkspace({
           </Badge>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Button
             size="sm"
             variant="outline"
+            aria-label="Export .ZIP"
             onClick={() =>
               void appBuilderApi.downloadZip(proj.id, "full", proj.slug)
             }
-            className="hidden h-8 border-white/12 bg-white/[0.04] text-xs sm:inline-flex"
+            className="h-8 border-white/12 bg-white/[0.04] px-2 text-xs sm:px-3"
           >
-            <Download className="mr-1.5 h-3.5 w-3.5" />
-            Export .ZIP
+            <Download className="h-3.5 w-3.5 sm:mr-1.5" />
+            <span className="hidden sm:inline">Export .ZIP</span>
           </Button>
           <Button
             size="sm"
             disabled={startingBuild || proj.status === "building"}
             onClick={() => void handleConfirmAndBuild()}
-            className="h-8 bg-white text-xs font-semibold text-black hover:bg-zinc-200"
+            className="h-8 bg-white px-2.5 text-xs font-semibold text-black hover:bg-zinc-200 sm:px-3"
           >
             {startingBuild || proj.status === "building" ? (
-              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin sm:mr-1.5" />
             ) : (
-              <Play className="mr-1.5 h-3.5 w-3.5" />
+              <Play className="h-3.5 w-3.5 sm:mr-1.5" />
             )}
-            {proj.status === "building" ? "Building..." : "Confirm & Build"}
+            <span className="hidden sm:inline">
+              {proj.status === "building" ? "Building..." : "Confirm & Build"}
+            </span>
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setMobileAiOpen(true)}
+            className="relative h-8 border-white/12 bg-white/[0.04] px-2.5 text-xs text-zinc-100 xl:hidden"
+            aria-label="Open AI Architect"
+          >
+            <MessageSquare className="h-3.5 w-3.5 sm:mr-1.5" />
+            <span className="hidden sm:inline">AI Architect</span>
+            {activeCard && (
+              <span className="ml-1 size-1.5 rounded-full bg-emerald-400" />
+            )}
           </Button>
           <Button
             size="sm"
@@ -942,7 +1148,14 @@ export function BuilderWorkspace({
       )}
 
       {/* 3-Pane Body */}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {mobileMenuOpen && (
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 z-30 bg-black/60 lg:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+        )}
         {/* LEFT SIDEBAR */}
         {(!leftCollapsed || mobileMenuOpen) && (
           <aside
@@ -1401,186 +1614,28 @@ export function BuilderWorkspace({
         {/* RIGHT PANEL: AI SOFTWARE ARCHITECT & ASSISTANT */}
         {!rightCollapsed && (
           <aside className="hidden w-88 shrink-0 flex-col border-l border-white/[0.08] bg-[#08090c] xl:flex">
-            <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3 text-xs">
-              <div className="flex items-center gap-2 font-semibold text-white">
-                <MessageSquare className="h-3.5 w-3.5 text-zinc-400" />
-                AI Architect
-              </div>
-              <span className="font-mono text-[10px] text-zinc-500">
-                {proj.model_name}
-              </span>
-            </div>
-
-            <div className="flex-1 space-y-3 overflow-y-auto p-3.5">
-              {bundle.messages.map((m) => {
-                const isUser = m.role === "user";
-                return (
-                  <div
-                    key={m.id}
-                    className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
-                  >
-                    <div
-                      className={cn(
-                        "max-w-[94%] rounded-lg border px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap",
-                        isUser
-                          ? "border-white/15 bg-white/[0.08] text-white"
-                          : "border-white/[0.07] bg-[#121318] text-zinc-200",
-                      )}
-                    >
-                      {m.content}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Interactive Question Card */}
-              {activeCard && (
-                <div className="rounded-xl border border-white/15 bg-[#121318] p-3 text-xs">
-                  <div className="font-semibold text-white">
-                    {activeCard.title}
-                  </div>
-                  <p className="mt-1 text-[11px] text-zinc-400">
-                    {activeCard.explanation}
-                  </p>
-                  <div className="mt-2.5 space-y-1.5">
-                    {activeCard.options.map((opt) => {
-                      const selected = selectedCardOptions.includes(opt.value);
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          disabled={sendingChat}
-                          onClick={() => {
-                            if (activeCard.multi_select) {
-                              setSelectedCardOptions((prev) =>
-                                prev.includes(opt.value)
-                                  ? prev.filter((x) => x !== opt.value)
-                                  : [...prev, opt.value],
-                              );
-                            } else {
-                              void handleSendChat({
-                                questionKey: activeCard.key,
-                                selectedOption: opt.value,
-                                decisionMode: "answer",
-                              });
-                            }
-                          }}
-                          className={cn(
-                            "flex w-full items-center justify-between rounded-md border px-2.5 py-2 text-left text-[11px] transition-colors",
-                            selected
-                              ? "border-white bg-white/10 text-white"
-                              : "border-white/10 bg-[#08090a] text-zinc-300 hover:border-white/25",
-                          )}
-                        >
-                          <span>{opt.label}</span>
-                          {opt.recommended && (
-                            <span className="ml-1 shrink-0 font-mono text-[9px] text-emerald-400">
-                              REC
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {activeCard.multi_select &&
-                      selectedCardOptions.length > 0 && (
-                        <Button
-                          size="sm"
-                          disabled={sendingChat}
-                          onClick={() =>
-                            void handleSendChat({
-                              questionKey: activeCard.key,
-                              multiSelected: selectedCardOptions,
-                              selectedOption: selectedCardOptions.join(", "),
-                              decisionMode: "answer",
-                            })
-                          }
-                          className="h-7 bg-white text-[11px] text-black hover:bg-zinc-200"
-                        >
-                          <Check className="mr-1 h-3 w-3" />
-                          Apply Selected
-                        </Button>
-                      )}
-                    {activeCard.allow_decide && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={sendingChat}
-                        onClick={() =>
-                          void handleSendChat({
-                            questionKey: activeCard.key,
-                            decisionMode: "recommend",
-                          })
-                        }
-                        className="h-7 border-white/12 bg-[#08090a] text-[11px]"
-                      >
-                        You decide
-                      </Button>
-                    )}
-                    {activeCard.allow_skip && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={sendingChat}
-                        onClick={() =>
-                          void handleSendChat({
-                            questionKey: activeCard.key,
-                            decisionMode: "skip",
-                          })
-                        }
-                        className="h-7 text-[11px] text-zinc-400"
-                      >
-                        Skip
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div ref={chatEndRef} />
-            </div>
-
-            <div className="border-t border-white/[0.08] p-3">
-              <div className="rounded-lg border border-white/10 bg-[#0d0e12] p-2">
-                <Textarea
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      void handleSendChat();
-                    }
-                  }}
-                  rows={2}
-                  placeholder={
-                    bundle.files.length > 0
-                      ? "Modify app (e.g. 'Change theme to black and purple')..."
-                      : "Answer, ask, or say 'You decide'..."
-                  }
-                  className="min-h-[48px] resize-none border-0 bg-transparent p-0.5 text-xs text-white placeholder:text-zinc-500 focus-visible:ring-0"
-                />
-                <div className="mt-1.5 flex justify-end">
-                  <Button
-                    size="sm"
-                    disabled={sendingChat || !chatInput.trim()}
-                    onClick={() => void handleSendChat()}
-                    className="h-7 bg-white px-3 text-[11px] text-black hover:bg-zinc-200"
-                  >
-                    {sendingChat ? (
-                      <Loader2 className="mr-1 h-3 w-3 animate-spin" />
-                    ) : (
-                      <Send className="mr-1 h-3 w-3" />
-                    )}
-                    Send
-                  </Button>
-                </div>
-              </div>
-            </div>
+            {aiArchitectPanelContent}
           </aside>
         )}
       </div>
+
+      {/* Mobile / Tablet AI Architect Drawer */}
+      <Sheet open={mobileAiOpen} onOpenChange={setMobileAiOpen}>
+        <SheetContent
+          side="right"
+          className="flex w-full max-w-none flex-col gap-0 border-white/[0.08] bg-[#08090c] p-0 text-zinc-100 sm:max-w-md [&>button]:text-zinc-400"
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>AI Architect</SheetTitle>
+            <SheetDescription>
+              Chat with AI Architect for this application project.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="flex min-h-0 flex-1 flex-col pt-2">
+            {aiArchitectPanelContent}
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Delete Project Modal */}
       <Dialog
