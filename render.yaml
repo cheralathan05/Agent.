@@ -1,0 +1,37 @@
+# Render Blueprint for LuminaAI
+# Deploy via Render Dashboard -> New -> Blueprint -> connect this repository.
+# Docs: https://docs.render.com/blueprint-spec
+
+services:
+  - type: web
+    name: luminaai
+    runtime: docker
+    dockerfilePath: ./deer-flow-main/Dockerfile.render
+    dockerContext: ./deer-flow-main
+    plan: starter
+    healthCheckPath: /health
+    # Uncomment the disk block below on paid plans (Starter+) to persist SQLite data,
+    # uploaded files, conversation threads, and generated credentials across deploys.
+    # disk:
+    #   name: luminaai-data
+    #   mountPath: /var/data/luminaai
+    #   sizeGB: 10
+    envVars:
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: AUTH_JWT_SECRET
+        generateValue: true
+      - key: AUTH_TRUSTED_PROXIES
+        value: "127.0.0.1"
+      # Set DEER_FLOW_HOME=/var/data/luminaai if you enable the persistent disk above.
+      - key: DEER_FLOW_HOME
+        value: /app/backend/.deer-flow
+      # Add your model / search API keys in the Render dashboard (Environment tab),
+      # and upload your configured config.yaml as a Render Secret File named `config.yaml`
+      # (mounted at /etc/secrets/config.yaml).
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false

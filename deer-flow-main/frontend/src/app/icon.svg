@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="lumina-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1120" />
+      <stop offset="100%" stop-color="#17153B" />
+    </linearGradient>
+    <linearGradient id="lumina-star" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#E879F9" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#lumina-bg)" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="2" />
+  <path
+    d="M32 10C33.8 22.8 41.2 30.2 54 32C41.2 33.8 33.8 41.2 32 54C30.2 41.2 22.8 33.8 10 32C22.8 30.2 30.2 22.8 32 10Z"
+    fill="url(#lumina-star)"
+  />
+  <circle cx="32" cy="32" r="4.5" fill="#F8FAFC" />
+</svg>
