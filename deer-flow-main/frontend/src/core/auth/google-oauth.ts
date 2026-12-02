@@ -105,18 +105,21 @@ export function splitSsoProviders(providers: readonly SsoProvider[]): {
   };
 }
 
-/** Build a safe relative URL for initiating server-side OIDC login. */
+/** Build a safe relative URL for initiating server-side OIDC login or account linking. */
 export function buildOAuthStartUrl({
   providerId,
   nextPath,
   rememberMe,
+  intent = "login",
 }: {
   providerId: string;
   nextPath?: string | null;
   rememberMe: boolean;
+  intent?: "login" | "link";
 }): string {
   const safeNext = resolveAuthNextPath(nextPath);
-  return `/api/v1/auth/oauth/${encodeURIComponent(providerId)}?next=${encodeURIComponent(safeNext)}&remember_me=${String(rememberMe)}`;
+  const base = `/api/v1/auth/oauth/${encodeURIComponent(providerId)}?next=${encodeURIComponent(safeNext)}&remember_me=${String(rememberMe)}`;
+  return intent === "link" ? `${base}&intent=link` : base;
 }
 
 /** Fetch enabled SSO providers from the Gateway with timeout and reachability tracking. */

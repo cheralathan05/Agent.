@@ -98,6 +98,7 @@ def google_auth_env(monkeypatch: pytest.MonkeyPatch):
         "GOOGLE_ADMIN_EMAILS",
         "GOOGLE_HOSTED_DOMAIN",
         "GOOGLE_ONE_TAP_ENABLED",
+        "GOOGLE_LINK_EXISTING_USERS",
         "AUTH_OIDC_ENABLED",
     ):
         monkeypatch.delenv(var, raising=False)
@@ -370,3 +371,121 @@ def test_google_oauth_callback_success_sets_cookies_and_redirects(google_auth_en
     assert resp.headers["location"] == "/auth/callback?next=/workspace/chats/123%3Ftab%3Dfiles"
     assert resp.cookies.get("access_token")
     assert resp.cookies.get("csrf_token")
+
+
+def test_google_link_existing_users_env_links_verified_local_account(google_auth_env, monkeypatch):
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", _GOOGLE_CLIENT_ID)
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", _GOOGLE_SECRET)
+    monkeypatch.setenv("GOOGLE_LINK_EXISTING_USERS", "true")
+
+    id_token, jwks = _signed_google_id_token(nonce="expected-nonce")
+    service = _mock_google_oidc_service(
+        {
+            "/.well-known/openid-configuration": _google_discovery(),
+            "/token": {"id_token": id_token, "access_token": "google-access"},
+            "/oauth2/v3/certs": jwks,
+            "/v1/userinfo": {"sub": "google-sub-123", "email": "user@example.com", "email_verified": True},
+        }
+    )
+    monkeypatch.setattr(google_auth_env, "_get_oidc_service", lambda: service)
+
+    existing_local = User(email="user@example.com", password_hash="hashed-pw", system_role="admin")
+    local_provider = AsyncMock()
+    local_provider.get_user_by_oauth.return_value = None
+    local_provider.get_user_by_email.return_value = existing_local
+    local_provider.update_user.return_value = existing_local
+    monkeypatch.setattr(google_auth_env, "get_local_provider", lambda: local_provider)
+
+    client = _make_client(google_auth_env)
+    state_cookie = _sign_state_payload(
+        OIDCStatePayload(
+            provider="google",
+            state="expected-state",
+            nonce="expected-nonce",
+            next_path="/workspace",
+            remember_me=True,
+        )
+    )
+    client.cookies.set("df_oidc_state_google", state_cookie)
+
+    try:
+        resp = client.get("/api/v1/auth/callback/google", params={"code": "auth-code", "state": "expected-state"})
+    finally:
+        asyncio.run(service.close())
+
+    assert resp.status_code == 302
+    assert resp.headers["location"] == "/auth/callback?next=/workspace"
+    assert existing_local.oauth_provider == "google"
+    assert existing_local.oauth_id == "google-sub-123"
+    local_provider.update_user.assert_awaited_once_with(existing_local)
+
+
+def test_google_explicit_link_intent_links_authenticated_user(google_auth_env, monkeypatch):
+    from app.gateway.auth import create_access_token
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", _GOOGLE_CLIENT_ID)
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", _GOOGLE_SECRET)
+
+    id_token, jwks = _signed_google_id_token(nonce="link-nonce")
+    service = _mock_google_oidc_service(
+        {
+            "/.well-known/openid-configuration": _google_discovery(),
+            "/token": {"id_token": id_token, "access_token": "google-access"},
+            "/oauth2/v3/certs": jwks,
+            "/v1/userinfo": {"sub": "google-sub-123", "email": "user@example.com", "email_verified": True},
+        }
+    )
+    monkeypatch.setattr(google_auth_env, "_get_oidc_service", lambda: service)
+
+    existing_local = User(email="user@example.com", password_hash="hashed-pw", system_role="admin")
+    local_provider = AsyncMock()
+    local_provider.get_user.return_value = existing_local
+    local_provider.get_user_by_oauth.return_value = None
+    local_provider.update_user.return_value = existing_local
+    monkeypatch.setattr(google_auth_env, "get_local_provider", lambda: local_provider)
+    monkeypatch.setattr("app.gateway.deps.get_local_provider", lambda: local_provider)
+
+    client = _make_client(google_auth_env)
+    session_jwt = create_access_token(str(existing_local.id), token_version=existing_local.token_version)
+    client.cookies.set("access_token", session_jwt)
+
+    try:
+        start_resp = client.get("/api/v1/auth/oauth/google", params={"intent": "link", "next": "/workspace"})
+        assert start_resp.status_code == 302
+        state_cookie = start_resp.cookies.get("df_oidc_state_google")
+        assert state_cookie
+
+        from urllib.parse import parse_qs, urlsplit
+
+        state_param = parse_qs(urlsplit(start_resp.headers["location"]).query)["state"][0]
+        nonce_param = parse_qs(urlsplit(start_resp.headers["location"]).query)["nonce"][0]
+        assert nonce_param
+        # Re-sign token with the generated nonce for callback verification
+        link_id_token, link_jwks = _signed_google_id_token(nonce=nonce_param)
+        service._http = httpx.AsyncClient(
+            transport=httpx.MockTransport(
+                lambda req: httpx.Response(
+                    200,
+                    json=(
+                        _google_discovery()
+                        if str(req.url).endswith("/.well-known/openid-configuration")
+                        else (
+                            {"id_token": link_id_token, "access_token": "google-access"}
+                            if str(req.url).endswith("/token")
+                            else (link_jwks if str(req.url).endswith("/oauth2/v3/certs") else {"sub": "google-sub-123", "email": "user@example.com", "email_verified": True})
+                        )
+                    ),
+                )
+            )
+        )
+
+        client.cookies.set("df_oidc_state_google", state_cookie)
+        cb_resp = client.get("/api/v1/auth/callback/google", params={"code": "auth-code", "state": state_param})
+    finally:
+        asyncio.run(service.close())
+
+    assert cb_resp.status_code == 302
+    assert cb_resp.headers["location"] == "/auth/callback?next=/workspace"
+    assert existing_local.oauth_provider == "google"
+    assert existing_local.oauth_id == "google-sub-123"
+    local_provider.update_user.assert_awaited_once_with(existing_local)

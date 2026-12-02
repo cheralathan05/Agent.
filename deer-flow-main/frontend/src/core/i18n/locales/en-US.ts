@@ -2899,6 +2899,12 @@ export const enUS: Translations = {
       networkError: "Network error. Please try again.",
       updating: "Updating...",
       updatePassword: "Update Password",
+      connectedAccountsTitle: "Connected Accounts",
+      connectedAccountsDescription:
+        "Link your Google account so you can also sign in with Continue with Google.",
+      connectGoogle: "Connect Google Account",
+      connectingGoogle: "Connecting to Google...",
+      googleLinkedBadge: "Linked",
       signOut: "Sign Out",
     },
     acknowledge: {
@@ -2952,7 +2958,7 @@ export const enUS: Translations = {
       sso_failed: "SSO login failed. Please try again or use email login.",
       sso_cancelled: "SSO login was cancelled.",
       sso_account_exists:
-        "An account with this email already exists. Please sign in with your password or contact your administrator.",
+        "An account with this email already exists. Sign in with your password below, then connect Google in Settings → Account.",
       sso_not_allowed:
         "SSO login is not allowed for your account. Contact your administrator.",
       account_disabled:

@@ -2380,6 +2380,11 @@ export interface Translations {
       networkError: string;
       updating: string;
       updatePassword: string;
+      connectedAccountsTitle: string;
+      connectedAccountsDescription: string;
+      connectGoogle: string;
+      connectingGoogle: string;
+      googleLinkedBadge: string;
       signOut: string;
     };
     acknowledge: {

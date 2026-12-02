@@ -77,6 +77,15 @@ describe("google-oauth business logic", () => {
         rememberMe: false,
       }),
     ).toBe("/api/v1/auth/oauth/google?next=%2Fworkspace&remember_me=false");
+
+    expect(
+      buildOAuthStartUrl({
+        providerId: "google",
+        nextPath: "/workspace",
+        rememberMe: true,
+        intent: "link",
+      }),
+    ).toBe("/api/v1/auth/oauth/google?next=%2Fworkspace&remember_me=true&intent=link");
   });
 
   it("distinguishes reachable empty providers from gateway failures", async () => {

@@ -55,6 +55,10 @@ class OIDCProviderConfig(BaseModel):
         default_factory=list,
         description="Users with these email addresses are automatically granted the admin role on first login",
     )
+    link_existing_users: bool = Field(
+        default=False,
+        description="If true, automatically link verified OIDC logins onto an existing unlinked local account with the same email",
+    )
 
     # ── PKCE / nonce ──────────────────────────────────────────────────
     pkce_enabled: bool = Field(default=True, description="Enable PKCE (S256) for the authorization code flow")
@@ -203,6 +207,7 @@ def _build_google_provider_config_from_env_fields(*, client_id: str, client_secr
     admin_emails = [email.lower() for email in _parse_env_csv("GOOGLE_ADMIN_EMAILS")]
     auto_create_users = _parse_env_bool("GOOGLE_AUTO_CREATE_USERS", default=True)
     require_verified_email = _parse_env_bool("GOOGLE_REQUIRE_VERIFIED_EMAIL", default=True)
+    link_existing_users = _parse_env_bool("GOOGLE_LINK_EXISTING_USERS", default=False)
 
     extra_auth_params: dict[str, str] = {}
     prompt = (os.environ.get("GOOGLE_AUTH_PROMPT") or "").strip()
@@ -224,6 +229,7 @@ def _build_google_provider_config_from_env_fields(*, client_id: str, client_secr
         require_verified_email=bool(require_verified_email),
         allowed_email_domains=allowed_email_domains,
         admin_emails=admin_emails,
+        link_existing_users=bool(link_existing_users),
         pkce_enabled=True,
         nonce_enabled=True,
         extra_auth_params=extra_auth_params,

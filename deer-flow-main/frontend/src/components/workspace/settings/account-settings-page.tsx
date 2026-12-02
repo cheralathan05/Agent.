@@ -1,15 +1,22 @@
 "use client";
 
 import { LogOutIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fetch, getCsrfHeaders } from "@/core/api/fetcher";
 import { useAuth } from "@/core/auth/AuthProvider";
-import { formatOAuthProviderName } from "@/core/auth/google-oauth";
+import {
+  buildOAuthStartUrl,
+  fetchGoogleClientConfig,
+  formatOAuthProviderName,
+  type GooglePublicConfig,
+} from "@/core/auth/google-oauth";
 import { parseAuthError } from "@/core/auth/types";
 import { useI18n } from "@/core/i18n/hooks";
+import { isStaticWebsiteOnly } from "@/core/static-mode";
 
 import { useSettingsDialog } from "./settings-dialog-store";
 import { SettingsSection } from "./settings-section";
@@ -25,6 +32,21 @@ export function AccountSettingsPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleConfig, setGoogleConfig] = useState<GooglePublicConfig | null>(
+    null,
+  );
+  const [googleLinking, setGoogleLinking] = useState(false);
+
+  useEffect(() => {
+    if (isSsoUser || isStaticWebsiteOnly()) return;
+    const controller = new AbortController();
+    void fetchGoogleClientConfig(controller.signal).then((cfg) => {
+      if (!controller.signal.aborted && cfg) {
+        setGoogleConfig(cfg);
+      }
+    });
+    return () => controller.abort();
+  }, [isSsoUser]);
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -159,6 +181,32 @@ export function AccountSettingsPage() {
           </p>
         </SettingsSection>
       )}
+
+      {!isSsoUser &&
+        googleConfig?.enabled &&
+        googleConfig.redirect_flow_enabled && (
+          <SettingsSection
+            title={t.settings.account.connectedAccountsTitle}
+            description={t.settings.account.connectedAccountsDescription}
+          >
+            <div className="max-w-sm">
+              <GoogleAuthButton
+                label={t.settings.account.connectGoogle}
+                connectingLabel={t.settings.account.connectingGoogle}
+                isConnecting={googleLinking}
+                onClick={() => {
+                  setGoogleLinking(true);
+                  window.location.href = buildOAuthStartUrl({
+                    providerId: googleConfig.provider_id,
+                    nextPath: "/workspace",
+                    rememberMe: true,
+                    intent: "link",
+                  });
+                }}
+              />
+            </div>
+          </SettingsSection>
+        )}
 
       <SettingsSection title="" description="">
         <Button

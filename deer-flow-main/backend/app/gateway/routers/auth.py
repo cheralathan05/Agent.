@@ -8,6 +8,7 @@ import socket
 import time
 import urllib.parse
 from ipaddress import ip_address, ip_network
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -35,7 +36,7 @@ from app.gateway.auth.oidc_state import (
 from app.gateway.auth.pat import PAT_MAX_NAME_LENGTH
 from app.gateway.auth.session_cookie import ACCESS_TOKEN_COOKIE_NAME, SESSION_PERSISTENCE_COOKIE_NAME, set_session_cookie
 from app.gateway.auth.session_cookie_state import SKIP_AUTH_CSRF_COOKIE_STATE_ATTR
-from app.gateway.auth.user_provisioning import get_or_provision_oidc_user
+from app.gateway.auth.user_provisioning import get_or_provision_oidc_user, link_oidc_identity_to_user
 from app.gateway.csrf_middleware import CSRF_COOKIE_NAME, _request_origin, auth_csrf_cookie_settings, generate_csrf_token, is_secure_request
 from app.gateway.deps import get_current_user_from_request, get_local_provider
 from app.gateway.utils import constant_time_equals, sanitize_log_param
@@ -1081,13 +1082,27 @@ async def oauth_login(
     provider: str,
     next: str | None = None,  # noqa: A002 (shadowing built-in is intentional — this is the query param name)
     remember_me: bool = True,
+    intent: Literal["login", "link"] = "login",
 ):
-    """Initiate OIDC login flow.
+    """Initiate OIDC login or account-linking flow.
 
     Redirects to the OIDC provider's authorization URL with state, nonce,
     and PKCE parameters. The ``next`` query parameter specifies where to
-    redirect after successful login (default: /workspace).
+    redirect after successful auth (default: /workspace). When
+    ``intent=link``, the caller must hold an active interactive session cookie.
     """
+    link_user_id: str | None = None
+    if intent == "link":
+        from app.gateway.auth_disabled import AUTH_SOURCE_SESSION
+
+        current_user = await get_current_user_from_request(request)
+        if getattr(request.state, "auth_source", None) not in {None, AUTH_SOURCE_SESSION}:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Account linking requires interactive session authentication",
+            )
+        link_user_id = str(current_user.id)
+
     oidc_config = await _oidc_config()
 
     if not oidc_config.enabled:
@@ -1140,6 +1155,7 @@ async def oauth_login(
         code_verifier=code_verifier,
         next_path=redirect_path,
         remember_me=remember_me,
+        link_user_id=link_user_id,
     )
     redirect_response = RedirectResponse(url=auth_url, status_code=status.HTTP_302_FOUND)
     set_state_cookie(redirect_response, request, state_payload)
@@ -1237,7 +1253,20 @@ async def oauth_callback(
 
     # ── Provision / link user ────────────────────────────────────────
     try:
-        result = await get_or_provision_oidc_user(provider, provider_config, identity, get_local_provider())
+        if state_payload.link_user_id is not None:
+            try:
+                current_user = await get_current_user_from_request(request)
+            except HTTPException:
+                current_user = None
+            if current_user is None or str(current_user.id) != state_payload.link_user_id:
+                redirect = _build_error_redirect(oidc_config.frontend_base_url, "sso_failed")
+                redirect_response = RedirectResponse(url=redirect, status_code=status.HTTP_302_FOUND)
+                delete_state_cookie(redirect_response, request, provider)
+                return redirect_response
+            user = await link_oidc_identity_to_user(provider, provider_config, identity, current_user, get_local_provider())
+        else:
+            result = await get_or_provision_oidc_user(provider, provider_config, identity, get_local_provider())
+            user = result["user"]
     except HTTPException as exc:
         detail_code = exc.detail.get("code") if isinstance(exc.detail, dict) else None
         if detail_code == AuthErrorCode.ACCOUNT_DISABLED:
@@ -1253,8 +1282,6 @@ async def oauth_callback(
         redirect_response = RedirectResponse(url=redirect, status_code=status.HTTP_302_FOUND)
         delete_state_cookie(redirect_response, request, provider)
         return redirect_response
-
-    user = result["user"]
 
     # ── Issue LuminaAI session ───────────────────────────────────────
     token = create_access_token(str(user.id), token_version=user.token_version)

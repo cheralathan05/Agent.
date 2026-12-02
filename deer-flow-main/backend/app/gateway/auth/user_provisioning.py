@@ -76,12 +76,38 @@ async def get_or_provision_oidc_user(
                 detail="Your email domain is not allowed. Please use an approved email address.",
             )
 
-    # 4. Block if a local account already owns this email. We never auto-link an
-    # SSO identity onto a pre-existing local account, since that would let an SSO
-    # login take over a password account that happens to share the email.
+    # 4. Handle an existing local account that already owns this email.
+    # By default we never auto-link an SSO identity onto a pre-existing local
+    # account, since that would let an unverified/untrusted IdP login seize a
+    # password account. Operators may opt into verified-email linking explicitly
+    # via ``link_existing_users=True``.
     local_user = await local_provider.get_user_by_email(email)
 
     if local_user:
+        if getattr(local_user, "disabled", False):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=AuthErrorResponse(
+                    code=AuthErrorCode.ACCOUNT_DISABLED,
+                    message="This account has been disabled. Please contact your administrator.",
+                ).model_dump(),
+            )
+        if (
+            provider_config.link_existing_users
+            and identity.email_verified
+            and local_user.oauth_provider is None
+        ):
+            local_user.oauth_provider = provider_id
+            local_user.oauth_id = identity.subject
+            try:
+                await local_provider.update_user(local_user)
+            except ValueError:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=("An account with this email already exists. Contact your administrator to link it to your SSO account."),
+                ) from None
+            logger.info("Linked verified OIDC identity %s (%s) to existing user %s", email, provider_id, local_user.id)
+            return {"user": local_user, "created": False}
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=("An account with this email already exists. Contact your administrator to link it to your SSO account."),
@@ -122,3 +148,60 @@ def _resolve_role(email: str, admin_emails: list[str]) -> str:
     """Return ``admin`` if the email is in the admin list, otherwise ``user``."""
     email_lower = email.lower()
     return "admin" if any(e.lower() == email_lower for e in admin_emails) else "user"
+
+
+async def link_oidc_identity_to_user(
+    provider_id: str,
+    provider_config: OIDCProviderConfig,
+    identity: OIDCIdentity,
+    user,
+    local_provider: LocalAuthProvider,
+):
+    """Explicitly link an authenticated user's account to a verified OIDC identity."""
+    if getattr(user, "disabled", False):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=AuthErrorResponse(
+                code=AuthErrorCode.ACCOUNT_DISABLED,
+                message="This account has been disabled. Please contact your administrator.",
+            ).model_dump(),
+        )
+
+    if provider_config.require_verified_email and not identity.email_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your email could not be verified by the identity provider. Please contact your administrator.",
+        )
+
+    if provider_config.allowed_email_domains and identity.email:
+        domain = identity.email.lower().rsplit("@", 1)[-1]
+        if domain not in {d.lower().lstrip("@") for d in provider_config.allowed_email_domains}:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Your email domain is not allowed. Please use an approved email address.",
+            )
+
+    existing_oauth = await local_provider.get_user_by_oauth(provider_id, identity.subject)
+    if existing_oauth and str(existing_oauth.id) != str(user.id):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This SSO account is already linked to another user.",
+        )
+
+    if getattr(user, "oauth_provider", None) and (user.oauth_provider != provider_id or user.oauth_id != identity.subject):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This account is already linked to another SSO identity.",
+        )
+
+    user.oauth_provider = provider_id
+    user.oauth_id = identity.subject
+    try:
+        updated = await local_provider.update_user(user)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This SSO account is already linked to another user.",
+        ) from None
+    logger.info("Linked OIDC identity %s (%s) to authenticated user %s", identity.email, provider_id, user.id)
+    return updated

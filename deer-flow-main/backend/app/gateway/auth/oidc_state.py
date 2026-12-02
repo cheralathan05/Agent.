@@ -33,6 +33,7 @@ class OIDCStatePayload(BaseModel):
     code_verifier: str | None = Field(default=None, description="PKCE code verifier, sent during token exchange")
     next_path: str = Field(default="/workspace", description="Redirect target after successful auth")
     remember_me: bool = Field(default=True, description="Whether the resulting LuminaAI session should be persistent")
+    link_user_id: str | None = Field(default=None, description="Authenticated user ID when explicitly linking an OIDC identity")
     issued_at: float = Field(default_factory=time.time, description="Unix timestamp of cookie creation")
 
 

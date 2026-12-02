@@ -2722,6 +2722,12 @@ export const zhCN: Translations = {
       networkError: "网络错误，请重试。",
       updating: "更新中...",
       updatePassword: "修改密码",
+      connectedAccountsTitle: "已关联账号",
+      connectedAccountsDescription:
+        "关联你的 Google 账号，之后可直接使用“使用 Google 继续”登录。",
+      connectGoogle: "关联 Google 账号",
+      connectingGoogle: "正在连接 Google...",
+      googleLinkedBadge: "已关联",
       signOut: "退出登录",
     },
     acknowledge: {
@@ -2774,7 +2780,7 @@ export const zhCN: Translations = {
       sso_failed: "SSO 登录失败，请重试或使用邮箱登录。",
       sso_cancelled: "SSO 登录已取消。",
       sso_account_exists:
-        "该邮箱对应的账号已存在。请使用密码登录或联系管理员。",
+        "该邮箱对应的账号已存在。请先使用下方密码登录，然后在“设置 → 账号”中关联 Google。",
       sso_not_allowed: "你的账号不允许使用 SSO 登录。请联系管理员。",
       account_disabled: "账号已停用，请联系管理员。",
       invalid_email: "请输入有效的邮箱地址。",

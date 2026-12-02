@@ -415,6 +415,8 @@ class SQLiteUserRepository(UserRepository):
                 # propagates unchanged.
                 if _is_email_violation(exc):
                     raise ValueError(f"Email already registered: {user.email}") from exc
+                if _is_oauth_identity_violation(exc):
+                    raise ValueError(f"OAuth account already linked: {user.oauth_provider}/{user.oauth_id}") from exc
                 raise
         return user
 
