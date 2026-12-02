@@ -7,15 +7,15 @@ from pathlib import Path
 import httpx
 import pytest
 
-from deerflow.knowledge import KnowledgeRequestContext, format_result, sources_from_messages
+from luminaai.knowledge import KnowledgeRequestContext, format_result, sources_from_messages
 
 pytestmark = pytest.mark.bundled_extension
 
 
 @pytest.fixture
 def graph(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-lightrag"))
-    from deerflow_extension_lightrag import LightRAGProvider
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-lightrag"))
+    from luminaai_extension_lightrag import LightRAGProvider
 
     monkeypatch.setenv("LR_TEST_KEY", "synthetic-key")
     state = {

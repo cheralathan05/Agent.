@@ -12,15 +12,15 @@ from collections.abc import Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from typing import Any
 
-from deerflow_extension_api.agent_runs import AgentRun, AgentRunError, ExecutionFence
 from fastapi import HTTPException, Request
+from luminaai_extension_api.agent_runs import AgentRun, AgentRunError, ExecutionFence
 from pydantic import TypeAdapter, ValidationError
 
 from app.gateway.auth_disabled import AUTH_SOURCE_AUTH_DISABLED, AUTH_SOURCE_SESSION, get_auth_disabled_user, is_auth_disabled
 from app.gateway.authz import AuthContext, resolve_route_permissions
-from deerflow.runtime.run_origin import DEERFLOW_ORIGIN_KEY, make_origin
-from deerflow.runtime.user_context import reset_current_user, set_current_user
-from deerflow.utils.thread_id import ThreadId
+from luminaai.runtime.run_origin import LUMINAAI_ORIGIN_KEY, make_origin
+from luminaai.runtime.user_context import reset_current_user, set_current_user
+from luminaai.utils.thread_id import ThreadId
 
 _THREAD_ID = TypeAdapter(ThreadId)
 
@@ -218,7 +218,7 @@ class _BoundAgentRuns:
         import copy
 
         from app.gateway.deps import get_run_manager
-        from deerflow.runtime.assembly_evidence import EVIDENCE_KEY
+        from luminaai.runtime.assembly_evidence import EVIDENCE_KEY
 
         async with self._request("runs:read", thread_id) as request:
             record = await get_run_manager(request).get(run_id, user_id=self._user_id)
@@ -233,14 +233,14 @@ class _BoundAgentRuns:
         from app.gateway.deps import get_run_manager
         from app.gateway.extension_artifacts import validate_capture_support
         from app.gateway.routers.thread_runs import _scope_http_run_idempotency_key
-        from deerflow.utils.file_io import await_drained
+        from luminaai.utils.file_io import await_drained
 
         if self._plugin_namespace is None or not isinstance(idempotency_key, str) or not 1 <= len(idempotency_key) <= 200:
             raise AgentRunError(422, "Artifact registration requires a plugin-scoped execution key")
         async with self._request("runs:read", thread_id) as request:
             run = await get_run_manager(request).get(run_id, user_id=self._user_id)
             key = _scope_http_run_idempotency_key(request, thread_id, f"extension:{self._plugin_namespace}:{idempotency_key}")
-            origin = (run.metadata or {}).get(DEERFLOW_ORIGIN_KEY) if run is not None else None
+            origin = (run.metadata or {}).get(LUMINAAI_ORIGIN_KEY) if run is not None else None
             if run is None or run.thread_id != thread_id or run.status != "running" or run.idempotency_key != key or origin != make_origin("extension", namespace=self._plugin_namespace):
                 raise AgentRunError(422, "Register files during the executing team run")
         async with self._request("threads:read", thread_id) as request:
@@ -249,8 +249,8 @@ class _BoundAgentRuns:
     async def read_artifact(self, *, thread_id, path, expected_checkpoint_id=None):
         from app.gateway.extension_artifacts import read_snapshot
         from app.gateway.routers.artifacts import reserve_artifact_write
-        from deerflow.runtime.runs.manager import ConflictError
-        from deerflow.utils.file_io import await_drained
+        from luminaai.runtime.runs.manager import ConflictError
+        from luminaai.utils.file_io import await_drained
 
         async with self._request("threads:read", thread_id) as request:
             try:
@@ -268,8 +268,8 @@ class _BoundAgentRuns:
     async def import_artifact(self, *, thread_id, filename, content):
         from app.gateway.extension_artifacts import import_snapshot
         from app.gateway.routers.artifacts import reserve_artifact_write
-        from deerflow.runtime.runs.manager import ConflictError
-        from deerflow.utils.file_io import await_drained
+        from luminaai.runtime.runs.manager import ConflictError
+        from luminaai.utils.file_io import await_drained
 
         if self._plugin_namespace is None:
             raise AgentRunError(422, "Artifact import requires a plugin-scoped capability")
@@ -281,9 +281,9 @@ class _BoundAgentRuns:
                 raise AgentRunError(409, "Recipient conversation is busy") from exc
 
     async def configuration_revision(self, *, assistant_ids: list[str], durable: bool = False) -> str:
-        from deerflow.config.agents_config import load_agent_config, load_agent_soul
-        from deerflow.config.app_config import get_app_config
-        from deerflow.config.extensions_config import get_extensions_config
+        from luminaai.config.agents_config import load_agent_config, load_agent_soul
+        from luminaai.config.app_config import get_app_config
+        from luminaai.config.extensions_config import get_extensions_config
 
         if not isinstance(assistant_ids, list) or len(assistant_ids) > 32 or any(not isinstance(name, str) or not name or len(name) > 80 for name in assistant_ids):
             raise AgentRunError(422, "Invalid Agent references")
@@ -312,7 +312,7 @@ class _BoundAgentRuns:
                 if durable:
                     from app.gateway.auth.config import get_auth_config
 
-                    key = hmac.new(get_auth_config().jwt_secret.encode(), b"deerflow:configuration-revision:v1", hashlib.sha256).digest()
+                    key = hmac.new(get_auth_config().jwt_secret.encode(), b"luminaai:configuration-revision:v1", hashlib.sha256).digest()
                 return hmac.new(key, raw, hashlib.sha256).hexdigest()
 
             return await asyncio.to_thread(snapshot)
@@ -365,9 +365,9 @@ class _BoundAgentRuns:
     async def start_coordination_worker(self, *, task_id, execution_id, grant_id):
         from app.gateway.run_models import RunCreateRequest
         from app.gateway.services import start_run
-        from deerflow.persistence.coordination.sql import TaskConflict, TaskNotFound
-        from deerflow.persistence.coordination.workers import RUN_KEY_PREFIX
-        from deerflow.persistence.thread_meta.base import THREAD_PROJECT_METADATA_KEY
+        from luminaai.persistence.coordination.sql import TaskConflict, TaskNotFound
+        from luminaai.persistence.coordination.workers import RUN_KEY_PREFIX
+        from luminaai.persistence.thread_meta.base import THREAD_PROJECT_METADATA_KEY
 
         async with self._request("runs:create") as request:
             try:
@@ -424,7 +424,7 @@ class _BoundAgentRuns:
     async def wait_coordination_worker(self, *, thread_id, run_id, timeout=60):
         """Observe the committed terminal status, written after the delivery receipt."""
         from app.gateway.deps import get_run_event_store, get_run_store
-        from deerflow.extensions.run_evidence import StoreRunEvidenceReader
+        from luminaai.extensions.run_evidence import StoreRunEvidenceReader
 
         async with asyncio.timeout(timeout):
             delay = 0.25
@@ -478,9 +478,9 @@ class _BoundAgentRuns:
         from app.gateway.deps import get_run_event_store
         from app.gateway.extension_artifacts import read_snapshot
         from app.gateway.routers.artifacts import reserve_artifact_write
-        from deerflow.constants import DELIVERY_PRESENTATION_TOOL_NAMES
-        from deerflow.runtime.runs.manager import ConflictError
-        from deerflow.utils.file_io import await_drained
+        from luminaai.constants import DELIVERY_PRESENTATION_TOOL_NAMES
+        from luminaai.runtime.runs.manager import ConflictError
+        from luminaai.utils.file_io import await_drained
 
         async with self._request("runs:read", thread_id) as request:
             events = await get_run_event_store(request).list_events(thread_id, run_id, event_types=["run.delivery"], limit=2, user_id=self._user_id)
@@ -512,7 +512,7 @@ class _BoundAgentRuns:
         """Native single follow-up; the existing SQL admission fences cancellation."""
         from app.gateway.run_models import RunCreateRequest
         from app.gateway.services import resolve_thread_assistant_id, start_run
-        from deerflow.subagents.batch_runtime import BATCH_CONTINUATION_NAMESPACE, batch_continuation_key
+        from luminaai.subagents.batch_runtime import BATCH_CONTINUATION_NAMESPACE, batch_continuation_key
 
         if self._origin != make_origin("subagent_batch") or execution_fence.namespace != BATCH_CONTINUATION_NAMESPACE or execution_fence.resource_id != batch_id:
             raise AgentRunError(403, "Invalid native batch continuation")
@@ -586,7 +586,7 @@ class _BoundAgentRuns:
         async with self._request("runs:cancel", thread_id) as request:
             if execution_fence is not None:
                 from app.gateway.deps import get_run_manager
-                from deerflow.runtime.runs.manager import ConflictError, RunIdempotencyUnsupported
+                from luminaai.runtime.runs.manager import ConflictError, RunIdempotencyUnsupported
 
                 if not isinstance(execution_fence, ExecutionFence) or self._plugin_namespace is None or execution_fence.namespace != self._plugin_namespace:
                     raise AgentRunError(422, "Execution fence must belong to this plugin")

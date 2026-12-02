@@ -6,8 +6,8 @@ import ssl
 import httpx
 import pytest
 
-from deerflow.community.lightrag.client import LightRAGClient
-from deerflow.community.ragflow.client import RAGFlowClient
+from luminaai.community.lightrag.client import LightRAGClient
+from luminaai.community.ragflow.client import RAGFlowClient
 
 
 @pytest.mark.asyncio

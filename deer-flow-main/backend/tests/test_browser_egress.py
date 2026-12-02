@@ -23,12 +23,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.gateway import context_usage
-from deerflow.community import url_safety
-from deerflow.community.browser_automation import egress
-from deerflow.community.browser_automation import session as session_mod
-from deerflow.community.browser_automation import tools as browser_tools
-from deerflow.community.browser_automation.egress import BrowserEgressProxy
-from deerflow.community.browser_automation.session import BrowserSession
+from luminaai.community import url_safety
+from luminaai.community.browser_automation import egress
+from luminaai.community.browser_automation import session as session_mod
+from luminaai.community.browser_automation import tools as browser_tools
+from luminaai.community.browser_automation.egress import BrowserEgressProxy
+from luminaai.community.browser_automation.session import BrowserSession
 
 
 async def _start_echo_server() -> tuple[asyncio.Server, int]:

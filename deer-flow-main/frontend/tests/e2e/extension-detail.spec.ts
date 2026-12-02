@@ -122,7 +122,7 @@ for (const locale of ["zh-CN", "en-US"]) {
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("deerflow-extension-agent-teams", { exact: true }),
+      page.getByText("luminaai-extension-agent-teams", { exact: true }),
     ).not.toBeVisible();
     const directory = process.env.CAPABILITY_SCREENSHOT_DIR;
     if (directory) {
@@ -165,7 +165,7 @@ for (const locale of ["zh-CN", "en-US"]) {
       .getByText(zh ? "技术信息" : "Technical details", { exact: true })
       .click();
     await expect(
-      page.getByText("deerflow-extension-agent-teams", { exact: true }),
+      page.getByText("luminaai-extension-agent-teams", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", {

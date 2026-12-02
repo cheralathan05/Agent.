@@ -6,9 +6,9 @@ import logging
 import httpx
 import pytest
 
-from deerflow.agents.memory.backends.honcho.client import HonchoClient
-from deerflow.agents.memory.backends.honcho.honcho_manager import HonchoMemoryManager
-from deerflow.agents.memory.manager import MemoryReadError
+from luminaai.agents.memory.backends.honcho.client import HonchoClient
+from luminaai.agents.memory.backends.honcho.honcho_manager import HonchoMemoryManager
+from luminaai.agents.memory.manager import MemoryReadError
 
 
 @pytest.mark.asyncio

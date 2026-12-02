@@ -14,8 +14,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from deerflow.config.database_config import DatabaseConfig
-from deerflow.runtime.runs.store.memory import MemoryRunStore
+from luminaai.config.database_config import DatabaseConfig
+from luminaai.runtime.runs.store.memory import MemoryRunStore
 
 # -- DatabaseConfig --
 
@@ -28,7 +28,7 @@ class TestDatabaseConfig:
 
     def test_sqlite_paths_unified(self):
         c = DatabaseConfig(backend="sqlite", sqlite_dir="./mydata")
-        assert c.sqlite_path.endswith("deerflow.db")
+        assert c.sqlite_path.endswith("luminaai.db")
         assert "mydata" in c.sqlite_path
         # Backward-compatible aliases point to the same file
         assert c.checkpointer_sqlite_path == c.sqlite_path
@@ -38,7 +38,7 @@ class TestDatabaseConfig:
         c = DatabaseConfig(backend="sqlite", sqlite_dir="./data")
         url = c.app_sqlalchemy_url
         assert url.startswith("sqlite+aiosqlite:///")
-        assert "deerflow.db" in url
+        assert "luminaai.db" in url
 
     def test_app_sqlalchemy_url_postgres(self):
         c = DatabaseConfig(
@@ -75,7 +75,7 @@ class TestDatabaseConfig:
         c = DatabaseConfig()
         assert c.postgres_schema == ""
 
-    @pytest.mark.parametrize("schema", ["deerflow", "my_schema", "_private", "s", "a" * 63])
+    @pytest.mark.parametrize("schema", ["luminaai", "my_schema", "_private", "s", "a" * 63])
     def test_postgres_schema_accepts_valid_identifier(self, schema):
         c = DatabaseConfig(backend="postgres", postgres_url="postgresql://u:p@h:5432/db", postgres_schema=schema)
         assert c.postgres_schema == schema
@@ -94,13 +94,13 @@ class TestDatabaseConfig:
             "Public",
             # Trailing/leading whitespace must be rejected: a ``$``-anchored
             # ``re.match`` accepts a single trailing ``\n``, which would create a
-            # quoted schema literally named ``deerflow\n`` while the unquoted
-            # search_path folds to ``deerflow`` and misses it (tables land in
+            # quoted schema literally named ``luminaai\n`` while the unquoted
+            # search_path folds to ``luminaai`` and misses it (tables land in
             # ``public``). ``re.fullmatch`` on an unanchored pattern rejects it.
-            "deerflow\n",
-            "deerflow\t",
-            "\ndeerflow",
-            "deerflow ",
+            "luminaai\n",
+            "luminaai\t",
+            "\nluminaai",
+            "luminaai ",
         ],
     )
     def test_postgres_schema_rejects_invalid_identifier(self, schema):
@@ -110,25 +110,25 @@ class TestDatabaseConfig:
             DatabaseConfig(backend="postgres", postgres_url="postgresql://u:p@h:5432/db", postgres_schema=schema)
 
     def test_postgres_schema_does_not_pollute_url(self):
-        c = DatabaseConfig(backend="postgres", postgres_url="postgresql://u:p@h:5432/db", postgres_schema="deerflow")
+        c = DatabaseConfig(backend="postgres", postgres_url="postgresql://u:p@h:5432/db", postgres_schema="luminaai")
         url = c.app_sqlalchemy_url
-        assert "deerflow" not in url.replace("/db", "")
+        assert "luminaai" not in url.replace("/db", "")
         assert url.startswith("postgresql+asyncpg://")
 
     def test_sync_postgres_url_uses_configured_schema(self):
-        c = DatabaseConfig(backend="postgres", postgres_url="postgresql://u:p@h:5432/db", postgres_schema="deerflow")
+        c = DatabaseConfig(backend="postgres", postgres_url="postgresql://u:p@h:5432/db", postgres_schema="luminaai")
         url = c.app_sync_sqlalchemy_url
         assert url.startswith("postgresql+psycopg://")
-        assert "options=-c%20search_path%3Ddeerflow" in url
+        assert "options=-c%20search_path%3Dluminaai" in url
 
     def test_sync_postgres_url_preserves_existing_libpq_options(self):
         c = DatabaseConfig(
             backend="postgres",
             postgres_url="postgresql://u:p@h:5432/db?options=-c%20statement_timeout%3D5000",
-            postgres_schema="deerflow",
+            postgres_schema="luminaai",
         )
         url = c.app_sync_sqlalchemy_url
-        assert "options=-c%20statement_timeout%3D5000%20-c%20search_path%3Ddeerflow" in url
+        assert "options=-c%20statement_timeout%3D5000%20-c%20search_path%3Dluminaai" in url
 
 
 # -- MemoryRunStore --
@@ -341,7 +341,7 @@ class TestBaseToDictMixin:
         from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
         from sqlalchemy.orm import Mapped, mapped_column
 
-        from deerflow.persistence.base import Base
+        from luminaai.persistence.base import Base
 
         class _Tmp(Base):
             __tablename__ = "_tmp_test"
@@ -373,7 +373,7 @@ class TestBaseToDictMixin:
 class TestEngineLifecycle:
     @pytest.mark.anyio
     async def test_memory_is_noop(self):
-        from deerflow.persistence.engine import close_engine, get_session_factory, init_engine
+        from luminaai.persistence.engine import close_engine, get_session_factory, init_engine
 
         await init_engine("memory")
         assert get_session_factory() is None
@@ -381,7 +381,7 @@ class TestEngineLifecycle:
 
     @pytest.mark.anyio
     async def test_sqlite_creates_engine(self, tmp_path):
-        from deerflow.persistence.engine import close_engine, get_session_factory, init_engine
+        from luminaai.persistence.engine import close_engine, get_session_factory, init_engine
 
         url = f"sqlite+aiosqlite:///{tmp_path / 'test.db'}"
         await init_engine("sqlite", url=url, sqlite_dir=str(tmp_path))
@@ -395,7 +395,7 @@ class TestEngineLifecycle:
     @pytest.mark.anyio
     async def test_postgres_without_asyncpg_gives_actionable_error(self):
         """If asyncpg is not installed, error message tells user what to do."""
-        from deerflow.persistence.engine import init_engine
+        from luminaai.persistence.engine import init_engine
 
         with (
             patch.dict(sys.modules, {"asyncpg": None}),
@@ -433,7 +433,7 @@ def _make_fake_pg_engine():
 class TestPostgresSchemaInit:
     @pytest.mark.anyio
     async def test_passes_search_path_connect_args(self, monkeypatch):
-        import deerflow.persistence.engine as engine_module
+        import luminaai.persistence.engine as engine_module
 
         monkeypatch.setitem(sys.modules, "asyncpg", object())
         fake_engine, _calls = _make_fake_pg_engine()
@@ -444,34 +444,34 @@ class TestPostgresSchemaInit:
             return fake_engine
 
         monkeypatch.setattr(engine_module, "create_async_engine", fake_create)
-        monkeypatch.setattr("deerflow.persistence.bootstrap.bootstrap_schema", AsyncMock())
+        monkeypatch.setattr("luminaai.persistence.bootstrap.bootstrap_schema", AsyncMock())
 
         await engine_module.init_engine(
             "postgres",
             url="postgresql+asyncpg://u:p@h:5432/db",
-            postgres_schema="deerflow",
+            postgres_schema="luminaai",
         )
 
         assert captured["connect_args"] == {
             "command_timeout": engine_module.POSTGRES_COMMAND_TIMEOUT_SECONDS,
-            "server_settings": {"search_path": "deerflow"},
+            "server_settings": {"search_path": "luminaai"},
         }
         await engine_module.close_engine()
 
     @pytest.mark.anyio
     async def test_creates_schema_before_bootstrap(self, monkeypatch):
-        import deerflow.persistence.engine as engine_module
+        import luminaai.persistence.engine as engine_module
 
         monkeypatch.setitem(sys.modules, "asyncpg", object())
         fake_engine, calls = _make_fake_pg_engine()
         monkeypatch.setattr(engine_module, "create_async_engine", lambda url, **kw: fake_engine)
         calls.attach_mock(AsyncMock(), "bootstrap_schema")
-        monkeypatch.setattr("deerflow.persistence.bootstrap.bootstrap_schema", calls.bootstrap_schema)
+        monkeypatch.setattr("luminaai.persistence.bootstrap.bootstrap_schema", calls.bootstrap_schema)
 
         await engine_module.init_engine(
             "postgres",
             url="postgresql+asyncpg://u:p@h:5432/db",
-            postgres_schema="deerflow",
+            postgres_schema="luminaai",
         )
 
         names = [c[0] for c in calls.mock_calls]
@@ -482,12 +482,12 @@ class TestPostgresSchemaInit:
         assert names.index("execute") < names.index("bootstrap_schema")
         # The DDL passed to execute must be a CreateSchema for the target schema.
         execute_arg = calls.execute.call_args[0][0]
-        assert "deerflow" in str(execute_arg)
+        assert "luminaai" in str(execute_arg)
         await engine_module.close_engine()
 
     @pytest.mark.anyio
     async def test_empty_schema_skips_connect_args_and_ddl(self, monkeypatch):
-        import deerflow.persistence.engine as engine_module
+        import luminaai.persistence.engine as engine_module
 
         monkeypatch.setitem(sys.modules, "asyncpg", object())
         fake_engine, calls = _make_fake_pg_engine()
@@ -499,7 +499,7 @@ class TestPostgresSchemaInit:
 
         monkeypatch.setattr(engine_module, "create_async_engine", fake_create)
         calls.attach_mock(AsyncMock(), "bootstrap_schema")
-        monkeypatch.setattr("deerflow.persistence.bootstrap.bootstrap_schema", calls.bootstrap_schema)
+        monkeypatch.setattr("luminaai.persistence.bootstrap.bootstrap_schema", calls.bootstrap_schema)
 
         await engine_module.init_engine("postgres", url="postgresql+asyncpg://u:p@h:5432/db")
 

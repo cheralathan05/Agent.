@@ -34,13 +34,13 @@ def graph_factory(factory, answer, schema=MessagesState):
 async def batch_host(runtime, repo, monkeypatch, request):
     from app.gateway import services
     from app.subagent_batches.continuation import BatchContinuations
-    from deerflow.config.subagent_batches_config import SubagentBatchesConfig
-    from deerflow.config.subagent_runtime_config import SubagentRuntimeConfig
-    from deerflow.persistence.engine import get_session_factory
-    from deerflow.persistence.run.sql import RunRepository
-    from deerflow.runtime import RunManager
-    from deerflow.subagents.batch_runtime import BatchSubmitRequest
-    from deerflow.subagents.batch_service import SubagentBatchService
+    from luminaai.config.subagent_batches_config import SubagentBatchesConfig
+    from luminaai.config.subagent_runtime_config import SubagentRuntimeConfig
+    from luminaai.persistence.engine import get_session_factory
+    from luminaai.persistence.run.sql import RunRepository
+    from luminaai.runtime import RunManager
+    from luminaai.subagents.batch_runtime import BatchSubmitRequest
+    from luminaai.subagents.batch_service import SubagentBatchService
 
     settings = getattr(request, "param", {})
     runs, state, request, _, _ = runtime
@@ -117,7 +117,7 @@ async def test_followup_runs_once_and_reconciles_an_unknown_admission(batch_host
     assert second == first
     record = await state.run_manager.get(first["run_id"])
     assert record.kwargs["config"]["recursion_limit"] == 99
-    assert record.metadata["deerflow_origin"]["kind"] == "subagent_batch"
+    assert record.metadata["luminaai_origin"]["kind"] == "subagent_batch"
     assert await repo.finish_continuation(batch["id"], lease_owner="continuation-worker", status="dispatched", run_id=first["run_id"])
 
 
@@ -151,7 +151,7 @@ async def test_cancellation_or_goal_change_fences_a_launch_already_in_flight(bat
             await repo.cancel_batch(batch["id"], user_id=batch["user_id"])
         else:
             from app.gateway.routers.threads import ThreadGoalRequest, set_thread_goal
-            from deerflow.runtime.user_context import reset_current_user, set_current_user
+            from luminaai.runtime.user_context import reset_current_user, set_current_user
 
             request = batch_host[-1]
             token = set_current_user(request.state.user)
@@ -191,19 +191,19 @@ async def test_resumed_native_batch_preserves_admitted_scope_in_followup(batch_h
     from test_batch_task_tool import tool_module
 
     from app.gateway import services
-    from deerflow.config.app_config import AppConfig, set_app_config
-    from deerflow.config.subagent_batches_config import SubagentBatchesConfig
-    from deerflow.config.subagent_runtime_config import SubagentRuntimeConfig
-    from deerflow.knowledge_scope import KNOWLEDGE_SCOPE_KEY, KNOWLEDGE_SCOPE_RUNTIME_KEY
-    from deerflow.subagents.batch_service import SubagentBatchService
+    from luminaai.config.app_config import AppConfig, set_app_config
+    from luminaai.config.subagent_batches_config import SubagentBatchesConfig
+    from luminaai.config.subagent_runtime_config import SubagentRuntimeConfig
+    from luminaai.knowledge_scope import KNOWLEDGE_SCOPE_KEY, KNOWLEDGE_SCOPE_RUNTIME_KEY
+    from luminaai.subagents.batch_service import SubagentBatchService
 
     controller, _, repo, runs, state, request = batch_host
     set_app_config(
         AppConfig.model_validate(
             {
-                "sandbox": {"use": "deerflow.sandbox.local:LocalSandboxProvider"},
+                "sandbox": {"use": "luminaai.sandbox.local:LocalSandboxProvider"},
                 "knowledge_base": {"enabled": True},
-                "tools": [{"name": "knowledge_search", "group": "knowledge", "use": "deerflow.community.ragflow.tools:knowledge_search_tool"}],
+                "tools": [{"name": "knowledge_search", "group": "knowledge", "use": "luminaai.community.ragflow.tools:knowledge_search_tool"}],
             }
         )
     )
@@ -252,7 +252,7 @@ async def test_followup_waits_for_an_actual_answer_without_a_goal(batch_host, mo
     from langchain_core.messages import ToolMessage
 
     from app.gateway import services
-    from deerflow.agents.human_input import extract_unanswered_human_input_request
+    from luminaai.agents.human_input import extract_unanswered_human_input_request
 
     controller, batch, repo, runs, state, _ = batch_host
     factory = services.resolve_agent_factory("lead_agent")
@@ -295,9 +295,9 @@ async def test_followup_waits_for_an_actual_answer_without_a_goal(batch_host, mo
 async def test_source_completion_preserves_existing_hard_stop_policy(batch_host, status, reason, cancelled):
     from types import SimpleNamespace
 
-    from deerflow.config.subagent_batches_config import SubagentBatchesConfig
-    from deerflow.config.subagent_runtime_config import SubagentRuntimeConfig
-    from deerflow.subagents.batch_service import SubagentBatchService
+    from luminaai.config.subagent_batches_config import SubagentBatchesConfig
+    from luminaai.config.subagent_runtime_config import SubagentRuntimeConfig
+    from luminaai.subagents.batch_service import SubagentBatchService
 
     controller, batch, repo, _, state, _ = batch_host
     state.subagent_batch_service = SubagentBatchService(repository=repo, config=SubagentBatchesConfig(), runtime_config=SubagentRuntimeConfig(), cancel_continuation=controller.cancel)
@@ -309,8 +309,8 @@ async def test_source_completion_preserves_existing_hard_stop_policy(batch_host,
 @pytest.mark.asyncio
 async def test_worker_wakes_the_same_waiting_goal_and_accounts_once(batch_host, monkeypatch):
     from app.gateway import services
-    from deerflow.agents.thread_state import ThreadState
-    from deerflow.runtime.goal import build_goal_state, write_thread_goal
+    from luminaai.agents.thread_state import ThreadState
+    from luminaai.runtime.goal import build_goal_state, write_thread_goal
 
     controller, batch, _, runs, state, _ = batch_host
     goal = build_goal_state("Finish the requested work", max_continuations=2)
@@ -328,8 +328,8 @@ async def test_worker_wakes_the_same_waiting_goal_and_accounts_once(batch_host, 
         return {"satisfied": True, "blocker": "none", "reason": "The controlled work finished"}
 
     monkeypatch.setattr(services, "resolve_agent_factory", lambda _: graph_factory(factory, answer, ThreadState))
-    monkeypatch.setattr("deerflow.runtime.runs.worker.create_goal_evaluator_model", lambda **_: None)
-    monkeypatch.setattr("deerflow.runtime.runs.worker.evaluate_goal_completion", evaluated)
+    monkeypatch.setattr("luminaai.runtime.runs.worker.create_goal_evaluator_model", lambda **_: None)
+    monkeypatch.setattr("luminaai.runtime.runs.worker.evaluate_goal_completion", evaluated)
     launched = await controller.dispatch(batch)
     assert launched["status"] == "dispatched"
     assert (await runs.wait(thread_id=batch["thread_id"], run_id=launched["run_id"], timeout=5)).status == "success"
@@ -345,11 +345,11 @@ async def test_worker_wakes_the_same_waiting_goal_and_accounts_once(batch_host, 
 async def test_cancel_batch_tool_requires_runs_cancel_for_followups(batch_host, monkeypatch):
     from types import SimpleNamespace
 
-    from deerflow_extension_api.agent_runs import AGENT_RUNS_CONTEXT_KEY, AgentRunError
+    from luminaai_extension_api.agent_runs import AGENT_RUNS_CONTEXT_KEY, AgentRunError
     from test_batch_task_tool import tool_module
 
     from app.gateway import services
-    from deerflow.subagents.batch_runtime import BatchSubmitRequest
+    from luminaai.subagents.batch_runtime import BatchSubmitRequest
 
     controller, batch, repo, runs, state, request = batch_host
     monkeypatch.setattr(tool_module, "get_subagent_batch_submitter", lambda: state.subagent_batch_service)

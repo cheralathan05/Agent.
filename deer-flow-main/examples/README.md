@@ -1,25 +1,25 @@
 # Develop an extension from an existing example
 
 Start with the smallest example that covers your extension. Each directory is an
-independent Python package using the public `deerflow-extension-api` contract.
+independent Python package using the public `luminaai-extension-api` contract.
 
 | Start here                                                       | What it demonstrates                                                                                                           |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [Extension example](deerflow-extension-example/README.md)        | Middleware, task lifecycle, model observations, services, and HTTP routes. Start here for backend extensions.                  |
-| [Conversation bookmarks](deerflow-extension-bookmarks/README.md) | A browser page, conversation action, backend actions, packaged resources, and a model tool. Start here for full-stack plugins. |
-| [Agent teams](deerflow-extension-agent-teams/README.md)          | Full Agent orchestration. Use this after the basic contribution and lifecycle patterns are familiar.                           |
+| [Extension example](luminaai-extension-example/README.md)        | Middleware, task lifecycle, model observations, services, and HTTP routes. Start here for backend extensions.                  |
+| [Conversation bookmarks](luminaai-extension-bookmarks/README.md) | A browser page, conversation action, backend actions, packaged resources, and a model tool. Start here for full-stack plugins. |
+| [Agent teams](luminaai-extension-agent-teams/README.md)          | Full Agent orchestration. Use this after the basic contribution and lifecycle patterns are familiar.                           |
 
-Additional examples cover [Office file previews](deerflow-extension-office-preview/README.md),
-[text-list classification](deerflow-extension-jev-classify/README.md),
-[context pruning](deerflow-extension-jev-context/README.md),
-[advisory screening of fetched content](deerflow-extension-jev-screening/README.md),
-[sectioned long-form report writing](deerflow-extension-report-sections/README.md),
-[evidence-gated skill self-evolution](deerflow-extension-skill-evolution/README.md), and
-[run postmortems from sealed evidence](deerflow-extension-run-postmortem/README.md).
+Additional examples cover [Office file previews](luminaai-extension-office-preview/README.md),
+[text-list classification](luminaai-extension-jev-classify/README.md),
+[context pruning](luminaai-extension-jev-context/README.md),
+[advisory screening of fetched content](luminaai-extension-jev-screening/README.md),
+[sectioned long-form report writing](luminaai-extension-report-sections/README.md),
+[evidence-gated skill self-evolution](luminaai-extension-skill-evolution/README.md), and
+[run postmortems from sealed evidence](luminaai-extension-run-postmortem/README.md).
 
 ## Describe the extension
 
-Package `deerflow-extension.json` beside the entrypoint's Python module (beside
+Package `luminaai-extension.json` beside the entrypoint's Python module (beside
 `__init__.py` for a package). Capability Center renders this public description
 without requiring a browser module. Use the full-stack plugin namespace as `id`,
 or a unique stable ID for a backend-only extension. A v1 document requires an ID,
@@ -28,7 +28,7 @@ at least one locale, and a nonempty **title**, **description** (purpose) and
 `docs_url` are optional; omit requirements when none apply. Supported `category`
 values are `orchestration`, `knowledge`, `workspace`, `governance`, and `examples`
 (omitted or unrecognized categories fall back to "Other" in Capability Center),
-and `icon` selects a curated icon name from `deerflow.extensions.documentation.ICONS`.
+and `icon` selects a curated icon name from `luminaai.extensions.documentation.ICONS`.
 Keep secrets and deployment configuration out
 of this file. Names, purposes and instructions are authored by the package;
 loaded/enabled state and registered tools come from the host.
@@ -66,15 +66,15 @@ package copy takes precedence. Backend tests check that the snapshot is current.
 
 ## Edit, test, check, then install
 
-1. Copy the selected example outside the DeerFlow checkout. Rename its Python
-   package, distribution and `deerflow.extensions` entry point. For a full-stack
+1. Copy the selected example outside the LuminaAI checkout. Rename its Python
+   package, distribution and `luminaai.extensions` entry point. For a full-stack
    plugin, also choose its own namespace and browser module name.
 2. Follow the example's README to configure its dependencies and run its tests.
    Keep package behavior tests alongside the extension. For a bundled example
    with a `tests/` directory, CI installs the package with its `dev` extra next
-   to this checkout's `deerflow-extension-api`, then runs `pytest`, `ruff check`
+   to this checkout's `luminaai-extension-api`, then runs `pytest`, `ruff check`
    and `ruff format --check`.
-3. From the DeerFlow checkout root, prepare the backend environment with
+3. From the LuminaAI checkout root, prepare the backend environment with
    `make -C backend install`, then check the package:
 
    ```bash
@@ -84,7 +84,7 @@ package copy takes precedence. Backend tests check that the snapshot is current.
    To try the checker on an unchanged example:
 
    ```bash
-   uv run --project backend --no-sync python scripts/check_extension.py examples/deerflow-extension-bookmarks
+   uv run --project backend --no-sync python scripts/check_extension.py examples/luminaai-extension-bookmarks
    ```
 
 4. Follow that example's deployment and try-it instructions. Restart Gateway,

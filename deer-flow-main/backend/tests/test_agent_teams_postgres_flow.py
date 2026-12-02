@@ -13,12 +13,12 @@ from pathlib import Path
 
 import httpx
 import pytest
-from deerflow_extension_api import ExtensionPrincipal
-from deerflow_extension_api.plugins import ActionContext, ToolContext
+from luminaai_extension_api import ExtensionPrincipal
+from luminaai_extension_api.plugins import ActionContext, ToolContext
 
-from deerflow.config.paths import get_paths
-from deerflow.extensions.loader import ExtensionSpec, load_extensions
 from extension_test_fixtures.agent_teams_gateway import PreviewRuns
+from luminaai.config.paths import get_paths
+from luminaai.extensions.loader import ExtensionSpec, load_extensions
 
 pytestmark = pytest.mark.bundled_extension
 
@@ -31,9 +31,9 @@ def postgres_config(tmp_path, monkeypatch):
     psycopg = pytest.importorskip("psycopg")
     from psycopg import sql
 
-    package = Path(__file__).resolve().parents[2] / "examples/deerflow-extension-agent-teams"
+    package = Path(__file__).resolve().parents[2] / "examples/luminaai-extension-agent-teams"
     monkeypatch.syspath_prepend(str(package))
-    monkeypatch.setenv("DEER_FLOW_HOME", str(tmp_path))
+    monkeypatch.setenv("LUMINA_AI_HOME", str(tmp_path))
     schema = "teams_flow_" + uuid.uuid4().hex
     yield {"enabled": True, "storage_url": uri, "storage_schema": schema}
     with psycopg.connect(uri, autocommit=True) as db:
@@ -41,7 +41,7 @@ def postgres_config(tmp_path, monkeypatch):
 
 
 def installed(config):
-    loaded, diagnostics = load_extensions([ExtensionSpec(use="deerflow_extension_agent_teams:install", config=config, required=True)])
+    loaded, diagnostics = load_extensions([ExtensionSpec(use="luminaai_extension_agent_teams:install", config=config, required=True)])
     assert not diagnostics
     ((_, declaration),) = loaded.plugins
     actions = {action.name: action.handler for action in declaration.backend}
@@ -85,8 +85,8 @@ uvicorn.run(app, fd=int(sys.argv[3]), log_level="warning")
     backend = Path(__file__).resolve().parents[1]
     log = home / "server.log"
     isolated_config = home / "config.yaml"
-    isolated_config.write_text("models: []\nsandbox:\n  use: deerflow.sandbox.local:LocalSandboxProvider\nauthorization:\n  enabled: false\n", encoding="utf-8")
-    env = {**os.environ, "PYTHONPATH": str(backend), "DEER_FLOW_HOME": str(home), "DEER_FLOW_CONFIG_PATH": str(isolated_config)}
+    isolated_config.write_text("models: []\nsandbox:\n  use: luminaai.sandbox.local:LocalSandboxProvider\nauthorization:\n  enabled: false\n", encoding="utf-8")
+    env = {**os.environ, "PYTHONPATH": str(backend), "LUMINA_AI_HOME": str(home), "LUMINA_AI_CONFIG_PATH": str(isolated_config)}
     with socket.socket() as listener, log.open("ab") as output:
         listener.bind(("127.0.0.1", 0))
         listener.listen()
@@ -107,7 +107,7 @@ uvicorn.run(app, fd=int(sys.argv[3]), log_level="warning")
         try:
             ready = await asyncio.wait_for(process.stdout.readline(), 30)
             assert ready == b"TEAM_PREVIEW_READY\n", log.read_text(encoding="utf-8")
-            async with httpx.AsyncClient(base_url=address, headers={"x-test-user": "alice", "X-Deerflow-Plugin-Viewer": "alice"}, timeout=10) as client:
+            async with httpx.AsyncClient(base_url=address, headers={"x-test-user": "alice", "X-LuminaAI-Plugin-Viewer": "alice"}, timeout=10) as client:
                 yield client
         finally:
             if process.returncode is None:
@@ -156,7 +156,7 @@ async def test_postgres_http_actions_survive_a_server_process_restart(postgres_c
         assert reopened["artifacts"] == completed["artifacts"]
         downloaded = await http_action(client, "get_artifact", reference)
         assert base64.b64decode(downloaded["content_base64"]) == content
-        denied = await client.post("/api/plugins/community.agent-teams/actions/get_artifact", json=reference, headers={"x-test-user": "bob", "X-Deerflow-Plugin-Viewer": "bob"})
+        denied = await client.post("/api/plugins/community.agent-teams/actions/get_artifact", json=reference, headers={"x-test-user": "bob", "X-LuminaAI-Plugin-Viewer": "bob"})
         assert denied.status_code == 422
         assert base64.b64encode(content).decode() not in denied.text
         assert await http_action(client, "connect", {"team_id": team["id"]}) == {"connected": True}
@@ -198,7 +198,7 @@ async def test_postgres_team_result_and_exact_file_survive_restart(postgres_conf
         # production store, independently of this process's extension objects.
         script = """
 import base64, json, os
-from deerflow_extension_agent_teams.postgres_store import PostgresStore
+from luminaai_extension_agent_teams.postgres_store import PostgresStore
 args = json.loads(os.environ["TEAM_FLOW_READ"])
 store = PostgresStore(os.environ["TEST_POSTGRES_URI"], args["schema"])
 try:
@@ -209,7 +209,7 @@ try:
 finally:
     store.close()
 """
-        package = Path(__file__).resolve().parents[2] / "examples/deerflow-extension-agent-teams"
+        package = Path(__file__).resolve().parents[2] / "examples/luminaai-extension-agent-teams"
         env = {**os.environ, "PYTHONPATH": str(package), "TEAM_FLOW_READ": json.dumps({"schema": postgres_config["storage_schema"], "team_id": team["id"], **ref})}
         process = await asyncio.to_thread(subprocess.run, [sys.executable, "-c", script], env=env, text=True, capture_output=True, check=True, timeout=30)
         persisted = json.loads(process.stdout)
@@ -247,7 +247,7 @@ finally:
 @pytest.mark.asyncio
 async def test_postgres_lock_loss_drains_worker_and_reconciles_frozen_admission(postgres_config, monkeypatch):
     import psycopg
-    from deerflow_extension_agent_teams.store import StoreUnavailable
+    from luminaai_extension_agent_teams.store import StoreUnavailable
 
     actions, _, service = installed(postgres_config)
     host = PreviewRuns()

@@ -13,7 +13,7 @@ import threading
 import httpx
 import pytest
 
-from deerflow.community.aio_sandbox.backend import wait_for_sandbox_ready_async
+from luminaai.community.aio_sandbox.backend import wait_for_sandbox_ready_async
 
 
 @pytest.mark.asyncio

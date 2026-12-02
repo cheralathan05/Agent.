@@ -13,7 +13,7 @@ from app.gateway.dev_automation.agent_hub import AgentConnectionHub
 from app.gateway.dev_automation.execution_service import ExecutionService
 from app.gateway.dev_automation.git_service import GitService
 from app.gateway.dev_automation.security import redact_secrets
-from deerflow.persistence.dev_automation import DevAutomationRepository
+from luminaai.persistence.dev_automation import DevAutomationRepository
 
 logger = logging.getLogger(__name__)
 

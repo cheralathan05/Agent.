@@ -9,14 +9,14 @@ from hypothesis import strategies as st
 from langchain_core.messages import ToolMessage
 from langgraph.prebuilt.tool_node import ToolCallRequest
 
-from deerflow.agents.middlewares.harness_guard_middleware import (
+from luminaai.agents.middlewares.harness_guard_middleware import (
     HARNESS_GUARD_KEY,
     HarnessGuardMiddleware,
     classify_tool_error,
     verify_content_syntax,
 )
-from deerflow.agents.middlewares.tool_result_meta import TOOL_META_KEY
-from deerflow.config.harness_guard_config import HarnessGuardConfig
+from luminaai.agents.middlewares.tool_result_meta import TOOL_META_KEY
+from luminaai.config.harness_guard_config import HarnessGuardConfig
 
 
 def _make_request(
@@ -173,7 +173,7 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content="Replaced", tool_call_id=r.tool_call["id"], name="str_replace")
 
         with patch(
-            "deerflow.agents.middlewares.harness_guard_middleware.read_current_file_content",
+            "luminaai.agents.middlewares.harness_guard_middleware.read_current_file_content",
             return_value="def foo():\n    return 42\n",
         ):
             res = middleware.wrap_tool_call(req, dummy_handler)
@@ -192,7 +192,7 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content="Replaced", tool_call_id=r.tool_call["id"], name="str_replace")
 
         with patch(
-            "deerflow.agents.middlewares.harness_guard_middleware.read_current_file_content",
+            "luminaai.agents.middlewares.harness_guard_middleware.read_current_file_content",
             return_value="def foo():\n    return 42\n",
         ):
             res = middleware.wrap_tool_call(req, dummy_handler)
@@ -211,7 +211,7 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content="Replaced", tool_call_id=r.tool_call["id"], name="str_replace")
 
         with patch(
-            "deerflow.agents.middlewares.harness_guard_middleware.read_current_file_content",
+            "luminaai.agents.middlewares.harness_guard_middleware.read_current_file_content",
             return_value="def foo():\n    return 42\n",
         ):
             res = middleware.wrap_tool_call(req, dummy_handler)
@@ -233,7 +233,7 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content="Replaced", tool_call_id=r.tool_call["id"], name="str_replace")
 
         with patch(
-            "deerflow.agents.middlewares.harness_guard_middleware.read_current_file_content",
+            "luminaai.agents.middlewares.harness_guard_middleware.read_current_file_content",
             return_value='{\n  "port": 80\n}\n',
         ):
             res = middleware.wrap_tool_call(req, dummy_handler)
@@ -255,7 +255,7 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content="Replaced successfully", tool_call_id=r.tool_call["id"], name="str_replace")
 
         with patch(
-            "deerflow.agents.middlewares.harness_guard_middleware.read_current_file_content",
+            "luminaai.agents.middlewares.harness_guard_middleware.read_current_file_content",
             return_value="def foo():\n    return 42\n",
         ):
             res = middleware.wrap_tool_call(req, dummy_handler)
@@ -276,7 +276,7 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content="Replaced", tool_call_id=r.tool_call["id"], name="str_replace")
 
         with patch(
-            "deerflow.agents.middlewares.harness_guard_middleware.read_current_file_content",
+            "luminaai.agents.middlewares.harness_guard_middleware.read_current_file_content",
             return_value=crlf_file,
         ):
             res = middleware.wrap_tool_call(req, dummy_handler)
@@ -298,7 +298,7 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content="Replaced", tool_call_id=r.tool_call["id"], name="str_replace")
 
         with patch(
-            "deerflow.agents.middlewares.harness_guard_middleware.read_current_file_content",
+            "luminaai.agents.middlewares.harness_guard_middleware.read_current_file_content",
             return_value=mixed_file,
         ):
             res = middleware.wrap_tool_call(req, dummy_handler)
@@ -316,7 +316,7 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content="OK", tool_call_id=r.tool_call["id"], name="str_replace")
 
         with patch(
-            "deerflow.agents.middlewares.harness_guard_middleware.read_current_file_content",
+            "luminaai.agents.middlewares.harness_guard_middleware.read_current_file_content",
             return_value="x = 1\r\n",
         ):
             res = middleware.wrap_tool_call(req, dummy_handler)
@@ -332,8 +332,8 @@ class TestHarnessGuardMiddleware:
     )
     def test_str_replace_check_sees_the_bytes_str_replace_writes(self, tmp_path_factory, content, data, new_str, replace_all):
         """The syntax check runs on the same splice that str_replace writes, for any mix of endings."""
-        from deerflow.sandbox.local.local_sandbox import LocalSandbox
-        from deerflow.sandbox.tools import str_replace_tool
+        from luminaai.sandbox.local.local_sandbox import LocalSandbox
+        from luminaai.sandbox.tools import str_replace_tool
 
         start = data.draw(st.integers(0, len(content)))
         # A snippet as stored, or as a ranged read shows it (CRLF read as LF).
@@ -357,9 +357,9 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content=str_replace_tool.func(runtime=runtime, description="d", **req.tool_call["args"]), tool_call_id="call-1", name="str_replace")
 
         with (
-            patch("deerflow.sandbox.tools.ensure_sandbox_initialized", lambda _runtime: LocalSandbox("t-1")),
-            patch("deerflow.sandbox.tools.ensure_thread_directories_exist", lambda _runtime: None),
-            patch("deerflow.agents.middlewares.harness_guard_middleware.verify_content_syntax", record),
+            patch("luminaai.sandbox.tools.ensure_sandbox_initialized", lambda _runtime: LocalSandbox("t-1")),
+            patch("luminaai.sandbox.tools.ensure_thread_directories_exist", lambda _runtime: None),
+            patch("luminaai.agents.middlewares.harness_guard_middleware.verify_content_syntax", record),
         ):
             result = HarnessGuardMiddleware(HarnessGuardConfig(write_verify_syntax=True, block_on_syntax_error=True)).wrap_tool_call(request, handler)
 
@@ -390,7 +390,7 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content="Replaced successfully", tool_call_id=req.tool_call["id"], name="str_replace")
 
         with patch(
-            "deerflow.agents.middlewares.harness_guard_middleware.read_current_file_content",
+            "luminaai.agents.middlewares.harness_guard_middleware.read_current_file_content",
             side_effect=lambda runtime, path: py_file.read_text(encoding="utf-8"),
         ):
             # Edit 1: Fix first function header. File still has syntax error in second function.
@@ -452,7 +452,7 @@ class TestHarnessGuardMiddleware:
             return ToolMessage(content="Replaced successfully", tool_call_id=req.tool_call["id"], name="str_replace")
 
         with patch(
-            "deerflow.agents.middlewares.harness_guard_middleware.read_current_file_content",
+            "luminaai.agents.middlewares.harness_guard_middleware.read_current_file_content",
             side_effect=lambda runtime, path: json_file.read_text(encoding="utf-8"),
         ):
             # Edit 1: Fix first key
@@ -501,7 +501,7 @@ class TestHarnessGuardMiddleware:
                 tool_call_id=r.tool_call["id"],
                 name="read_file",
                 status="success",
-                additional_kwargs={"deerflow_tool_meta": {"status": "success"}},
+                additional_kwargs={"luminaai_tool_meta": {"status": "success"}},
             )
 
         res1 = middleware.wrap_tool_call(req, dummy_handler)
@@ -761,7 +761,7 @@ def _alternating_loop_graph(final_query_succeeds: bool):
     from langchain_core.messages import AIMessage
     from langchain_core.tools import tool
 
-    from deerflow.agents.middlewares.tool_error_handling_middleware import ToolErrorHandlingMiddleware
+    from luminaai.agents.middlewares.tool_error_handling_middleware import ToolErrorHandlingMiddleware
 
     query_results = iter(["Error: database is locked", '{"rows": 3, "ok": true}' if final_query_succeeds else "Error: database is locked"])
 

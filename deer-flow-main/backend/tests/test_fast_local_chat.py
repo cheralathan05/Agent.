@@ -8,7 +8,7 @@ from langchain.agents.middleware.types import ModelRequest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
 
-from deerflow.agents.middlewares.fast_local_chat_middleware import (
+from luminaai.agents.middlewares.fast_local_chat_middleware import (
     FastLocalChatMiddleware,
     should_use_fast_local_chat,
 )
@@ -47,7 +47,7 @@ def test_fast_local_chat_activates_for_casual_turns():
     assert len(captured) == 1
     out = captured[0]
     assert out.tools == []
-    assert "DeerFlow" in str(out.system_message.content)
+    assert "LuminaAI" in str(out.system_message.content)
     assert len(str(out.system_message.content)) < 120
     assert all(not isinstance(m, SystemMessage) for m in out.messages)
     assert out.messages[-1].content == "hyi"

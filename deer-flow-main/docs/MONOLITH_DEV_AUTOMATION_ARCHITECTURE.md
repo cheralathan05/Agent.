@@ -5,8 +5,8 @@
 | Layer | Existing Component Reused | Extension / New Module |
 | --- | --- | --- |
 | **Auth & Sessions** | `AuthMiddleware`, `CSRFMiddleware`, `UserRow`, `AuthProvider`, cookie/JWT + PAT auth | Reuses existing user identity (`get_current_user_from_request` / `get_effective_user_id()`); adds dedicated device pairing + rotating `Device <token>` auth on `/api/dev-automation/agent/*` and `/api/dev-automation/ws/agent`. |
-| **Database & Migrations** | SQLAlchemy 2.0 async engine (`deerflow.persistence.engine`) + Alembic (`migrations/versions/`) | Adds 13 `dev_*` tables in `deerflow.persistence.dev_automation` + Alembic revision `0065_monolith_dev_automation`, keeping existing `projects` and `scheduled_tasks` backward-compatible. |
-| **Encryption & Secrets** | `CredentialsCipher` (`DEER_FLOW_CREDENTIALS_KEY` / `.credentials_key`) | Encrypts stored GitHub tokens at rest; redacts secret patterns in all execution logs and responses. |
+| **Database & Migrations** | SQLAlchemy 2.0 async engine (`luminaai.persistence.engine`) + Alembic (`migrations/versions/`) | Adds 13 `dev_*` tables in `luminaai.persistence.dev_automation` + Alembic revision `0065_monolith_dev_automation`, keeping existing `projects` and `scheduled_tasks` backward-compatible. |
+| **Encryption & Secrets** | `CredentialsCipher` (`LUMINA_AI_CREDENTIALS_KEY` / `.credentials_key`) | Encrypts stored GitHub tokens at rest; redacts secret patterns in all execution logs and responses. |
 | **AI Runtime** | `create_chat_model` + configured Ollama / cloud models in `config.yaml` | Powers project-aware AI Developer Assistant (`ai_service.py`) grounded in real Local Agent Git/project inspection and execution logs. |
 | **Frontend Shell** | `WorkspaceLayout`, `WorkspaceContent`, `WorkspaceSidebar`, shadcn/Radix UI, OKLCH tokens, `src/core/api/fetcher.ts` | Adds **DEVELOPER AUTOMATION** section (13 routes under `/workspace/automation/*`) with shared shell header, breadcrumbs, project context, and live WebSocket updates. |
 
@@ -37,6 +37,6 @@
 
 ## 4. Required Environment Variables & Credentials
 
-- `DEER_FLOW_CREDENTIALS_KEY`: Optional Fernet key for encrypting stored GitHub credentials (auto-generated into `.credentials_key` in single-node dev if unset).
+- `LUMINA_AI_CREDENTIALS_KEY`: Optional Fernet key for encrypting stored GitHub credentials (auto-generated into `.credentials_key` in single-node dev if unset).
 - `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET`: Optional for GitHub OAuth web flow; users can also connect via encrypted GitHub Personal Access Token directly from the GitHub page.
 - Local Ollama (`http://127.0.0.1:11434`) or configured LLM keys in `config.yaml` / `.env` for AI Developer Assistant synthesis.

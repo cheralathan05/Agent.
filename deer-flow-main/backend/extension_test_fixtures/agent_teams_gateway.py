@@ -15,10 +15,6 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 import uvicorn
-from deerflow_extension_api import AgentRun, AgentRunError
-from deerflow_extension_api.agent_runs import AGENT_RUNS_RESOLVER_KEY
-from deerflow_extension_api.auth import EXTENSION_PRINCIPAL_RESOLVER_KEY, ExtensionPrincipal
-from deerflow_extension_api.plugins import ToolContext
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from langchain.agents import create_agent
@@ -26,13 +22,17 @@ from langchain_core.language_models.fake_chat_models import FakeMessagesListChat
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langgraph.checkpoint.memory import InMemorySaver
+from luminaai_extension_api import AgentRun, AgentRunError
+from luminaai_extension_api.agent_runs import AGENT_RUNS_RESOLVER_KEY
+from luminaai_extension_api.auth import EXTENSION_PRINCIPAL_RESOLVER_KEY, ExtensionPrincipal
+from luminaai_extension_api.plugins import ToolContext
 
 from app.gateway.extension_artifacts import read_output_snapshot, write_import_snapshot
 from app.gateway.routers.plugins import router
-from deerflow.agents.middlewares.clarification_middleware import ClarificationMiddleware
-from deerflow.config.paths import get_paths
-from deerflow.extensions.loader import ExtensionSpec, load_extensions
-from deerflow.tools.builtins.clarification_tool import ask_clarification_tool
+from luminaai.agents.middlewares.clarification_middleware import ClarificationMiddleware
+from luminaai.config.paths import get_paths
+from luminaai.extensions.loader import ExtensionSpec, load_extensions
+from luminaai.tools.builtins.clarification_tool import ask_clarification_tool
 
 
 class PreviewModel(FakeMessagesListChatModel):
@@ -131,10 +131,10 @@ class PreviewRuns:
 
 
 def create_app(directory, *, storage_url=None, storage_schema="agent_teams"):
-    os.environ["DEER_FLOW_HOME"] = str(directory)
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-agent-teams"))
+    os.environ["LUMINA_AI_HOME"] = str(directory)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-agent-teams"))
     storage = {"storage_url": storage_url, "storage_schema": storage_schema} if storage_url else {"storage_path": str(Path(directory) / "teams.sqlite")}
-    extensions, diagnostics = load_extensions([ExtensionSpec(use="deerflow_extension_agent_teams:install", config={"enabled": True, **storage}, required=True)])
+    extensions, diagnostics = load_extensions([ExtensionSpec(use="luminaai_extension_agent_teams:install", config={"enabled": True, **storage}, required=True)])
     assert not diagnostics
     ((_, plugin),) = extensions.plugins
     service = plugin.backend[0].handler.__self__
@@ -175,7 +175,7 @@ def create_app(directory, *, storage_url=None, storage_schema="agent_teams"):
 
     @app.post("/preview/artifact")
     async def artifact(payload: dict, request: Request):
-        from deerflow_extension_api.plugins import ActionContext
+        from luminaai_extension_api.plugins import ActionContext
 
         owner = request.state.user.id
         bound = runs.bound(owner)
@@ -237,7 +237,7 @@ const {default: plugin} = await import(descriptor.entry);
 const context = {namespace: descriptor.namespace, locale: new URLSearchParams(location.search).get('locale') || 'en', settings: descriptor.settings,
 signal: new AbortController().signal, openConversation: async id => {window.openedThread = id},
 async callBackend(action,payload){
-const response = await fetch(`/api/plugins/${descriptor.namespace}/actions/${action}`, {method:'POST',headers:{'Content-Type':'application/json','X-Deerflow-Plugin-Viewer':descriptor.viewer_id},body:JSON.stringify(payload)});
+const response = await fetch(`/api/plugins/${descriptor.namespace}/actions/${action}`, {method:'POST',headers:{'Content-Type':'application/json','X-LuminaAI-Plugin-Viewer':descriptor.viewer_id},body:JSON.stringify(payload)});
 const result = await response.json(); if(!response.ok) throw new Error(result.detail); return result; }};
 window.teamPlugin = plugin; window.teamContext = context;
 const root = document.querySelector('#root').attachShadow({mode:'open'});
@@ -248,5 +248,5 @@ window.teamView = plugin.surfaces[0].mount(root, context);
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory(prefix="deerflow-teams-preview-") as directory:
+    with TemporaryDirectory(prefix="luminaai-teams-preview-") as directory:
         uvicorn.run(create_app(directory), host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")

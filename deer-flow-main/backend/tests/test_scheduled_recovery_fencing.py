@@ -12,15 +12,15 @@ from sqlalchemy import text, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from support.postgres import asyncpg_test_url
 
-from deerflow.persistence.models.run_event import RunEventRow, RunEventThreadSeqRow
-from deerflow.persistence.run.model import CompletedRunSnapshotRow, RunChangeClockRow, RunProducerPolicyRow, RunRow
-from deerflow.persistence.run.sql import RunRepository
-from deerflow.persistence.scheduled_task_runs.model import ScheduledTaskRunRow
-from deerflow.persistence.scheduled_task_runs.sql import ScheduledTaskRunRepository
-from deerflow.persistence.scheduled_tasks.model import ScheduledTaskRow
-from deerflow.persistence.scheduled_tasks.sql import ScheduledTaskRepository
-from deerflow.runtime.events.store.db import DbRunEventStore
-from deerflow.runtime.events.terminal import RecoveryTerminalPublisher, RecoveryTerminalTargetConsumed, TerminalEventConfirmation
+from luminaai.persistence.models.run_event import RunEventRow, RunEventThreadSeqRow
+from luminaai.persistence.run.model import CompletedRunSnapshotRow, RunChangeClockRow, RunProducerPolicyRow, RunRow
+from luminaai.persistence.run.sql import RunRepository
+from luminaai.persistence.scheduled_task_runs.model import ScheduledTaskRunRow
+from luminaai.persistence.scheduled_task_runs.sql import ScheduledTaskRunRepository
+from luminaai.persistence.scheduled_tasks.model import ScheduledTaskRow
+from luminaai.persistence.scheduled_tasks.sql import ScheduledTaskRepository
+from luminaai.runtime.events.store.db import DbRunEventStore
+from luminaai.runtime.events.terminal import RecoveryTerminalPublisher, RecoveryTerminalTargetConsumed, TerminalEventConfirmation
 
 
 @pytest_asyncio.fixture(params=["off", "strict"])

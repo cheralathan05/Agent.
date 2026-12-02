@@ -1,0 +1,15 @@
+apiVersion: v2
+name: lumina-ai
+description: LuminaAI — LangGraph-based AI super-agent (gateway + frontend + nginx + sandbox provisioner) deployed to Kubernetes.
+type: application
+version: 2.3.0-dev
+appVersion: "2.3.0-dev"
+keywords:
+  - luminaai
+  - langgraph
+  - ai-agent
+  - llm
+home: https://github.com/bytedance/lumina-ai
+icon: https://raw.githubusercontent.com/bytedance/lumina-ai/main/frontend/public/images/lumina.svg
+maintainers:
+  - name: LuminaAI

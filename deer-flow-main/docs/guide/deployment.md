@@ -2,7 +2,7 @@
 
 ## Deployment Sizing
 
-Use the table below as a practical starting point when choosing how to run DeerFlow:
+Use the table below as a practical starting point when choosing how to run LuminaAI:
 
 | Deployment target | Starting point | Recommended | Notes |
 |---------|-----------|------------|-------|
@@ -10,7 +10,7 @@ Use the table below as a practical starting point when choosing how to run DeerF
 | Docker development / `make docker-start` | 4 vCPU, 8 GB RAM, 25 GB free SSD | 8 vCPU, 16 GB RAM | Image builds, bind mounts, and sandbox containers need more headroom than pure local dev. |
 | Long-running server / `make up` | 8 vCPU, 16 GB RAM, 40 GB free SSD | 16 vCPU, 32 GB RAM | Preferred for shared use, multi-agent runs, report generation, or heavier sandbox workloads. |
 
-- These numbers cover DeerFlow itself. If you also host a local LLM, size that service separately.
+- These numbers cover LuminaAI itself. If you also host a local LLM, size that service separately.
 - Linux plus Docker is the recommended deployment target for a persistent server. macOS and Windows are best treated as development or evaluation environments.
 - If CPU or memory usage stays pinned, reduce concurrent runs first, then move to the next sizing tier.
 
@@ -24,7 +24,7 @@ Before uninstalling a Kubernetes release, check the home PVC retention policy
 if persistence is enabled. To restore the workspace on reinstall, export the
 installed release's user-supplied values and preserve the database credentials
 and the app's credential encryption key. See the
-[Helm uninstall instructions](../../deploy/helm/deer-flow/README.md#uninstall).
+[Helm uninstall instructions](../../deploy/helm/lumina-ai/README.md#uninstall).
 
 ## Option 1: Docker (Recommended)
 
@@ -40,7 +40,7 @@ make docker-start   # Start services (auto-detects sandbox mode from config.yaml
 make docker-logs    # View logs
 ```
 
-`make docker-start` starts `provisioner` only when `config.yaml` uses provisioner mode (`sandbox.use: deerflow.community.aio_sandbox:AioSandboxProvider` with `provisioner_url`). Direct Compose users can add `--profile provisioner` to the dev command for the same mode; the default stack does not require Kubernetes.
+`make docker-start` starts `provisioner` only when `config.yaml` uses provisioner mode (`sandbox.use: luminaai.community.aio_sandbox:AioSandboxProvider` with `provisioner_url`). Direct Compose users can add `--profile provisioner` to the dev command for the same mode; the default stack does not require Kubernetes.
 
 When using the provisioner bundled with Compose or Helm, set
 `sandbox.provisioner_url` to its internal address, `http://provisioner:8002`.
@@ -53,7 +53,7 @@ the provisioner. Set a nonempty `PROVISIONER_API_KEY` on the provisioner and
 send that key in the `X-API-Key` header on every management request.
 
 Provisioner mode needs `PROVISIONER_API_KEY` in the root `.env` and `sandbox.provisioner_api_key: $PROVISIONER_API_KEY` in `config.yaml`: the provisioner answers `401` to every `/api/*` request without a matching key, and an empty key matches nothing. `make docker-start` hands the `.env` value to Compose interpolation; direct Compose users pass the root `.env` with `--env-file` or export the key, because the services' `environment:` entry would otherwise replace it with an empty value.
-The Gateway and the provisioner compare `PROVISIONER_API_KEY` after stripping surrounding whitespace from the configured value on each side, so a key that arrives with a trailing newline (for example from a Kubernetes Secret created with `kubectl create secret --from-file`) still authenticates; see the [Helm architecture notes](../../deploy/helm/deer-flow/README.md#architecture-notes).
+The Gateway and the provisioner compare `PROVISIONER_API_KEY` after stripping surrounding whitespace from the configured value on each side, so a key that arrives with a trailing newline (for example from a Kubernetes Secret created with `kubectl create secret --from-file`) still authenticates; see the [Helm architecture notes](../../deploy/helm/lumina-ai/README.md#architecture-notes).
 With `USERDATA_PVC_NAME`, sandbox data, extra mounts and Lark broker credentials share one `user-data` volume with separate `subPath` mounts, avoiding duplicate references to the same claim on NFS CSI drivers.
 
 Docker builds use the upstream `uv` registry by default. The gateway image installs with `uv sync --locked`, and `uv.lock` pins `https://pypi.org/simple`, so `UV_INDEX_URL` has to keep that value: exporting a mirror such as `https://pypi.tuna.tsinghua.edu.cn/simple` fails the build with ``The lockfile at `uv.lock` needs to be updated, but `--locked` was provided`` (reproduce in an already-synced environment with `cd backend && UV_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple uv sync --locked --check`; if the environment itself is stale, `--check` reports that instead for either index, so use `uv lock --check` to see it without syncing). Installing from a mirror requires regenerating the lock or dropping `--locked`, and both change what the image installs, so keep the default index for a checkout you intend to contribute back. `NPM_REGISTRY=https://registry.npmmirror.com` is independent of this: it applies to the frontend image's `pnpm` install and to the gateway image's Lark CLI install (`@larksuite/cli`, which `backend/Dockerfile` installs with npm).
@@ -75,7 +75,7 @@ take precedence, and `max_recursion_limit` (default `1000`) caps both. Changes
 apply to the next run without restarting the Gateway. This top-level setting
 applies to Gateway API and IM channel runs. A `recursion_limit` in an IM
 channel's `session.config` takes precedence, and GitHub channel runs keep
-their own floor. Embedded `DeerFlowClient` runs retain their own defaults and
+their own floor. Embedded `LuminaAIClient` runs retain their own defaults and
 per-call override paths. A run that reaches its limit stops with a plain message
 that names up to five files it created in `/mnt/user-data/outputs` without
 presenting them; send a message to continue. IM channels reply with the same
@@ -83,7 +83,7 @@ message.
 
 A custom frontend can add an optional `context.client` to a Gateway run request:
 a client name, capabilities such as `artifacts` or `charts`, and display
-preferences. DeerFlow sanitizes it and passes the values to the agent as
+preferences. LuminaAI sanitizes it and passes the values to the agent as
 untrusted, request-scoped hints, so skills can pick an output shape the client
 can show. It is never an authorization or identity signal. See
 [Create Run](../../backend/docs/API.md#create-run).
@@ -92,7 +92,7 @@ for each run; later runs, including server-started tasks, do not inherit them.
 The checkpoint storage settings `database.checkpoint_channel_mode` and
 `database.checkpoint_delta.snapshot_frequency` (default `10`) are exceptions:
 both are frozen when the process first builds an agent (including through
-`DeerFlowClient`) and require a process restart to change safely.
+`LuminaAIClient`) and require a process restart to change safely.
 
 In delta mode, a run selecting an older checkpoint reports an error before rewriting
 state if either the selected checkpoint or the current head has pending tool
@@ -164,7 +164,7 @@ recovery command and retry. The check honors secret overrides from the shell or
 without reading or generating secrets.
 
 Production Docker commands can select a root dotenv profile with
-`DEER_FLOW_COMPOSE_ENV_FILE=/srv/deer-flow/stage.env make up`. The same file
+`LUMINA_AI_COMPOSE_ENV_FILE=/srv/lumina-ai/stage.env make up`. The same file
 feeds Compose interpolation, Gateway/provisioner variables, and deployment
 secret checks. To follow the production logs, copy the command from the
 startup banner. It includes the selector when you supply one. Relative
@@ -176,7 +176,7 @@ see [production env files](../../backend/docs/CONFIGURATION.md#production-compos
 
 For persistent deployments, configure `database.backend` as `sqlite` or
 `postgres`. The selected backend is shared by the LangGraph checkpointer,
-LangGraph Store, and DeerFlow application data. The deprecated `checkpointer`
+LangGraph Store, and LuminaAI application data. The deprecated `checkpointer`
 section, when present, overrides the first two for backward compatibility.
 
 Gateway startup automatically repairs the missing run-change schema affecting
@@ -199,7 +199,7 @@ When fine-grained authorization is enabled, Live Browser connections require `th
 
 The bundled Docker, local and Helm nginx configs proxy Live Browser WebSocket upgrades with a 600-second read timeout for quiet streams. Helm uses nginx's default connection and send timeouts for the in-cluster Gateway. Any additional Ingress or reverse proxy must also allow WebSocket upgrades.
 
-Browser login uses `HttpOnly` session cookies. The login page offers a "keep me signed in" option that extends the browser session when the request is HTTPS (including trusted `X-Forwarded-Proto: https`) or localhost HTTP. The localhost exception uses the direct request `Host` and ignores forwarded host headers. Public HTTP deployments, including many temporary sandbox URLs, fall back to session cookies by default. DeerFlow never stores the password in browser storage; the UI may remember only the email address.
+Browser login uses `HttpOnly` session cookies. The login page offers a "keep me signed in" option that extends the browser session when the request is HTTPS (including trusted `X-Forwarded-Proto: https`) or localhost HTTP. The localhost exception uses the direct request `Host` and ignores forwarded host headers. Public HTTP deployments, including many temporary sandbox URLs, fall back to session cookies by default. LuminaAI never stores the password in browser storage; the UI may remember only the email address.
 
 If an authentication refresh fails during a temporary network outage, a visible
 tab rechecks the unknown session when connectivity returns or on a later tab
@@ -213,16 +213,16 @@ Sign-in requires at least six password characters; creating an account or choosi
 a new password requires eight. These checks run before sending a request.
 Passwords, including surrounding spaces, are submitted unchanged.
 
-OIDC/SSO authorization endpoints may include provider query parameters such as `?prompt=login`. DeerFlow preserves those parameters when adding the login request, including for configured `authorization_endpoint` overrides.
+OIDC/SSO authorization endpoints may include provider query parameters such as `?prompt=login`. LuminaAI preserves those parameters when adding the login request, including for configured `authorization_endpoint` overrides.
 
-After an SSO sign-in, DeerFlow returns you to the page that asked you to sign in instead of the default workspace. Opening the login page while already signed in does the same for its `next` target.
+After an SSO sign-in, LuminaAI returns you to the page that asked you to sign in instead of the default workspace. Opening the login page while already signed in does the same for its `next` target.
 
 Administrators can suspend and restore accounts from **Settings → Users** (admin-only; the section is hidden for ordinary users). The page lists each account's email, role, and status and exposes the same enable/disable operation as `PATCH /api/v1/admin/users/{id}`; the last remaining active admin cannot be disabled, and the Gateway's rejection detail is shown verbatim. A disabled account is rejected by every authentication surface, and its live sessions end on the next request with a login page that states the account has been disabled. Password login for a disabled account deliberately still answers "incorrect email or password" so the state is not disclosed to whoever holds the credentials.
 
-DeerFlow still uses `Forwarded` / `X-Forwarded-*` headers to recover the browser-facing scheme and origin behind a proxy. The bundled nginx sets `X-Forwarded-Proto`, but preserves an upstream HTTPS value and does not overwrite every forwarded header. Configure the outer trusted proxy to replace or strip client-supplied forwarding headers before traffic reaches DeerFlow.
+LuminaAI still uses `Forwarded` / `X-Forwarded-*` headers to recover the browser-facing scheme and origin behind a proxy. The bundled nginx sets `X-Forwarded-Proto`, but preserves an upstream HTTPS value and does not overwrite every forwarded header. Configure the outer trusted proxy to replace or strip client-supplied forwarding headers before traffic reaches LuminaAI.
 
 > [!IMPORTANT]
-> The Gateway still owns active run tasks in process, so production defaults to a single Gateway worker (`GATEWAY_WORKERS=1`). Multi-worker deployments require Postgres, the Redis stream bridge (`stream_bridge.type: redis`), `run_ownership.heartbeat_enabled: true`, and `run_events.backend: db`; process-local memory/JSONL event stores cannot enforce singleton delivery receipts across workers. Kubernetes replicas run one worker per Pod, which the worker count cannot see: declare them with `deployment.multi_instance: true` (or `DEER_FLOW_MULTI_INSTANCE=1`, which deploy tooling such as a Helm chart can set from its replica count) so the startup gate enforces the same prerequisites instead of staying inert. Declared instances that store credentials (`channel_connections`, or MCP servers using the OAuth `refresh_token` grant, whose rotating tokens they share through the database) must also share one at-rest `DEER_FLOW_CREDENTIALS_KEY` (the Helm chart and `make up` generate it; back it up, see [backend/docs/CONFIGURATION.md](../../backend/docs/CONFIGURATION.md#credentials-encryption-key-deer_flow_credentials_key)). The bridge shares SSE delivery and bounded `Last-Event-ID` replay across workers. When a trimmed reconnect cursor cannot be verified for complete replay, or a subscriber that already established an empty-stream wait falls behind before its first delivery, Memory and Redis emit a machine-readable SSE `gap` event instead of silently returning a partial replay; the Web UI reloads durable thread/event state and resumes from the retained tail. The Memory bridge can replay without recovery when the cursor is its exact last evicted event: every successor is still retained. Older or unverifiable evicted cursors still trigger recovery. An already-observed Redis stream removed during replay also signals a gap, so slow subscribers reload durable state instead of heartbeating forever after cleanup. Redis also tracks terminal stream producers with a short lease: if a worker dies after committing a terminal run status but before publishing END, SSE and `/wait` finish after the lease expires instead of waiting for the retained stream's TTL. Lease reconciliation marks runs from dead workers as errors, persists their delivery receipts, publishes the terminal stream marker, schedules retained-stream cleanup, and updates the affected thread status. Redis END publication is atomic and idempotent: owner and recovery retries confirm an existing marker without appending another, events cannot be appended once END is the stream tail, and an unowned recovery retry after cleanup does not recreate the stream. Legacy streams with an earlier END followed by late data can still accept data. The Redis compatibility scan (`stream_bridge.legacy_end_scan_enabled: true`) also runs on first END publication; disable it only after old writers stop and all legacy replay buffers expire or are removed, then restart every Gateway to use tail-only END detection. SSE, `/wait`, and internal stream consumers use `stream_bridge.heartbeat_interval_seconds` (default `15`) for idle liveness checks; changing it requires a Gateway restart. Malformed Redis reconnect IDs live-tail new events instead of replaying the retained buffer, and the rolling retained-buffer TTL (`stream_ttl_seconds`) remains a cleanup safety net rather than a run timeout. Failed-login counters and lockouts for `POST /api/v1/auth/login/local` (`auth.local.max_login_attempts` / `lockout_seconds`) are kept in the shared `login_throttle` table whenever the application database is SQLite or Postgres (`auth.local.throttle_storage: auto`, the default), so every replica enforces one lockout per client IP; `memory` keeps the historical per-process counter, which under N replicas hands an attacker N × `max_login_attempts` guesses and logs a startup warning. IM chat-to-thread bindings live in the shared `channel_thread_bindings` table whenever the application database is SQLite or Postgres (an existing `channels/store.json` is imported once at startup and renamed `store.json.migrated`); IM bot credentials entered in the web UI live in the shared `channel_runtime_configs` table, encrypted with `DEER_FLOW_CREDENTIALS_KEY` (an existing `channels/runtime-config.json` is imported once and then deleted), so a save on any instance reaches the provider's connection within one lease renewal; each provider's platform connection is held by one instance through the shared `channel_leases` table — `channels.leader_lease` (default `auto`, on wherever the multi-process signal is) hands it to another instance when the holder dies, and the startup gate refuses `enabled: false` while an IM channel other than GitHub is enabled (see [IM channel leader lease](../../backend/docs/CONFIGURATION.md#im-channel-leader-lease-channelsleader_lease)); follow-up buffers still need their own multi-worker coordination. To try this topology on one machine, `make dev-multi` starts two Gateways on shared Postgres, Redis and `DEER_FLOW_HOME`, and `make dev-multi-check` runs the cross-instance checks; see the local two-Gateway harness in [backend/docs/CONFIGURATION.md](../../backend/docs/CONFIGURATION.md#local-two-gateway-harness).
+> The Gateway still owns active run tasks in process, so production defaults to a single Gateway worker (`GATEWAY_WORKERS=1`). Multi-worker deployments require Postgres, the Redis stream bridge (`stream_bridge.type: redis`), `run_ownership.heartbeat_enabled: true`, and `run_events.backend: db`; process-local memory/JSONL event stores cannot enforce singleton delivery receipts across workers. Kubernetes replicas run one worker per Pod, which the worker count cannot see: declare them with `deployment.multi_instance: true` (or `LUMINA_AI_MULTI_INSTANCE=1`, which deploy tooling such as a Helm chart can set from its replica count) so the startup gate enforces the same prerequisites instead of staying inert. Declared instances that store credentials (`channel_connections`, or MCP servers using the OAuth `refresh_token` grant, whose rotating tokens they share through the database) must also share one at-rest `LUMINA_AI_CREDENTIALS_KEY` (the Helm chart and `make up` generate it; back it up, see [backend/docs/CONFIGURATION.md](../../backend/docs/CONFIGURATION.md#credentials-encryption-key-lumina_ai_credentials_key)). The bridge shares SSE delivery and bounded `Last-Event-ID` replay across workers. When a trimmed reconnect cursor cannot be verified for complete replay, or a subscriber that already established an empty-stream wait falls behind before its first delivery, Memory and Redis emit a machine-readable SSE `gap` event instead of silently returning a partial replay; the Web UI reloads durable thread/event state and resumes from the retained tail. The Memory bridge can replay without recovery when the cursor is its exact last evicted event: every successor is still retained. Older or unverifiable evicted cursors still trigger recovery. An already-observed Redis stream removed during replay also signals a gap, so slow subscribers reload durable state instead of heartbeating forever after cleanup. Redis also tracks terminal stream producers with a short lease: if a worker dies after committing a terminal run status but before publishing END, SSE and `/wait` finish after the lease expires instead of waiting for the retained stream's TTL. Lease reconciliation marks runs from dead workers as errors, persists their delivery receipts, publishes the terminal stream marker, schedules retained-stream cleanup, and updates the affected thread status. Redis END publication is atomic and idempotent: owner and recovery retries confirm an existing marker without appending another, events cannot be appended once END is the stream tail, and an unowned recovery retry after cleanup does not recreate the stream. Legacy streams with an earlier END followed by late data can still accept data. The Redis compatibility scan (`stream_bridge.legacy_end_scan_enabled: true`) also runs on first END publication; disable it only after old writers stop and all legacy replay buffers expire or are removed, then restart every Gateway to use tail-only END detection. SSE, `/wait`, and internal stream consumers use `stream_bridge.heartbeat_interval_seconds` (default `15`) for idle liveness checks; changing it requires a Gateway restart. Malformed Redis reconnect IDs live-tail new events instead of replaying the retained buffer, and the rolling retained-buffer TTL (`stream_ttl_seconds`) remains a cleanup safety net rather than a run timeout. Failed-login counters and lockouts for `POST /api/v1/auth/login/local` (`auth.local.max_login_attempts` / `lockout_seconds`) are kept in the shared `login_throttle` table whenever the application database is SQLite or Postgres (`auth.local.throttle_storage: auto`, the default), so every replica enforces one lockout per client IP; `memory` keeps the historical per-process counter, which under N replicas hands an attacker N × `max_login_attempts` guesses and logs a startup warning. IM chat-to-thread bindings live in the shared `channel_thread_bindings` table whenever the application database is SQLite or Postgres (an existing `channels/store.json` is imported once at startup and renamed `store.json.migrated`); IM bot credentials entered in the web UI live in the shared `channel_runtime_configs` table, encrypted with `LUMINA_AI_CREDENTIALS_KEY` (an existing `channels/runtime-config.json` is imported once and then deleted), so a save on any instance reaches the provider's connection within one lease renewal; each provider's platform connection is held by one instance through the shared `channel_leases` table — `channels.leader_lease` (default `auto`, on wherever the multi-process signal is) hands it to another instance when the holder dies, and the startup gate refuses `enabled: false` while an IM channel other than GitHub is enabled (see [IM channel leader lease](../../backend/docs/CONFIGURATION.md#im-channel-leader-lease-channelsleader_lease)); follow-up buffers still need their own multi-worker coordination. To try this topology on one machine, `make dev-multi` starts two Gateways on shared Postgres, Redis and `LUMINA_AI_HOME`, and `make dev-multi-check` runs the cross-instance checks; see the local two-Gateway harness in [backend/docs/CONFIGURATION.md](../../backend/docs/CONFIGURATION.md#local-two-gateway-harness).
 >
 > The producer-lease recovery behavior above is gated by `stream_bridge.producer_lease_recovery_enabled`. Keep it disabled while old Gateway binaries or their runs remain; enable it on every instance only after the writer rollout and drain complete.
 >
@@ -246,7 +246,7 @@ DeerFlow still uses `Forwarded` / `X-Forwarded-*` headers to recover the browser
 > recovery, but cancellation-resistant storage may still be using its resources.
 
 >
-> The local two-Gateway harness disables IM providers under both `channels` and `channel_connections` by default. `DEERFLOW_MI_KEEP_CHANNELS=1` preserves them; `channels.leader_lease` stays as configured.
+> The local two-Gateway harness disables IM providers under both `channels` and `channel_connections` by default. `LUMINAAI_MI_KEEP_CHANNELS=1` preserves them; `channels.leader_lease` stays as configured.
 >
 > Cleaning up an in-memory run stream, or closing its bridge, releases retained
 > payloads and signals a replay gap to subscribers with unfinished replay. They
@@ -372,15 +372,15 @@ If you prefer running services locally:
 Before starting local development, follow the [configuration guide](configuration.md)
 to run `make setup` from the repository root or prepare `config.yaml` manually.
 
-`make dev` needs a valid configuration file. Set `DEER_FLOW_CONFIG_PATH` to
-point at a specific file. Otherwise, DeerFlow looks for `config.yaml` under
-`DEER_FLOW_PROJECT_ROOT`, which defaults to the checkout root. It then falls back
+`make dev` needs a valid configuration file. Set `LUMINA_AI_CONFIG_PATH` to
+point at a specific file. Otherwise, LuminaAI looks for `config.yaml` under
+`LUMINA_AI_PROJECT_ROOT`, which defaults to the checkout root. It then falls back
 to the checkout's `backend/config.yaml` and `config.yaml` in that order.
 
-When started with `make dev`, DeerFlow stores runtime state in `backend/.deer-flow`
-in the checkout by default. Set `DEER_FLOW_HOME` to choose a different location.
+When started with `make dev`, LuminaAI stores runtime state in `backend/.lumina-ai`
+in the checkout by default. Set `LUMINA_AI_HOME` to choose a different location.
 Skills default to `skills/` under the project root and can be moved with
-`DEER_FLOW_SKILLS_PATH`. Run `make doctor` to verify your setup before starting.
+`LUMINA_AI_SKILLS_PATH`. Run `make doctor` to verify your setup before starting.
 
 Configuration checks and agent-storage migrations use the installed backend environment through `uv run --no-sync --project backend` from the repository root. This preserves relative runtime paths and installed optional dependencies; see the [setup checks](../../backend/docs/SETUP.md#steps) and [agent-storage migration](../../backend/docs/CONFIGURATION.md#agent-storage).
 
@@ -435,7 +435,7 @@ such a checkout, use `bash ./scripts/<name>.sh ...`.
    uv run python ../scripts/load_memory_sample.py --all-users
    ```
 
-   Bulk mode supports SQLite/PostgreSQL user registries, creates a distinct timestamped backup directory for every import under `.deer-flow/memory-sample-backups/`, and rejects the non-persistent `database.backend: memory` mode. See [backend/docs/MEMORY_SETTINGS_REVIEW.md](../../backend/docs/MEMORY_SETTINGS_REVIEW.md) for the complete review flow.
+   Bulk mode supports SQLite/PostgreSQL user registries, creates a distinct timestamped backup directory for every import under `.lumina-ai/memory-sample-backups/`, and rejects the non-persistent `database.backend: memory` mode. See [backend/docs/MEMORY_SETTINGS_REVIEW.md](../../backend/docs/MEMORY_SETTINGS_REVIEW.md) for the complete review flow.
 
 Local services always use their internal ports (`8001`, `3000`, and `2026`).
 The root `.env` variable `PORT` configures only the published Docker ingress;
@@ -445,7 +445,7 @@ Local startup waits up to 30 seconds for the Gateway port. On a slow cold start,
 set a longer wait without editing the launcher:
 
 ```bash
-DEER_FLOW_GATEWAY_STARTUP_TIMEOUT=240 make dev
+LUMINA_AI_GATEWAY_STARTUP_TIMEOUT=240 make dev
 ```
 
 The value must be a positive integer in seconds. You can also set it in the
@@ -456,7 +456,7 @@ increasing the wait; an expired deadline still stops the services.
 
 ## Startup Modes
 
-DeerFlow runs the agent runtime inside the Gateway API. Development mode enables hot-reload; production mode uses a pre-built frontend.
+LuminaAI runs the agent runtime inside the Gateway API. Development mode enables hot-reload; production mode uses a pre-built frontend.
 
 | | **Local Foreground** | **Local Daemon** | **Docker Dev** | **Docker Prod** |
 |---|---|---|---|---|
@@ -469,7 +469,7 @@ DeerFlow runs the agent runtime inside the Gateway API. Development mode enables
 | **Restart** | `./scripts/serve.sh --restart [flags]` | `./scripts/docker.sh restart` | — |
 
 Local and Docker development stop commands also stop running sandbox containers
-whose names start with `deer-flow-sandbox-`. Containers with that text elsewhere
+whose names start with `lumina-ai-sandbox-`. Containers with that text elsewhere
 in their names are left alone.
 
 `make start` and `make start-daemon` rebuild the frontend with `next build` on
@@ -502,7 +502,7 @@ changing the token to load the new value.
 
 ## LangGraph Studio (Optional)
 
-The default `make dev` topology uses DeerFlow's Gateway-embedded runtime and
+The default `make dev` topology uses LuminaAI's Gateway-embedded runtime and
 does not require LangGraph Studio. To inspect and test the registered lead-agent
 graph with the standalone development server, run the command from `backend/`
 so the CLI discovers `langgraph.json`:
@@ -513,22 +513,22 @@ uv run langgraph dev --allow-blocking
 ```
 
 The command prints the local API and Studio UI URLs. This in-memory server is
-for development and testing only. The flag permits DeerFlow's synchronous
+for development and testing only. The flag permits LuminaAI's synchronous
 configuration and graph-factory setup during local Studio requests; it must not
 be treated as a production-server setting. Local Studio authentication is
 handled automatically, so the connection does not require custom headers. Use
-DeerFlow's documented production startup modes or a supported LangSmith
+LuminaAI's documented production startup modes or a supported LangSmith
 deployment for production workloads. Assistant ownership and provenance in this
 standalone mode are server-owned: Studio can discover registered graphs and the
 assistants it creates, and normal assistant-version selection remains available.
-Before the locked local runtime loads its persisted development store, DeerFlow
+Before the locked local runtime loads its persisted development store, LuminaAI
 repairs legacy assistant rows and version history so historical client metadata
 cannot restore server privileges or be discarded by the runtime's startup
 cleanup. Keep the backend dependencies synchronized with `uv sync`; this
 compatibility path requires the declared LangGraph runtime versions and logs a
 warning if the persisted-store contract no longer matches its expectations.
 The documented command uses LangGraph's file-based custom-app loader, which is
-also covered directly by DeerFlow's regression tests.
+also covered directly by LuminaAI's regression tests.
 
 Standalone runs using `if_not_exists="create"` retain config and run metadata
 on the newly created thread, including searchable tags; run metadata takes
@@ -536,21 +536,21 @@ precedence for duplicate keys. Thread ownership and MCP incarnation remain
 server-owned, and later runs do not replace the thread's creation metadata.
 
 For workflows that invoke `backend/langgraph.json` through LangGraph Studio or
-a direct LangGraph Server, DeerFlow consumes the authenticated identity
+a direct LangGraph Server, LuminaAI consumes the authenticated identity
 published by that runtime and uses it for custom-agent configuration/SOUL, user
 skills and skill policy, uploads, thread data, and memory reads/writes. This
 keeps authenticated runs out of the shared `default` filesystem bucket, and the
 server-owned identity takes precedence over ordinary client-supplied `user_id`
 values. External identities such as email addresses are mapped to stable,
-collision-resistant directory-safe user IDs before accessing DeerFlow storage.
-The default DeerFlow service topology remains the Gateway-embedded runtime
+collision-resistant directory-safe user IDs before accessing LuminaAI storage.
+The default LuminaAI service topology remains the Gateway-embedded runtime
 described above.
 
 Gateway runs automatically enforce native delivery for artifacts created or modified under `/mnt/user-data/outputs`: `present_files` must present at least one output produced by the current run, and the terminal `run.delivery` receipt must be durably recorded. Virtual artifact paths are resolved within the same authenticated user and thread scope that produced the output before the output-directory boundary is validated. Runs that do not produce output artifacts keep ordinary conversational behavior.
 
 Thread-scoped `runs.wait()` calls that finish with `status: error` report the current run error instead of an earlier answer. The asynchronous Python LangGraph SDK raises by default; pass `raise_error=False` to inspect the returned status and error.
 
-DeerFlow's built-in custom events are available through both LangGraph streaming interfaces: native clients can continue subscribing to `stream_mode="custom"`, while callback-based integrations can consume the same payloads as `on_custom_event` records from `astream_events(version="v2")`. The callback event name matches the payload's `type` field.
+LuminaAI's built-in custom events are available through both LangGraph streaming interfaces: native clients can continue subscribing to `stream_mode="custom"`, while callback-based integrations can consume the same payloads as `on_custom_event` records from `astream_events(version="v2")`. The callback event name matches the payload's `type` field.
 
 ## Helm Service names
 

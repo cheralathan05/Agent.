@@ -38,7 +38,7 @@ test("thread search hides sidecar threads from primary lists by default", async 
     .fn()
     .mockResolvedValue([
       makeThread("primary-1"),
-      makeThread("sidecar-1", { deerflow_sidecar: true }),
+      makeThread("sidecar-1", { luminaai_sidecar: true }),
       makeThread("primary-2"),
     ]);
   const options = buildThreadsSearchQueryOptions(
@@ -54,7 +54,7 @@ test("thread search hides sidecar threads from primary lists by default", async 
 
 test("thread search can explicitly include sidecar threads for parent lookup", async () => {
   const sidecar = makeThread("sidecar-1", {
-    deerflow_sidecar: true,
+    luminaai_sidecar: true,
     parent_thread_id: "parent-1",
   });
   const search = rs.fn().mockResolvedValue([sidecar]);
@@ -63,7 +63,7 @@ test("thread search can explicitly include sidecar threads for parent lookup", a
     {
       ...DEFAULT_THREAD_SEARCH_PARAMS,
       metadata: {
-        deerflow_sidecar: true,
+        luminaai_sidecar: true,
         parent_thread_id: "parent-1",
       },
     },

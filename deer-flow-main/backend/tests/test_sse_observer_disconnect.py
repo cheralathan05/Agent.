@@ -17,7 +17,7 @@ import anyio
 import pytest
 
 from app.gateway.services import sse_consumer
-from deerflow.runtime import END_SENTINEL, HEARTBEAT_SENTINEL, DisconnectMode, RunRecord, RunStatus
+from luminaai.runtime import END_SENTINEL, HEARTBEAT_SENTINEL, DisconnectMode, RunRecord, RunStatus
 
 
 def _running_record() -> RunRecord:
@@ -319,7 +319,7 @@ def test_join_and_create_routes_apply_observer_vs_creator_disconnect_policies(mo
 
     def _route_req():
         req = _StubRequest()
-        req._deerflow_test_bypass_auth = True
+        req._luminaai_test_bypass_auth = True
         req.state = SimpleNamespace()
         return req
 

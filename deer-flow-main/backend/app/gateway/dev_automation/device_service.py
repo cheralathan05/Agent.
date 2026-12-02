@@ -13,7 +13,7 @@ from app.gateway.dev_automation.security import (
     generate_pairing_code,
     hash_secret_token,
 )
-from deerflow.persistence.dev_automation import DevAutomationRepository
+from luminaai.persistence.dev_automation import DevAutomationRepository
 
 _PAIRING_TTL_MINUTES = 15
 _DEVICE_TOKEN_TTL_DAYS = 30

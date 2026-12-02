@@ -10,10 +10,10 @@ from langchain_core.language_models.fake_chat_models import FakeMessagesListChat
 from langchain_core.messages import AIMessage
 
 from app.gateway.routers import input_polish
-from deerflow.config.app_config import AppConfig
-from deerflow.config.model_config import ModelConfig
-from deerflow.config.sandbox_config import SandboxConfig
-from deerflow.utils import oneshot_llm
+from luminaai.config.app_config import AppConfig
+from luminaai.config.model_config import ModelConfig
+from luminaai.config.sandbox_config import SandboxConfig
+from luminaai.utils import oneshot_llm
 
 
 def _config(
@@ -129,7 +129,7 @@ def test_polish_input_preserves_unicode_separators_in_fenced_json():
                         use_responses_api=False,
                     )
                 ],
-                sandbox=SandboxConfig(use="deerflow.sandbox.local:LocalSandboxProvider"),
+                sandbox=SandboxConfig(use="luminaai.sandbox.local:LocalSandboxProvider"),
             )
             return await input_polish.polish_input.__wrapped__(input_polish.InputPolishRequest(text=draft), request=None, config=config)
 

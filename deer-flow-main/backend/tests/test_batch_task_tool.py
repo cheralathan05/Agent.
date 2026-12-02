@@ -15,25 +15,25 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from sqlalchemy.schema import DropSchema
 
-from deerflow.agents.factory import create_deerflow_agent
-from deerflow.agents.features import RuntimeFeatures
-from deerflow.config.app_config import AppConfig
-from deerflow.config.database_config import DatabaseConfig
-from deerflow.config.subagent_batches_config import SubagentBatchesConfig
-from deerflow.config.subagent_runtime_config import SubagentRuntimeConfig
-from deerflow.mcp_scope import (
+from luminaai.agents.factory import create_luminaai_agent
+from luminaai.agents.features import RuntimeFeatures
+from luminaai.config.app_config import AppConfig
+from luminaai.config.database_config import DatabaseConfig
+from luminaai.config.subagent_batches_config import SubagentBatchesConfig
+from luminaai.config.subagent_runtime_config import SubagentRuntimeConfig
+from luminaai.mcp_scope import (
     THREAD_INCARNATION_CONTEXT_KEY,
     THREAD_INCARNATION_METADATA_GUARD_KEY,
 )
-from deerflow.persistence.engine import close_engine, get_engine, get_session_factory, init_engine_from_config
-from deerflow.persistence.subagent_batches import SubagentBatchRepository
-from deerflow.subagents.batch_runtime import BatchSubmitRequest
-from deerflow.subagents.batch_service import SubagentBatchService
-from deerflow.subagents.config import SubagentConfig
-from deerflow.subagents.runtime import SubagentRuntime
-from deerflow.tools.builtins.batch_task_tool import BatchTaskItem
+from luminaai.persistence.engine import close_engine, get_engine, get_session_factory, init_engine_from_config
+from luminaai.persistence.subagent_batches import SubagentBatchRepository
+from luminaai.subagents.batch_runtime import BatchSubmitRequest
+from luminaai.subagents.batch_service import SubagentBatchService
+from luminaai.subagents.config import SubagentConfig
+from luminaai.subagents.runtime import SubagentRuntime
+from luminaai.tools.builtins.batch_task_tool import BatchTaskItem
 
-tool_module = importlib.import_module("deerflow.tools.builtins.batch_task_tool")
+tool_module = importlib.import_module("luminaai.tools.builtins.batch_task_tool")
 _MISSING = object()
 
 
@@ -118,9 +118,9 @@ async def test_reused_call_id_submits_both_model_responses(batch_service, sdk) -
         runtime = SubagentRuntime(
             SubagentRuntimeConfig(),
             batch_submitter=service,
-            app_config=AppConfig(sandbox={"use": "deerflow.sandbox.local:LocalSandboxProvider"}),
+            app_config=AppConfig(sandbox={"use": "luminaai.sandbox.local:LocalSandboxProvider"}),
         )
-        graph = create_deerflow_agent(model, features=RuntimeFeatures(subagent=True, sandbox=False, loop_detection=False), subagent_runtime=runtime, checkpointer=checkpointer)
+        graph = create_luminaai_agent(model, features=RuntimeFeatures(subagent=True, sandbox=False, loop_detection=False), subagent_runtime=runtime, checkpointer=checkpointer)
     else:
         graph = create_agent(model=model, tools=tool_module.bind_batch_tools(service), checkpointer=checkpointer)
     config = {"configurable": {"thread_id": "thread-1"}}
@@ -513,7 +513,7 @@ def test_bound_batch_tools_sync_path_uses_the_explicit_submitter(monkeypatch) ->
     would keep that wrapper around the unbound coroutine and fall through to
     the process-global submitter.
     """
-    from deerflow.tools.tools import _ensure_sync_invocable_tool
+    from luminaai.tools.tools import _ensure_sync_invocable_tool
 
     fallback = AsyncMock()
     monkeypatch.setattr(tool_module, "get_subagent_batch_submitter", lambda: fallback)

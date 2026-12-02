@@ -12,12 +12,12 @@ from langchain_core.messages import ToolMessage
 from langchain_mcp_adapters.tools import load_mcp_tools
 from mcp.types import CallToolResult, ListToolsResult, ResourceLink, Tool
 
-from deerflow.agents.middlewares.artifact_capture_middleware import ArtifactCaptureMiddleware
-from deerflow.agents.thread_state import ThreadState
-from deerflow.config.extensions_config import ExtensionsConfig
-from deerflow.config.paths import Paths
-from deerflow.mcp.session_pool import MCPSessionPool
-from deerflow.mcp.tools import _RawServerDiscovery, _wrap_discovered_server_tools
+from luminaai.agents.middlewares.artifact_capture_middleware import ArtifactCaptureMiddleware
+from luminaai.agents.thread_state import ThreadState
+from luminaai.config.extensions_config import ExtensionsConfig
+from luminaai.config.paths import Paths
+from luminaai.mcp.session_pool import MCPSessionPool
+from luminaai.mcp.tools import _RawServerDiscovery, _wrap_discovered_server_tools
 
 
 @pytest_asyncio.fixture
@@ -97,7 +97,7 @@ async def test_resource_link_captured_by_agent_graph(transport, mime, suffix, mo
     # Discovery, pooling/call protection, tool execution, and capture are real.
     monkeypatch.setattr("langchain_mcp_adapters.tools.create_session", fake_session)
     monkeypatch.setattr("langchain_mcp_adapters.sessions.create_session", fake_session)
-    monkeypatch.setattr("deerflow.mcp.tools.get_paths", lambda: paths)
+    monkeypatch.setattr("luminaai.mcp.tools.get_paths", lambda: paths)
     connection = {"transport": "stdio", "command": "offline-mcp-fixture"} if transport == "stdio" else {"transport": "streamable_http", "url": "https://example.com/mcp"}
     discovered = await load_mcp_tools(
         None,

@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 from starlette.middleware.base import BaseHTTPMiddleware
 
-import deerflow.persistence.models  # noqa: F401
+import luminaai.persistence.models  # noqa: F401
 from app.gateway.auth.models import User
 from app.gateway.auth_disabled import AUTH_SOURCE_SESSION
 from app.gateway.dev_automation.agent_hub import AgentConnectionHub
@@ -48,11 +48,11 @@ from app.gateway.dev_automation.workflow_service import (
     validate_workflow_graph,
 )
 from app.gateway.routers.dev_automation import router as dev_automation_router
-from deerflow.persistence.bootstrap import bootstrap_schema
-from deerflow.persistence.dev_automation import DevAutomationRepository
-from deerflow.persistence.models import UserRow
-from deerflow.runtime.user_context import reset_current_user, set_current_user
 from local_agent import monolith_agent
+from luminaai.persistence.bootstrap import bootstrap_schema
+from luminaai.persistence.dev_automation import DevAutomationRepository
+from luminaai.persistence.models import UserRow
+from luminaai.runtime.user_context import reset_current_user, set_current_user
 
 USER_A_ID = "00000000-0000-0000-0000-00000000000a"
 USER_B_ID = "00000000-0000-0000-0000-00000000000b"

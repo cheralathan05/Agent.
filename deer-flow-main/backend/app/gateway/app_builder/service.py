@@ -35,7 +35,7 @@ from app.gateway.app_builder.integrations import (
 )
 from app.gateway.app_builder.security_and_zip import create_verified_zip, run_security_analysis
 from app.gateway.collect.llm_client import check_ollama_health
-from deerflow.persistence.app_builder import AppBuilderRepository
+from luminaai.persistence.app_builder import AppBuilderRepository
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +68,7 @@ def _pick_free_port() -> int:
 
 
 def _workspaces_root() -> Path:
-    root = Path.cwd() / ".deer-flow" / "app_builder_workspaces"
+    root = Path.cwd() / ".lumina-ai" / "app_builder_workspaces"
     root.mkdir(parents=True, exist_ok=True)
     return root
 

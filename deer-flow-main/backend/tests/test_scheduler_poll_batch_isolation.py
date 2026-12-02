@@ -15,11 +15,11 @@ from datetime import UTC, datetime
 import pytest
 
 from app.scheduler.service import ScheduledTaskService
-from deerflow.config.database_config import DatabaseConfig
-from deerflow.persistence.engine import close_engine, get_session_factory, init_engine_from_config
-from deerflow.persistence.scheduled_task_runs import ScheduledTaskRunRepository
-from deerflow.persistence.scheduled_tasks import ScheduledTaskRepository
-from deerflow.scheduler.schedules import UNSCHEDULABLE_ERROR_PREFIX, next_run_at, stored_next_run_at
+from luminaai.config.database_config import DatabaseConfig
+from luminaai.persistence.engine import close_engine, get_session_factory, init_engine_from_config
+from luminaai.persistence.scheduled_task_runs import ScheduledTaskRunRepository
+from luminaai.persistence.scheduled_tasks import ScheduledTaskRepository
+from luminaai.scheduler.schedules import UNSCHEDULABLE_ERROR_PREFIX, next_run_at, stored_next_run_at
 
 pytestmark = pytest.mark.asyncio
 

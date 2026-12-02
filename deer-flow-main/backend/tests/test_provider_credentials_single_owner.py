@@ -37,11 +37,11 @@ from typing import Any
 import pytest
 from pydantic import AnyHttpUrl, SecretStr, TypeAdapter, ValidationError
 
-import deerflow.community.lightrag.client as lightrag_client
-import deerflow.community.lightrag.tools as lightrag_tools
-import deerflow.community.provider_credentials as owner
-import deerflow.community.ragflow.client as ragflow_client
-import deerflow.community.ragflow.tools as ragflow_tools
+import luminaai.community.lightrag.client as lightrag_client
+import luminaai.community.lightrag.tools as lightrag_tools
+import luminaai.community.provider_credentials as owner
+import luminaai.community.ragflow.client as ragflow_client
+import luminaai.community.ragflow.tools as ragflow_tools
 
 COMMUNITY_ROOT = Path(lightrag_tools.__file__).resolve().parent.parent
 PROVIDER_KEY = "sekret-key-42"
@@ -243,7 +243,7 @@ ENV_KEY_READERS = [
 @pytest.mark.parametrize(("provider", "env_name", "read_key"), ENV_KEY_READERS, ids=[case[0] for case in ENV_KEY_READERS])
 def test_search_and_fetch_providers_drop_the_env_template_placeholder(provider: str, env_name: str, read_key, monkeypatch: pytest.MonkeyPatch) -> None:
     """An ``.env`` made from the old template still holds ``your-...-api-key``; it must read as unset, not be sent."""
-    tools = importlib.import_module(f"deerflow.community.{provider}.tools")
+    tools = importlib.import_module(f"luminaai.community.{provider}.tools")
     monkeypatch.setattr(tools, "get_app_config", lambda: _tool_config({"api_key": TEMPLATE_CONFIG_VALUE}))
 
     monkeypatch.setenv(env_name, TEMPLATE_ENV_VALUE)

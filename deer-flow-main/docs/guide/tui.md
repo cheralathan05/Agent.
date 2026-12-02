@@ -1,6 +1,6 @@
 # Terminal Workbench (TUI)
 
-`deerflow` is a terminal-native workbench for people who live in the shell. It runs **embedded** over `DeerFlowClient` — no Gateway, frontend, nginx, or Docker required — while honoring the same `config.yaml`, checkpointer, skills, memory, MCP, and sandbox settings as the rest of DeerFlow.
+`luminaai` is a terminal-native workbench for people who live in the shell. It runs **embedded** over `LuminaAIClient` — no Gateway, frontend, nginx, or Docker required — while honoring the same `config.yaml`, checkpointer, skills, memory, MCP, and sandbox settings as the rest of LuminaAI.
 
 Parallel synchronous stdio MCP calls use independent sessions on their own event
 loops. They do not cancel each other's connections, but they do not share
@@ -9,18 +9,18 @@ server-side state; session reuse requires the same loop. See the
 Manually managed event loops must drain pending session owners before closing;
 the normal `asyncio.run()` path does this automatically.
 
-![DeerFlow TUI](../../docs/tui/tui-preview.svg)
+![LuminaAI TUI](../../docs/tui/tui-preview.svg)
 
 ```bash
-uv pip install 'deerflow-harness[tui]'        # optional 'textual' dependency
+uv pip install 'luminaai-harness[tui]'        # optional 'textual' dependency
 
-deerflow                                      # launch the terminal UI (TTY required)
-deerflow --tui-transparent                    # use the terminal's default background
-deerflow --continue                           # resume the most recent thread
-deerflow --resume THREAD                      # resume a thread by id
-deerflow --print "summarize this repo"        # headless one-shot answer to stdout
-deerflow --json  "hello"                       # headless newline-delimited StreamEvents; failure -> one {"type": "error"} record, exit 1
-deerflow --recursion-limit 250 --print "task" # override the headless agent-loop limit
+luminaai                                      # launch the terminal UI (TTY required)
+luminaai --tui-transparent                    # use the terminal's default background
+luminaai --continue                           # resume the most recent thread
+luminaai --resume THREAD                      # resume a thread by id
+luminaai --print "summarize this repo"        # headless one-shot answer to stdout
+luminaai --json  "hello"                       # headless newline-delimited StreamEvents; failure -> one {"type": "error"} record, exit 1
+luminaai --recursion-limit 250 --print "task" # override the headless agent-loop limit
 ```
 
 Headless `--print` and `--json` exit with status `1` when the run fails, including provider errors returned as fallback messages. `--print` still writes the fallback text to stdout; `--json` appends a terminal error record.

@@ -14,14 +14,14 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from deerflow.extensions.loader import ExtensionSpec, load_extensions
+from luminaai.extensions.loader import ExtensionSpec, load_extensions
 
 
 @pytest.mark.parametrize("host_version", ["0.2.10", "0.2.11"])
 def test_extension_requiring_a_newer_host_api_is_rejected(tmp_path, monkeypatch, host_version):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-agent-teams"))
-    monkeypatch.setattr("deerflow.extensions.loader.API_VERSION", host_version)
-    loaded, diagnostics = load_extensions([ExtensionSpec(use="deerflow_extension_agent_teams:install", config={"enabled": True, "storage_path": str(tmp_path / "teams.sqlite")})])
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-agent-teams"))
+    monkeypatch.setattr("luminaai.extensions.loader.API_VERSION", host_version)
+    loaded, diagnostics = load_extensions([ExtensionSpec(use="luminaai_extension_agent_teams:install", config={"enabled": True, "storage_path": str(tmp_path / "teams.sqlite")})])
 
     if host_version == "0.2.10":
         assert not loaded.plugins
@@ -58,9 +58,9 @@ async def test_stale_browser_viewer_never_reaches_contributed_routes(monkeypatch
 
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app, root_path=root_path), base_url="http://test", cookies={"access_token": "session-b"}) as client:
         path = root_path + "/api/extensions/example/documents"
-        stale = await client.request(method, path, headers={"X-Deerflow-Plugin-Viewer": "alice"})
+        stale = await client.request(method, path, headers={"X-LuminaAI-Plugin-Viewer": "alice"})
         assert stale.status_code == 409
         assert calls == []
-        for header in ({"X-Deerflow-Plugin-Viewer": "bob"}, {}):
+        for header in ({"X-LuminaAI-Plugin-Viewer": "bob"}, {}):
             assert (await client.request(method, path, headers=header)).status_code == 200
         assert calls == ["provider", "provider"]

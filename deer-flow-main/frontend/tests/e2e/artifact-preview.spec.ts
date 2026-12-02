@@ -767,7 +767,7 @@ test.describe("Artifact preview stability", () => {
               tool_call_id: "present-file-rejected",
               content:
                 "Error: Only files in /mnt/user-data/outputs can be presented: /mnt/user-data/uploads/secret.md",
-              additional_kwargs: { deerflow_tool_meta: { status: "error" } },
+              additional_kwargs: { luminaai_tool_meta: { status: "error" } },
             },
             presented,
             {

@@ -20,7 +20,7 @@ from app.gateway.app_builder.schemas import (
 )
 from app.gateway.app_builder.service import AppBuilderService
 from app.gateway.deps import get_current_user_from_request
-from deerflow.persistence.app_builder import AppBuilderRepository
+from luminaai.persistence.app_builder import AppBuilderRepository
 
 router = APIRouter(prefix="/api/app-builder", tags=["app-builder"])
 

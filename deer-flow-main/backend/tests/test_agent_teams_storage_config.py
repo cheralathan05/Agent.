@@ -4,18 +4,18 @@ from pathlib import Path
 
 import pytest
 
-from deerflow.extensions.loader import ExtensionSpec, load_extensions
+from luminaai.extensions.loader import ExtensionSpec, load_extensions
 
 pytestmark = pytest.mark.bundled_extension
 
 
 @pytest.fixture(autouse=True)
 def extension_path(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-agent-teams"))
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-agent-teams"))
 
 
 def install(config):
-    return load_extensions([ExtensionSpec(use="deerflow_extension_agent_teams:install", config={"enabled": True, **config})])
+    return load_extensions([ExtensionSpec(use="luminaai_extension_agent_teams:install", config={"enabled": True, **config})])
 
 
 def test_postgres_configuration_loads_without_opening_a_connection():

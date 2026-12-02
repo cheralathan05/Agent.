@@ -9,14 +9,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from deerflow.agents.memory.backends.deermem.deermem.config import DeerMemConfig
-from deerflow.agents.memory.backends.deermem.deermem.core.prompt import format_conversation_for_update
-from deerflow.agents.memory.backends.deermem.deermem.core.storage import (
+from luminaai.agents.memory.backends.luminamem.luminamem.config import LuminaMemConfig
+from luminaai.agents.memory.backends.luminamem.luminamem.core.prompt import format_conversation_for_update
+from luminaai.agents.memory.backends.luminamem.luminamem.core.storage import (
     FileMemoryStorage,
     MemoryManifestRevisionConflict,
     MemoryStorage,
 )
-from deerflow.agents.memory.backends.deermem.deermem.core.updater import (
+from luminaai.agents.memory.backends.luminamem.luminamem.core.updater import (
     MemoryUpdater,
     _build_staleness_section,
     _coerce_source_confidence,
@@ -24,8 +24,8 @@ from deerflow.agents.memory.backends.deermem.deermem.core.updater import (
     _normalize_memory_update_fact,
     _parse_memory_update_response,
 )
-from deerflow.agents.memory.manager import LangfuseMemoryCallbacks
-from deerflow.trace_context import get_current_trace_id, request_trace_context
+from luminaai.agents.memory.manager import LangfuseMemoryCallbacks
+from luminaai.trace_context import get_current_trace_id, request_trace_context
 
 
 def _make_memory(facts: list[dict[str, object]] | None = None) -> dict[str, object]:
@@ -48,8 +48,8 @@ def _make_memory(facts: list[dict[str, object]] | None = None) -> dict[str, obje
     }
 
 
-def _memory_config(**overrides: object) -> DeerMemConfig:
-    config = DeerMemConfig()
+def _memory_config(**overrides: object) -> LuminaMemConfig:
+    config = LuminaMemConfig()
     for key, value in overrides.items():
         if key == "enabled":
             continue
@@ -95,7 +95,7 @@ class _MemoryStorage(MemoryStorage):
 def _make_updater(
     *,
     memory: dict[str, object] | None = None,
-    config: DeerMemConfig | None = None,
+    config: LuminaMemConfig | None = None,
     storage: MemoryStorage | None = None,
     llm: object | None = None,
     callbacks: object | None = None,
@@ -354,7 +354,7 @@ def test_confidence_capacity_does_not_read_usage_sidecar() -> None:
     ],
     ids=["hybrid", "shadow"],
 )
-def test_hybrid_capacity_reads_usage_sidecar(config: DeerMemConfig) -> None:
+def test_hybrid_capacity_reads_usage_sidecar(config: LuminaMemConfig) -> None:
     storage = _MemoryStorage()
     storage.get_fact_usage = MagicMock(return_value={})
     updater = _make_updater(config=config, storage=storage)
@@ -379,7 +379,7 @@ def test_prepare_update_prompt_preserves_non_ascii_memory_text() -> None:
         facts=[
             {
                 "id": "fact_cn",
-                "content": "Deer-flow是一个非常好的框架。",
+                "content": "Lumina-AI是一个非常好的框架。",
                 "category": "context",
                 "confidence": 0.9,
                 "createdAt": "2026-05-20T00:00:00Z",
@@ -401,7 +401,7 @@ def test_prepare_update_prompt_preserves_non_ascii_memory_text() -> None:
     assert prepared is not None
     _, prompt = prepared
     prompt_text = _prompt_text(prompt)
-    assert "Deer-flow是一个非常好的框架。" in prompt_text
+    assert "Lumina-AI是一个非常好的框架。" in prompt_text
     assert "\\u" not in prompt_text
 
 
@@ -454,7 +454,7 @@ def test_apply_updates_skips_same_batch_duplicates_and_keeps_source_metadata() -
         "newFacts": [
             {**_DURABLE_USER_FACT, "content": "User prefers dark mode", "category": "preference", "confidence": 0.91},
             {**_DURABLE_USER_FACT, "content": "User prefers dark mode", "category": "preference", "confidence": 0.92},
-            {**_DURABLE_USER_FACT, "content": "User works on DeerFlow", "category": "context", "confidence": 0.87},
+            {**_DURABLE_USER_FACT, "content": "User works on LuminaAI", "category": "context", "confidence": 0.87},
         ],
     }
 
@@ -462,7 +462,7 @@ def test_apply_updates_skips_same_batch_duplicates_and_keeps_source_metadata() -
 
     assert [fact["content"] for fact in result["facts"]] == [
         "User prefers dark mode",
-        "User works on DeerFlow",
+        "User works on LuminaAI",
     ]
     assert all(fact["id"].startswith("fact_") for fact in result["facts"])
     assert all(fact["source"] == "thread-42" for fact in result["facts"])
@@ -551,7 +551,7 @@ def test_apply_updates_ignores_empty_source_error() -> None:
 
 def test_clear_memory_data_clears_facts_and_preserves_shared_summaries() -> None:
     memory = _make_memory(facts=[{"id": "fact_1", "content": "Keep tests focused"}])
-    memory["user"]["workContext"]["summary"] = "Working on DeerFlow"
+    memory["user"]["workContext"]["summary"] = "Working on LuminaAI"
     memory["history"]["recentMonths"]["summary"] = "Migrated memory storage"
     storage = _MemoryStorage(memory)
     updater = _make_updater(storage=storage)
@@ -559,7 +559,7 @@ def test_clear_memory_data_clears_facts_and_preserves_shared_summaries() -> None
     result = updater.clear_memory_data(agent_name="researcher")
 
     assert result["facts"] == []
-    assert result["user"]["workContext"]["summary"] == "Working on DeerFlow"
+    assert result["user"]["workContext"]["summary"] == "Working on LuminaAI"
     assert result["history"]["recentMonths"]["summary"] == "Migrated memory storage"
     assert storage.save_calls == [("researcher", None, 0)]
 
@@ -838,7 +838,7 @@ def test_import_memory_data_saves_and_returns_imported_memory() -> None:
         facts=[
             {
                 "id": "fact_import",
-                "content": "User works on DeerFlow.",
+                "content": "User works on LuminaAI.",
                 "category": "context",
                 "confidence": 0.87,
                 "createdAt": "2026-03-20T00:00:00Z",
@@ -1318,14 +1318,14 @@ class TestUpdateMemoryStructuredResponse:
         """Parsed JSON with bad field types should not break the memory update."""
         response = (
             '{"user": "bad", "history": [], "newFacts": ["bad", '
-            '{"content": "User works on DeerFlow", "category": "context", "confidence": 0.91, '
+            '{"content": "User works on LuminaAI", "category": "context", "confidence": 0.91, '
             '"scope": "user", "durability": "durable", "authority": "descriptive"}], "factsToRemove": "bad"}'
         )
 
         result, storage = self._run_update_with_response(response)
 
         assert result is True
-        assert [fact["content"] for fact in storage.memory["facts"]] == ["User works on DeerFlow"]
+        assert [fact["content"] for fact in storage.memory["facts"]] == ["User works on LuminaAI"]
 
     def test_fact_schema_guard_coerces_and_filters_nested_fields(self):
         """Malformed fact entries should be normalized per fact, not fail the whole update."""
@@ -1435,7 +1435,7 @@ class TestUpdateMemoryStructuredResponse:
 
         with (
             patch(
-                "deerflow.agents.memory.backends.deermem.deermem.core.updater._SYNC_MEMORY_UPDATER_EXECUTOR.submit",
+                "luminaai.agents.memory.backends.luminamem.luminamem.core.updater._SYNC_MEMORY_UPDATER_EXECUTOR.submit",
                 side_effect=RuntimeError("executor down"),
             ),
         ):
@@ -1730,11 +1730,11 @@ class TestUserIdForwarding:
         assert storage.load_calls == [(None, "user-99")]
         assert storage.save_calls == [(None, "user-99", 0)]
 
-    def test_sync_update_injects_deerflow_trace_metadata_when_langfuse_enabled(self, monkeypatch):
+    def test_sync_update_injects_luminaai_trace_metadata_when_langfuse_enabled(self, monkeypatch):
         monkeypatch.setenv("LANGFUSE_TRACING", "true")
         monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-lf-test")
         monkeypatch.setenv("LANGFUSE_SECRET_KEY", "sk-lf-test")
-        from deerflow.config.tracing_config import reset_tracing_config
+        from luminaai.config.tracing_config import reset_tracing_config
 
         reset_tracing_config()
         valid_json = '{"user": {}, "history": {}, "newFacts": [], "factsToRemove": []}'
@@ -1769,7 +1769,7 @@ class TestUserIdForwarding:
         metadata = invoke_config["metadata"]
         # The update runs on a Timer thread that inherits no ContextVars, so the
         # id captured at enqueue time is what keeps this trace correlated.
-        assert metadata["deerflow_trace_id"] == "memory-trace-1"
+        assert metadata["luminaai_trace_id"] == "memory-trace-1"
         assert metadata["langfuse_session_id"] == "thread-memory"
         assert metadata["langfuse_user_id"] == "user-42"
         assert metadata["langfuse_trace_name"] == "memory_agent"
@@ -1830,7 +1830,7 @@ class TestSyncUpdateBindsTraceContextVar:
         thread.join()
         return results[0]
 
-    def test_binds_deerflow_trace_id_into_contextvar(self) -> None:
+    def test_binds_luminaai_trace_id_into_contextvar(self) -> None:
         captured: list[str | None] = []
         updater, model = self._make_updater_with_capturing_model(captured)
 
@@ -1979,7 +1979,7 @@ class TestOutOfRangeExtractionConfidenceDoesNotBlockUpdates:
             ],
             "factsToRemove": [],
         }
-        storage = FileMemoryStorage(DeerMemConfig(storage_path=str(tmp_path)))
+        storage = FileMemoryStorage(LuminaMemConfig(storage_path=str(tmp_path)))
         synthesized = MagicMock()
         synthesized.content = json.dumps(response)
         model = MagicMock()
@@ -1999,7 +1999,7 @@ class TestOutOfRangeExtractionConfidenceDoesNotBlockUpdates:
         assert [fact["content"] for fact in stored["facts"]] == ["User prefers dark mode"]
 
     def test_out_of_range_drop_logs_the_raw_confidence(self, caplog) -> None:
-        with caplog.at_level(logging.WARNING, logger="deerflow.agents.memory.backends.deermem.deermem.core.updater"):
+        with caplog.at_level(logging.WARNING, logger="luminaai.agents.memory.backends.luminamem.luminamem.core.updater"):
             normalized = _normalize_memory_update_fact({**_DURABLE_USER_FACT, "content": "User lives in Berlin", "confidence": 95})
         assert normalized is None
         assert any("out-of-range confidence" in message and "95" in message for message in caplog.messages)
@@ -2065,11 +2065,11 @@ def test_import_duplicate_id_rejected_regardless_of_entry_order(tmp_path: Path, 
     the first entry matches the stored fact or not - the outcome used to depend
     on entry order because unchanged entries were skipped from the write map.
     The seeded snapshot must survive the rejection in both orders."""
-    from deerflow.agents.memory.backends.deermem.deermem.core.storage import DeerMemConfig
-    from deerflow.agents.memory.backends.deermem.deermem.core.updater import DuplicateFactIdError
+    from luminaai.agents.memory.backends.luminamem.luminamem.core.storage import LuminaMemConfig
+    from luminaai.agents.memory.backends.luminamem.luminamem.core.updater import DuplicateFactIdError
 
     for order in ("unchanged-first", "edited-first"):
-        config = DeerMemConfig(storage_path=str(tmp_path / order), retrieval_adapter="")
+        config = LuminaMemConfig(storage_path=str(tmp_path / order), retrieval_adapter="")
         storage = FileMemoryStorage(config)
         updater = MemoryUpdater(config, storage)
         seed = _make_memory(facts=[_fact("Keep PostgreSQL", "fact_dup")])
@@ -2094,9 +2094,9 @@ def test_import_duplicate_id_rejected_before_capacity_selection(tmp_path: Path) 
     """Capacity selection runs before the storage guard and can drop one of two
     same-id entries, hiding the duplicate - validation must happen first
     (Copilot review on #8153)."""
-    from deerflow.agents.memory.backends.deermem.deermem.core.updater import DuplicateFactIdError
+    from luminaai.agents.memory.backends.luminamem.luminamem.core.updater import DuplicateFactIdError
 
-    config = DeerMemConfig(storage_path=str(tmp_path / "over-capacity"), retrieval_adapter="", max_facts=10)
+    config = LuminaMemConfig(storage_path=str(tmp_path / "over-capacity"), retrieval_adapter="", max_facts=10)
     storage = FileMemoryStorage(config)
     updater = MemoryUpdater(config, storage)
 
@@ -2114,9 +2114,9 @@ def test_storage_apply_changes_rejects_unchanged_duplicate_first(tmp_path: Path)
     a duplicate whose first entry matches the stored fact (normalized equal, so
     it is skipped from the prepared writes) - the updater gate alone does not
     exercise this path."""
-    from deerflow.agents.memory.backends.deermem.deermem.core.storage import DeerMemConfig, FileMemoryStorage
+    from luminaai.agents.memory.backends.luminamem.luminamem.core.storage import FileMemoryStorage, LuminaMemConfig
 
-    config = DeerMemConfig(storage_path=str(tmp_path / "storage-guard"), retrieval_adapter="")
+    config = LuminaMemConfig(storage_path=str(tmp_path / "storage-guard"), retrieval_adapter="")
     storage = FileMemoryStorage(config)
     updater = MemoryUpdater(config, storage)
     updater.import_memory_data(_make_memory(facts=[_fact("Keep PostgreSQL", "fact_dup")]), agent_name="researcher")

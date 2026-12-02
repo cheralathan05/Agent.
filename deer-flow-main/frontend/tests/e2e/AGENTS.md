@@ -1,7 +1,7 @@
 # Browser E2E tests (`frontend/tests/e2e/`)
 
 - **Install the Office fixture dependencies before collecting tests.** Run
-  `npm ci --ignore-scripts` in `examples/deerflow-extension-office-preview`.
+  `npm ci --ignore-scripts` in `examples/luminaai-extension-office-preview`.
   Playwright loads the resource suite before it selects a shard.
 
 - **A virtualized list does not keep every fetched row mounted.** Assert the

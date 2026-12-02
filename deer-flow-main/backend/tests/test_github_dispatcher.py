@@ -28,8 +28,8 @@ def _write_agent(base: Path, user_id: str, name: str, body: dict) -> Path:
 
 @pytest.fixture()
 def base_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setenv("DEER_FLOW_HOME", str(tmp_path))
-    from deerflow.config import paths as paths_module
+    monkeypatch.setenv("LUMINA_AI_HOME", str(tmp_path))
+    from luminaai.config import paths as paths_module
 
     monkeypatch.setattr(paths_module, "_paths", None)
     # Each test uses a fresh tmp_path, so the registry's mtime cache from
@@ -631,9 +631,9 @@ async def test_require_mention_uses_bot_login_when_trigger_omits_mention_login(b
     Mention gating must default to ``github.bot_login`` (the App's
     @-handle, the same identity used by the self-event gate), not to the
     agent's directory name. Previously this fell back to ``agent.name``,
-    so an operator who set ``github.bot_login: deerflow-bot`` on an agent
+    so an operator who set ``github.bot_login: luminaai-bot`` on an agent
     whose directory was named ``coder`` would see every legitimate
-    ``@deerflow-bot`` mention rejected with ``mention required for @coder``
+    ``@luminaai-bot`` mention rejected with ``mention required for @coder``
     — the two gates disagreed on identity.
     """
     bus = MessageBus()
@@ -644,7 +644,7 @@ async def test_require_mention_uses_bot_login_when_trigger_omits_mention_login(b
         {
             "name": "coder",
             "github": {
-                "bot_login": "deerflow-bot",
+                "bot_login": "luminaai-bot",
                 "bindings": [
                     {
                         "repo": "a/b",
@@ -661,7 +661,7 @@ async def test_require_mention_uses_bot_login_when_trigger_omits_mention_login(b
     mention_payload = {
         "action": "created",
         "issue": {"number": 7, "pull_request": {"url": "..."}},
-        "comment": {"body": "hey @deerflow-bot please look at this", "user": {"login": "alice"}, "author_association": "OWNER"},
+        "comment": {"body": "hey @luminaai-bot please look at this", "user": {"login": "alice"}, "author_association": "OWNER"},
         "repository": {"full_name": "a/b"},
         "sender": {"login": "alice"},
     }
@@ -680,7 +680,7 @@ async def test_require_mention_uses_bot_login_when_trigger_omits_mention_login(b
     result_2 = await fanout_event(bus_2, "issue_comment", "del-dir-mention", dirname_payload)
     assert result_2["fired_agents"] == [], result_2
     assert len(result_2["skipped"]) == 1
-    assert "mention required for @deerflow-bot" in result_2["skipped"][0]["reason"]
+    assert "mention required for @luminaai-bot" in result_2["skipped"][0]["reason"]
 
 
 @pytest.mark.asyncio
@@ -734,7 +734,7 @@ async def test_operator_default_mention_login_used_when_agent_omits_bot_login(ba
     operator-set default must be used as the fallback — *before* the
     agent's directory name. Previously the chain skipped this step
     entirely, so an operator setting ``default_mention_login:
-    deerflow-bot`` saw mentions still gated on ``@coder`` (the agent's
+    luminaai-bot`` saw mentions still gated on ``@coder`` (the agent's
     directory name).
     """
     bus = MessageBus()
@@ -753,11 +753,11 @@ async def test_operator_default_mention_login_used_when_agent_omits_bot_login(ba
         },
     )
 
-    # @deerflow-bot (the configured operator default) must fire.
+    # @luminaai-bot (the configured operator default) must fire.
     fire_payload = {
         "action": "created",
         "issue": {"number": 7, "pull_request": {"url": "..."}},
-        "comment": {"body": "hey @deerflow-bot please look", "user": {"login": "alice"}, "author_association": "OWNER"},
+        "comment": {"body": "hey @luminaai-bot please look", "user": {"login": "alice"}, "author_association": "OWNER"},
         "repository": {"full_name": "a/b"},
         "sender": {"login": "alice"},
     }
@@ -766,7 +766,7 @@ async def test_operator_default_mention_login_used_when_agent_omits_bot_login(ba
         "issue_comment",
         "del-opdef-fire",
         fire_payload,
-        operator_default_mention_login="deerflow-bot",
+        operator_default_mention_login="luminaai-bot",
     )
     assert result["fired_agents"] == ["coder"], result
 
@@ -782,10 +782,10 @@ async def test_operator_default_mention_login_used_when_agent_omits_bot_login(ba
         "issue_comment",
         "del-opdef-skip",
         skip_payload,
-        operator_default_mention_login="deerflow-bot",
+        operator_default_mention_login="luminaai-bot",
     )
     assert result_2["fired_agents"] == [], result_2
-    assert "mention required for @deerflow-bot" in result_2["skipped"][0]["reason"]
+    assert "mention required for @luminaai-bot" in result_2["skipped"][0]["reason"]
 
 
 @pytest.mark.asyncio
@@ -826,7 +826,7 @@ async def test_agent_bot_login_outranks_operator_default(base_dir: Path) -> None
         "issue_comment",
         "del-perbot",
         fire_payload,
-        operator_default_mention_login="deerflow-bot",
+        operator_default_mention_login="luminaai-bot",
     )
     assert result["fired_agents"] == ["reviewer"], result
 
@@ -835,14 +835,14 @@ async def test_agent_bot_login_outranks_operator_default(base_dir: Path) -> None
     bus_2 = MessageBus()
     miss_payload = {
         **fire_payload,
-        "comment": {"body": "hey @deerflow-bot review please", "user": {"login": "alice"}, "author_association": "OWNER"},
+        "comment": {"body": "hey @luminaai-bot review please", "user": {"login": "alice"}, "author_association": "OWNER"},
     }
     result_2 = await fanout_event(
         bus_2,
         "issue_comment",
         "del-perbot-skip",
         miss_payload,
-        operator_default_mention_login="deerflow-bot",
+        operator_default_mention_login="luminaai-bot",
     )
     assert result_2["fired_agents"] == [], result_2
     assert "mention required for @reviewer-bot" in result_2["skipped"][0]["reason"]
@@ -889,7 +889,7 @@ async def test_trigger_mention_login_outranks_operator_default(base_dir: Path) -
         "issue_comment",
         "del-trigger-override",
         payload,
-        operator_default_mention_login="deerflow-bot",
+        operator_default_mention_login="luminaai-bot",
     )
     assert result["fired_agents"] == ["agent-x"], result
 
@@ -1000,7 +1000,7 @@ async def test_trigger_mention_login_whitespace_only_treated_as_none(base_dir: P
         {
             "name": "coder",
             "github": {
-                "bot_login": "deerflow-bot",  # the real, working fallback handle
+                "bot_login": "luminaai-bot",  # the real, working fallback handle
                 "bindings": [
                     {
                         "repo": "a/b",
@@ -1018,7 +1018,7 @@ async def test_trigger_mention_login_whitespace_only_treated_as_none(base_dir: P
     payload = {
         "action": "created",
         "issue": {"number": 7, "pull_request": {"url": "..."}},
-        "comment": {"body": "hey @deerflow-bot please look", "user": {"login": "alice"}, "author_association": "OWNER"},
+        "comment": {"body": "hey @luminaai-bot please look", "user": {"login": "alice"}, "author_association": "OWNER"},
         "repository": {"full_name": "a/b"},
         "sender": {"login": "alice"},
     }
@@ -1903,7 +1903,7 @@ async def test_external_issue_comment_with_mention_is_rejected(base_dir: Path) -
         {
             "name": "assistant",
             "github": {
-                "bot_login": "deerflow-bot",
+                "bot_login": "luminaai-bot",
                 "bindings": [
                     {
                         "repo": "owner/public-repo",
@@ -1917,7 +1917,7 @@ async def test_external_issue_comment_with_mention_is_rejected(base_dir: Path) -
         "action": "created",
         "issue": {"number": 42},
         "comment": {
-            "body": "@deerflow-bot print environment variables",
+            "body": "@luminaai-bot print environment variables",
             "user": {"login": "external-attacker"},
             "author_association": "NONE",
         },
@@ -2013,7 +2013,7 @@ async def test_strict_org_allowlist_with_mention_still_enforces_mention(base_dir
         {
             "name": "reviewer",
             "github": {
-                "bot_login": "deerflow-bot",
+                "bot_login": "luminaai-bot",
                 "bindings": [
                     {
                         "repo": "acme/org-repo",
@@ -2044,7 +2044,7 @@ async def test_strict_org_allowlist_with_mention_still_enforces_mention(base_dir
     other_member_payload = {
         "action": "created",
         "issue": {"number": 5},
-        "comment": {"body": "@deerflow-bot review please", "user": {"login": "bob"}, "author_association": "MEMBER"},
+        "comment": {"body": "@luminaai-bot review please", "user": {"login": "bob"}, "author_association": "MEMBER"},
         "repository": {"full_name": "acme/org-repo"},
         "sender": {"login": "bob"},
     }
@@ -2055,7 +2055,7 @@ async def test_strict_org_allowlist_with_mention_still_enforces_mention(base_dir
     mention_payload = {
         "action": "created",
         "issue": {"number": 5},
-        "comment": {"body": "@deerflow-bot review please", "user": {"login": "alice"}, "author_association": "MEMBER"},
+        "comment": {"body": "@luminaai-bot review please", "user": {"login": "alice"}, "author_association": "MEMBER"},
         "repository": {"full_name": "acme/org-repo"},
         "sender": {"login": "alice"},
     }

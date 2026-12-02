@@ -13,8 +13,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deerflow.sandbox.local.local_sandbox import LocalSandbox
-from deerflow.sandbox.tools import read_file_tool
+from luminaai.sandbox.local.local_sandbox import LocalSandbox
+from luminaai.sandbox.tools import read_file_tool
 
 _FIVE_LINES = "line1\nline2\nline3\nline4\nline5"
 
@@ -36,8 +36,8 @@ def _local_runtime(tmp_path: Path) -> SimpleNamespace:
 def _read(tmp_path, monkeypatch, **kwargs) -> str:
     runtime = _local_runtime(tmp_path)
     (tmp_path / "uploads" / "five.txt").write_text(_FIVE_LINES, encoding="utf-8", newline="\n")
-    monkeypatch.setattr("deerflow.sandbox.tools.ensure_sandbox_initialized", lambda runtime: LocalSandbox("t1"))
-    monkeypatch.setattr("deerflow.sandbox.tools.ensure_thread_directories_exist", lambda runtime: None)
+    monkeypatch.setattr("luminaai.sandbox.tools.ensure_sandbox_initialized", lambda runtime: LocalSandbox("t1"))
+    monkeypatch.setattr("luminaai.sandbox.tools.ensure_thread_directories_exist", lambda runtime: None)
     return read_file_tool.func(
         runtime=runtime,
         description="read a line range",
@@ -69,7 +69,7 @@ def test_start_line_negative_returns_clean_error(tmp_path, monkeypatch) -> None:
 
 
 def test_start_line_greater_than_end_line_returns_clean_error(tmp_path, monkeypatch) -> None:
-    from deerflow.sandbox.read_file_contract import READ_FILE_EMPTY_RANGE
+    from luminaai.sandbox.read_file_contract import READ_FILE_EMPTY_RANGE
 
     result = _read(tmp_path, monkeypatch, start_line=4, end_line=2)
     assert result == READ_FILE_EMPTY_RANGE
@@ -108,7 +108,7 @@ def test_end_line_past_eof_clamps_to_last_line(tmp_path, monkeypatch) -> None:
 def test_contract_constants_parity_with_localsandbox() -> None:
     """count_file_lines must agree with LocalSandbox line numbering and all no-content
     strings must remain in READ_FILE_NO_CONTENT_RESULTS."""
-    from deerflow.sandbox.read_file_contract import (
+    from luminaai.sandbox.read_file_contract import (
         READ_FILE_INVALID_RANGE,
         READ_FILE_NO_CONTENT_RESULTS,
         count_file_lines,
@@ -129,7 +129,7 @@ def _model_read(tmp_path, monkeypatch, content, *, directory="uploads", **kwargs
     runtime = _local_runtime(tmp_path)
     runtime.tool_call_id = "read-1"
     (tmp_path / directory / "five.txt").write_bytes(content)
-    monkeypatch.setattr("deerflow.sandbox.tools.ensure_sandbox_initialized", lambda runtime: LocalSandbox("t1"))
+    monkeypatch.setattr("luminaai.sandbox.tools.ensure_sandbox_initialized", lambda runtime: LocalSandbox("t1"))
     return read_file_tool.func(runtime=runtime, path=f"/mnt/user-data/{directory}/five.txt", **kwargs)
 
 
@@ -145,7 +145,7 @@ def test_short_model_range_labels_original_source_lines(tmp_path, monkeypatch, d
     )
     assert result.content == ("Source lines (for exact edits, copy the text after the first ' | '):\n2 | source\u2028note\n3 | \n4 | 12 | literal payload")
     assert result.status == "success"
-    assert result.additional_kwargs["deerflow_tool_meta"]["status"] == "success"
+    assert result.additional_kwargs["luminaai_tool_meta"]["status"] == "success"
 
 
 @pytest.mark.parametrize("start_line", [1, 2])
@@ -192,7 +192,7 @@ def test_short_model_range_uses_effective_start_and_actual_line_count(
 def test_numbered_display_does_not_change_output_when_it_exceeds_budget(tmp_path, monkeypatch, limit) -> None:
     content = ("a" * 48 + "\n" + "b" * 48 + "\n" + "c" * 106).encode()
     monkeypatch.setattr(
-        "deerflow.config.app_config.get_app_config",
+        "luminaai.config.app_config.get_app_config",
         lambda: SimpleNamespace(sandbox=SimpleNamespace(read_file_output_max_chars=limit)),
     )
     model = _model_read(tmp_path, monkeypatch, content, start_line=1, end_line=3)
@@ -210,7 +210,7 @@ def test_numbered_display_does_not_change_output_when_it_exceeds_budget(tmp_path
 def test_model_range_preserves_in_band_read_failure_text(tmp_path, monkeypatch, content) -> None:
     runtime = _local_runtime(tmp_path)
     runtime.tool_call_id = "read-1"
-    monkeypatch.setattr("deerflow.sandbox.tools._read_file_from_sandbox", lambda *args, **kwargs: content)
+    monkeypatch.setattr("luminaai.sandbox.tools._read_file_from_sandbox", lambda *args, **kwargs: content)
 
     result = read_file_tool.func(runtime=runtime, path="/mnt/user-data/uploads/five.txt", start_line=2, end_line=4)
 

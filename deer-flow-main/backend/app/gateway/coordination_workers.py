@@ -6,15 +6,15 @@ from hashlib import sha256
 from time import time
 from uuid import uuid4
 
-from deerflow_extension_api.agent_runs import AgentRunError
 from fastapi import HTTPException
+from luminaai_extension_api.agent_runs import AgentRunError
 
 from app.channels.connection_identity import feishu_private_binding
 from app.gateway.deps import get_agent_runs
-from deerflow.persistence.coordination.model import TaskStatus
-from deerflow.persistence.coordination.sql import TaskConflict, TaskNotFound
-from deerflow.persistence.coordination.workers import THREAD_PREFIX, WORKER_CHECKPOINT_RUN, WORKER_SHUTDOWN
-from deerflow.runtime.runs.manager import LEASE_ORPHAN_RECOVERY_ERROR, ORPHAN_RECOVERY_STOP_REASON, STARTUP_ORPHAN_RECOVERY_ERROR
+from luminaai.persistence.coordination.model import TaskStatus
+from luminaai.persistence.coordination.sql import TaskConflict, TaskNotFound
+from luminaai.persistence.coordination.workers import THREAD_PREFIX, WORKER_CHECKPOINT_RUN, WORKER_SHUTDOWN
+from luminaai.runtime.runs.manager import LEASE_ORPHAN_RECOVERY_ERROR, ORPHAN_RECOVERY_STOP_REASON, STARTUP_ORPHAN_RECOVERY_ERROR
 
 logger = logging.getLogger(__name__)
 CANCEL_RESPONSE_TIMEOUT = 5

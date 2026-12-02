@@ -26,12 +26,12 @@ async def proceed(pipe):
 
 
 async def actor(uri, schema, job, identity, pipe):
-    from deerflow.persistence.run.sql import RunRepository
-    from deerflow.runtime.events.producer import producer_authority, producer_scope
-    from deerflow.runtime.events.store.base import RunEventStoreNotCommittedError
-    from deerflow.runtime.events.store.db import DbRunEventStore
-    from deerflow.runtime.events.terminal import RecoveryTerminalPublisher
-    from deerflow.runtime.journal import RunJournal
+    from luminaai.persistence.run.sql import RunRepository
+    from luminaai.runtime.events.producer import producer_authority, producer_scope
+    from luminaai.runtime.events.store.base import RunEventStoreNotCommittedError
+    from luminaai.runtime.events.store.db import DbRunEventStore
+    from luminaai.runtime.events.terminal import RecoveryTerminalPublisher
+    from luminaai.runtime.journal import RunJournal
 
     engine = create_async_engine(uri, pool_size=1, max_overflow=0, pool_timeout=1, connect_args={"server_settings": {"search_path": schema, "statement_timeout": "10000", "lock_timeout": "8000"}})
     sf = async_sessionmaker(engine, expire_on_commit=False)

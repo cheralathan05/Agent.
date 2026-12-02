@@ -8,7 +8,7 @@ import httpx
 import pytest
 
 from app.gateway.routers.voice_input import _transcribe
-from deerflow.config.voice_input_config import VoiceInputConfig
+from luminaai.config.voice_input_config import VoiceInputConfig
 
 
 @pytest.mark.asyncio

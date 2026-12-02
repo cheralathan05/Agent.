@@ -215,7 +215,7 @@ export default function AutomationSettingsPage() {
               gated by explicit user approval.
             </p>
             <code className="block font-mono text-[11px]">
-              DEER_FLOW_CREDENTIALS_KEY (MultiFernet key)
+              LUMINA_AI_CREDENTIALS_KEY (MultiFernet key)
               <br />
               LuminaAI Agent script: backend/local_agent/monolith_agent.py
             </code>

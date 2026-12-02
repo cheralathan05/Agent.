@@ -6,9 +6,9 @@ it; every fact-confidence coercion on a read or import path must treat that
 like any other unusable value instead of failing the whole operation.
 """
 
-from deerflow.agents.memory.backends.deermem.deermem.core.prompt import _coerce_confidence as prompt_confidence
-from deerflow.agents.memory.backends.deermem.deermem.core.relevance import _coerce_confidence as relevance_confidence
-from deerflow.agents.memory.backends.deermem.deermem.core.storage import normalize_memory_data
+from luminaai.agents.memory.backends.luminamem.luminamem.core.prompt import _coerce_confidence as prompt_confidence
+from luminaai.agents.memory.backends.luminamem.luminamem.core.relevance import _coerce_confidence as relevance_confidence
+from luminaai.agents.memory.backends.luminamem.luminamem.core.storage import normalize_memory_data
 
 UNBOUNDED = 10**400
 

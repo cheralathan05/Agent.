@@ -5,8 +5,8 @@ import json
 
 import httpx
 
-from deerflow.config.managed_model_providers import get_managed_model_provider
-from deerflow.config.managed_models import ManagedModel
+from luminaai.config.managed_model_providers import get_managed_model_provider
+from luminaai.config.managed_models import ManagedModel
 
 MAX_MODELS = 2000
 MAX_BYTES = 2 * 1024 * 1024

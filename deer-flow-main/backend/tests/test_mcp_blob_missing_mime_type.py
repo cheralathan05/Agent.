@@ -4,7 +4,7 @@ import base64
 
 from mcp.types import BlobResourceContents, CallToolResult, EmbeddedResource, TextContent
 
-from deerflow.mcp.tools import _convert_call_tool_result
+from luminaai.mcp.tools import _convert_call_tool_result
 
 BLOB = base64.b64encode(b"binary payload").decode("ascii")
 

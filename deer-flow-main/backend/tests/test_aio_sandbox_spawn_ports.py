@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deerflow.community.aio_sandbox import local_backend
-from deerflow.utils import network
+from luminaai.community.aio_sandbox import local_backend
+from luminaai.utils import network
 
 BASE_PORT = 38080
 
@@ -23,8 +23,8 @@ def make_backend(monkeypatch, runtime="docker", *, restricted=False):
     monkeypatch.setattr(network, "_global_port_allocator", allocator)
     monkeypatch.setattr(local_backend.LocalContainerBackend, "_detect_runtime", lambda self: runtime)
     monkeypatch.setattr(local_backend, "_resolve_docker_bind_host", lambda: "127.0.0.1")
-    monkeypatch.setenv("DEER_FLOW_SANDBOX_HOST", "localhost")
-    monkeypatch.delenv("DEER_FLOW_SANDBOX_NETWORK", raising=False)
+    monkeypatch.setenv("LUMINA_AI_SANDBOX_HOST", "localhost")
+    monkeypatch.delenv("LUMINA_AI_SANDBOX_NETWORK", raising=False)
     if restricted:
         monkeypatch.setattr(
             local_backend.LocalContainerBackend,

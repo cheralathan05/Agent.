@@ -6,10 +6,10 @@ import threading
 import pytest
 from langgraph.runtime import Runtime
 
-from deerflow.sandbox.middleware import SandboxMiddleware
-from deerflow.sandbox.sandbox import Sandbox
-from deerflow.sandbox.sandbox_provider import SandboxProvider, reset_sandbox_provider, set_sandbox_provider
-from deerflow.sandbox.search import GrepMatch
+from luminaai.sandbox.middleware import SandboxMiddleware
+from luminaai.sandbox.sandbox import Sandbox
+from luminaai.sandbox.sandbox_provider import SandboxProvider, reset_sandbox_provider, set_sandbox_provider
+from luminaai.sandbox.search import GrepMatch
 
 
 class _SandboxStub(Sandbox):

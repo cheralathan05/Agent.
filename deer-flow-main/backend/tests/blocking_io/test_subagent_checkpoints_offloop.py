@@ -11,20 +11,20 @@ import pytest
 
 @pytest.mark.asyncio
 async def test_checkpoint_peer_lifetime_does_not_block_gateway_loop(monkeypatch, tmp_path):
-    import deerflow.agents.thread_state  # noqa: F401
-    import deerflow.subagents as package
-    from deerflow.config.app_config import AppConfig
-    from deerflow.runtime.checkpointer.async_provider import make_checkpointer
-    from deerflow.subagents.checkpoints import subagent_checkpoint_runtime
+    import luminaai.agents.thread_state  # noqa: F401
+    import luminaai.subagents as package
+    from luminaai.config.app_config import AppConfig
+    from luminaai.runtime.checkpointer.async_provider import make_checkpointer
+    from luminaai.subagents.checkpoints import subagent_checkpoint_runtime
 
-    monkeypatch.delitem(sys.modules, "deerflow.subagents.executor", raising=False)
+    monkeypatch.delitem(sys.modules, "luminaai.subagents.executor", raising=False)
     monkeypatch.delattr(package, "executor", raising=False)
-    executor = importlib.import_module("deerflow.subagents.executor")
+    executor = importlib.import_module("luminaai.subagents.executor")
     config = AppConfig.model_validate(
         {
             "database": {"backend": "sqlite", "sqlite_dir": str(tmp_path)},
             "subagent_runtime": {"checkpoint_enabled": True},
-            "sandbox": {"use": "deerflow.sandbox.local:LocalSandboxProvider"},
+            "sandbox": {"use": "luminaai.sandbox.local:LocalSandboxProvider"},
         }
     )
     try:

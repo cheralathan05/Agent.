@@ -12,13 +12,13 @@ import pytest
 import requests
 import yaml
 
-import deerflow.skills.storage as storage_mod
-from deerflow.community.aio_sandbox import remote_backend as remote_backend_mod
-from deerflow.community.aio_sandbox.remote_backend import RemoteSandboxBackend
-from deerflow.community.aio_sandbox.sandbox_info import SandboxInfo
-from deerflow.config.app_config import AppConfig
-from deerflow.config.sandbox_config import SandboxConfig
-from deerflow.skills.types import SkillCategory
+import luminaai.skills.storage as storage_mod
+from luminaai.community.aio_sandbox import remote_backend as remote_backend_mod
+from luminaai.community.aio_sandbox.remote_backend import RemoteSandboxBackend
+from luminaai.community.aio_sandbox.sandbox_info import SandboxInfo
+from luminaai.config.app_config import AppConfig
+from luminaai.config.sandbox_config import SandboxConfig
+from luminaai.skills.types import SkillCategory
 
 
 class _StubResponse:
@@ -414,7 +414,7 @@ def test_discover_failure_redacts_key_from_log(monkeypatch, caplog):
 
     monkeypatch.setattr(requests, "get", mock_get)
 
-    with caplog.at_level(logging.DEBUG, logger="deerflow.community.aio_sandbox.remote_backend"):
+    with caplog.at_level(logging.DEBUG, logger="luminaai.community.aio_sandbox.remote_backend"):
         assert backend.discover("abc123") is None
     assert "secret" not in caplog.text
     assert "[REDACTED]" in caplog.text
@@ -620,7 +620,7 @@ def test_broker_create_requires_attested_mode(monkeypatch, reported):
 @pytest.mark.parametrize("status", [409, 503])
 def test_create_config_conflict_marker_drops_cached_lark_broker_mode(monkeypatch, status):
     """A marked 409/503 means the provisioner's lark config changed: re-probe next acquire."""
-    from deerflow.integrations import lark_cli
+    from luminaai.integrations import lark_cli
 
     backend = RemoteSandboxBackend("http://provisioner:8002", api_key="test-key")
     monkeypatch.setattr(remote_backend_mod, "user_should_see_legacy_skills", lambda _user_id: False)
@@ -638,7 +638,7 @@ def test_create_config_conflict_marker_drops_cached_lark_broker_mode(monkeypatch
 
 def test_create_coordination_conflict_keeps_cached_lark_broker_mode(monkeypatch):
     """A marker-less 409 (capacity / incompatible Pod / terminating) is not a config change."""
-    from deerflow.integrations import lark_cli
+    from luminaai.integrations import lark_cli
 
     backend = RemoteSandboxBackend("http://provisioner:8002", api_key="test-key")
     monkeypatch.setattr(remote_backend_mod, "user_should_see_legacy_skills", lambda _user_id: False)
@@ -654,7 +654,7 @@ def test_create_coordination_conflict_keeps_cached_lark_broker_mode(monkeypatch)
 
 
 def test_create_request_error_without_response_keeps_cached_lark_broker_mode(monkeypatch):
-    from deerflow.integrations import lark_cli
+    from luminaai.integrations import lark_cli
 
     backend = RemoteSandboxBackend("http://provisioner:8002", api_key="test-key")
     monkeypatch.setattr(remote_backend_mod, "user_should_see_legacy_skills", lambda _user_id: False)
@@ -1096,7 +1096,7 @@ def test_provisioner_create_leaves_owned_settings_to_dedicated_fields(monkeypatc
             **operator,
             "AIO_BASH_MAX_SESSIONS": "50",
             "MAX_SHELL_SESSIONS": "13",
-            "DEERFLOW_LARK_BROKER_URL": "http://spoofed",
+            "LUMINAAI_LARK_BROKER_URL": "http://spoofed",
         },
     )
     monkeypatch.setattr(remote_backend_mod, "user_should_see_legacy_skills", lambda _user_id: False)

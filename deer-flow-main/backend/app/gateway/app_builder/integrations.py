@@ -10,7 +10,7 @@ import httpx
 
 
 def _cipher_key() -> bytes:
-    secret = os.environ.get("DEER_FLOW_CREDENTIALS_KEY") or os.environ.get("JWT_SECRET") or "deerflow-app-builder-local-key"
+    secret = os.environ.get("LUMINA_AI_CREDENTIALS_KEY") or os.environ.get("JWT_SECRET") or "luminaai-app-builder-local-key"
     return hashlib.sha256(secret.encode("utf-8")).digest()
 
 

@@ -2,11 +2,11 @@
 
 ## Sandbox Mode
 
-DeerFlow supports multiple sandbox execution modes:
+LuminaAI supports multiple sandbox execution modes:
 - **Local Workspace** (files through workspace tools and configured mounts)
 - **Docker Execution** (runs sandbox code in isolated Docker containers)
 - **Docker Execution with Kubernetes** (runs sandbox code in Kubernetes pods via provisioner service)
-- **Cloud Sandboxes** (serverless remote providers including [BytePlus veFaaS](../../backend/packages/harness/deerflow/community/vefaas_sandbox/README.md), E2B, OpenSandbox, boxd, and Tenki)
+- **Cloud Sandboxes** (serverless remote providers including [BytePlus veFaaS](../../backend/packages/harness/luminaai/community/vefaas_sandbox/README.md), E2B, OpenSandbox, boxd, and Tenki)
 
 When a provider returns a structured exit code, Bash tool status follows that
 code, including timeout failures. Providers that return plain text, including
@@ -14,7 +14,7 @@ AIO, use output-based status detection. A command that exits successfully can be
 reported as a failure if it prints `Error:` or JSON with an `error` field.
 Configured redaction and output limits still apply.
 
-The optional [Tenki provider](../../backend/packages/harness/deerflow/community/tenki/README.md)
+The optional [Tenki provider](../../backend/packages/harness/luminaai/community/tenki/README.md)
 retains failed termination handles for retry and rejects late acquisitions after
 reset or shutdown. If shutdown reports outstanding work, retry after its SDK
 workers finish or the remote service recovers.
@@ -104,7 +104,7 @@ Remote directory listings report traversal failures (for example, unreadable
 directories) as incomplete results, even when no entries were returned. A
 missing start path is reported separately as “Directory not found.”
 
-The optional [Tenki cloud sandbox provider](../../backend/packages/harness/deerflow/community/tenki/README.md)
+The optional [Tenki cloud sandbox provider](../../backend/packages/harness/luminaai/community/tenki/README.md)
 uses Tenki SDK 1.4.0 or newer. Timed-out commands preserve partial output and
 report `Exit Code: 124`; unsuccessful health checks cannot reclaim a warm sandbox.
 Health probes tolerate login-shell output around the `ok` line, and failures log
@@ -112,7 +112,7 @@ the sandbox ID and probe output before replacing the sandbox.
 
 The optional OpenSandbox provider mirrors generated output files to local thread
 storage at turn completion for Gateway previews and downloads; see its
-[synchronization limits and failure behavior](../../backend/packages/harness/deerflow/community/opensandbox/README.md#lifecycle-and-contract).
+[synchronization limits and failure behavior](../../backend/packages/harness/luminaai/community/opensandbox/README.md#lifecycle-and-contract).
 An invalid UTF-8 filename is skipped without blocking other outputs, and
 same-size content edits are still copied on release.
 Outputs with case- or Unicode-equivalent file or directory names are skipped
@@ -127,22 +127,22 @@ empty list exposes no skills there. Switching Agents in the same thread
 refreshes the managed view. It does not delete files already copied to the
 workspace.
 
-The optional [boxd provider](../../backend/packages/harness/deerflow/community/boxd_sandbox/README.md)
+The optional [boxd provider](../../backend/packages/harness/luminaai/community/boxd_sandbox/README.md)
 runs each user/thread scope in an isolated boxd machine. A new machine receives
 the thread's files and skills before it is handed out, and release copies
 generated outputs back to thread storage with the same alias and path checks.
 See its [configuration](../../backend/docs/CONFIGURATION.md#sandbox).
 
-The optional [BytePlus veFaaS Cloud Sandbox provider](../../backend/packages/harness/deerflow/community/vefaas_sandbox/README.md)
-runs each user/thread scope in a serverless [BytePlus veFaaS](https://www.byteplus.com/en/product/vefaas?utm_campaign=deer_flow&utm_content=deer_flow&utm_medium=devrel&utm_source=OWO&utm_term=deer_flow)
+The optional [BytePlus veFaaS Cloud Sandbox provider](../../backend/packages/harness/luminaai/community/vefaas_sandbox/README.md)
+runs each user/thread scope in a serverless [BytePlus veFaaS](https://www.byteplus.com/en/product/vefaas?utm_campaign=lumina_ai&utm_content=lumina_ai&utm_medium=devrel&utm_source=OWO&utm_term=lumina_ai)
 AIO sandbox over the veFaaS OpenAPI (`Version=2024-06-06`, SigV4) with no extra
 cloud SDK dependency. It supports per-agent skill isolation, optional
 thread-scoped TOS mounts or automatic output mirroring on release, speculative
 `sandbox.prewarm`, opt-in idle pause/resume, thread-scoped snapshots with
 retention pruning, and asynchronous image precaching. Multi-worker gateways
 sharing one veFaaS sandbox application should enable `sandbox.ownership.type: redis`.
-See the [veFaaS documentation](https://docs.byteplus.com/en/docs/vefaas/what-is-vefaas?utm_campaign=deer_flow&utm_content=deer_flow&utm_medium=devrel&utm_source=OWO&utm_term=deer_flow)
-and [provider README](../../backend/packages/harness/deerflow/community/vefaas_sandbox/README.md)
+See the [veFaaS documentation](https://docs.byteplus.com/en/docs/vefaas/what-is-vefaas?utm_campaign=lumina_ai&utm_content=lumina_ai&utm_medium=devrel&utm_source=OWO&utm_term=lumina_ai)
+and [provider README](../../backend/packages/harness/luminaai/community/vefaas_sandbox/README.md)
 for setup and snapshot retention guidance.
 
 The [sandbox benchmark](../../backend/scripts/benchmark/sandbox/README.md#opensandbox)
@@ -202,7 +202,7 @@ sandbox:
   ownership:
     type: redis
     redis_mode: cluster
-    redis_url: $DEER_FLOW_SANDBOX_OWNERSHIP_REDIS_URL
+    redis_url: $LUMINA_AI_SANDBOX_OWNERSHIP_REDIS_URL
     redis_cluster_nodes:
       - redis-1:6379
       - redis-2:6379
@@ -212,8 +212,8 @@ Set the seed URL to `redis://host:port/0` or `rediss://user:password@host:port/0
 for TLS and ACL authentication. Percent-encode credentials in the URL. The
 extra discovery nodes are optional and share the URL's credentials and TLS
 settings. Use `[IPv6]:port` for an IPv6 node. When `redis_url` is omitted,
-the first populated variable among `DEER_FLOW_SANDBOX_OWNERSHIP_REDIS_URL`,
-`DEER_FLOW_STREAM_BRIDGE_REDIS_URL`, and `REDIS_URL` supplies it. Cluster mode
+the first populated variable among `LUMINA_AI_SANDBOX_OWNERSHIP_REDIS_URL`,
+`LUMINA_AI_STREAM_BRIDGE_REDIS_URL`, and `REDIS_URL` supplies it. Cluster mode
 requires an explicit seed URL from one of these sources and uses database 0.
 
 In cluster mode, the Gateway initializes the sandbox provider on a worker
@@ -252,7 +252,7 @@ creation; a confirmed `hard_timeout` remains eligible for warm reuse. The Gatewa
 waits for all execution and upload holders to finish, including command-session
 cleanup. An in-flight session creation alone does not trigger recycling or
 interrupt a concurrent run. Before recycling, the Gateway records the container ID or Pod UID under
-`{DEER_FLOW_HOME}/sandbox-quarantine`. These records survive failed stops and
+`{LUMINA_AI_HOME}/sandbox-quarantine`. These records survive failed stops and
 Gateway restarts. Gateways sharing AIO containers must share this home in
 addition to their ownership store. A new runtime instance can reuse the thread's
 sandbox ID; an unverifiable generation fails closed against existing records.
@@ -337,7 +337,7 @@ multi-process quota: use it only when one Gateway process owns the provider and
 `replicas` fits the Kubernetes ResourceQuota.
 
 `E2BSandboxProvider` uses `wait` as its default overflow policy. It waits for
-`acquire_timeout`, then fails the agent turn. DeerFlow does not retry the turn
+`acquire_timeout`, then fails the agent turn. LuminaAI does not retry the turn
 automatically. Clients can use the structured error to schedule a retry.
 
 Use `burst` with `burst_limit` to permit bounded extra VMs. The `wait` and
@@ -407,7 +407,7 @@ Shutdown races retry remote cleanup after a transient kill failure.
 Reset destroys tracked active and warm E2B VMs. The old provider instance
 cannot accept new acquisitions.
 
-DeerFlow doesn't just *talk* about doing things. It has its own computer.
+LuminaAI doesn't just *talk* about doing things. It has its own computer.
 
 Each task gets its own execution environment with a full filesystem view — skills, workspace, uploads, outputs. The agent reads, writes, and edits files. It can view images and, when configured safely, execute shell commands.
 
@@ -484,9 +484,9 @@ conservative metadata validation, not a guarantee of content equality or tamper 
 
 Sandbox image downloads enforce the 20 MiB vision limit while reading, including model-context rereads. Oversized streams stop at the first over-limit chunk. Custom sandbox providers must accept and enforce the `download_file(..., max_bytes=...)` keyword; older implementations fail the image read instead of falling back to an unrestricted download.
 
-Image bytes loaded for a vision-model call are transient: DeerFlow removes the hidden base64 message after the model consumes it so later checkpoints do not keep duplicating that payload.
+Image bytes loaded for a vision-model call are transient: LuminaAI removes the hidden base64 message after the model consumes it so later checkpoints do not keep duplicating that payload.
 
-After each run, DeerFlow records a workspace change summary for the run-owned `workspace` and `outputs` directories. The Web UI shows a compact "files changed" badge on the assistant turn; opening it reveals created, modified, and deleted files with text diffs when safe to display. Uploads are excluded because they are user inputs, not agent-generated changes, and stdio MCP temporary/debug files under the DeerFlow-owned `.mcp/` namespace are excluded because they are process-internal state (like `.git/` and `node_modules/`, any directory named `.mcp` is excluded at any depth). Large, binary, or sensitive-looking files are shown as metadata only.
+After each run, LuminaAI records a workspace change summary for the run-owned `workspace` and `outputs` directories. The Web UI shows a compact "files changed" badge on the assistant turn; opening it reveals created, modified, and deleted files with text diffs when safe to display. Uploads are excluded because they are user inputs, not agent-generated changes, and stdio MCP temporary/debug files under the LuminaAI-owned `.mcp/` namespace are excluded because they are process-internal state (like `.git/` and `node_modules/`, any directory named `.mcp` is excluded at any depth). Large, binary, or sensitive-looking files are shown as metadata only.
 
 If a file disappears while being hashed, the scan omits that file and continues
 recording the others. A concurrent scratch-file removal therefore does not

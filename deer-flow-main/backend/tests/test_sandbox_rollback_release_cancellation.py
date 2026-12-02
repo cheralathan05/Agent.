@@ -5,9 +5,9 @@ import threading
 
 import pytest
 
-from deerflow.sandbox.sandbox import Sandbox
-from deerflow.sandbox.sandbox_provider import SandboxProvider
-from deerflow.sandbox.tools import _rollback_failed_sandbox_lookup_async
+from luminaai.sandbox.sandbox import Sandbox
+from luminaai.sandbox.sandbox_provider import SandboxProvider
+from luminaai.sandbox.tools import _rollback_failed_sandbox_lookup_async
 
 
 class _BlockingRollbackProvider(SandboxProvider):

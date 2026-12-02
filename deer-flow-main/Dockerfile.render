@@ -35,7 +35,7 @@ COPY backend ./backend
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     cd backend && \
-    UV_INDEX_URL=${UV_INDEX_URL} uv sync --locked --extra redis --extra postgres
+    UV_INDEX_URL=${UV_INDEX_URL} uv sync --locked --extra redis --extra postgres --extra ollama
 
 # ── Stage 3: Unified Runtime ─────────────────────────────────────────────────
 FROM python:3.12-slim-bookworm AS runtime

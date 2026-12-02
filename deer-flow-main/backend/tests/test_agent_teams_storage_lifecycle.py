@@ -13,8 +13,8 @@ pytestmark = pytest.mark.bundled_extension
 
 @pytest.fixture
 def team_modules(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-agent-teams"))
-    from deerflow_extension_agent_teams import service, store
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-agent-teams"))
+    from luminaai_extension_agent_teams import service, store
 
     return service, store
 
@@ -382,8 +382,8 @@ async def test_cancelled_stop_waiters_leave_one_worker_drain_and_lock_release(te
 @pytest.mark.asyncio
 @pytest.mark.parametrize("stall_at", ["database", "worker", "close"])
 async def test_gateway_stop_timeout_continues_while_team_cleanup_keeps_ownership(team_modules, stall_at):
-    from deerflow.extensions.gateway import stop_services
-    from deerflow.extensions.registry import ExtensionRegistry
+    from luminaai.extensions.gateway import stop_services
+    from luminaai.extensions.registry import ExtensionRegistry
 
     service_module, _ = team_modules
     loop = asyncio.get_running_loop()

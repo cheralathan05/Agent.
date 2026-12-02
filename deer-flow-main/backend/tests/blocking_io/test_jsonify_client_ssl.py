@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from deerflow.community.jsonify import tools
+from luminaai.community.jsonify import tools
 
 
 @pytest.fixture

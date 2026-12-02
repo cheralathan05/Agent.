@@ -4,7 +4,7 @@ import {
 } from "@/core/conversation-references";
 
 const COMPOSER_DRAFT_VERSION = 1;
-const COMPOSER_DRAFT_PREFIX = "deerflow:composer-draft:v1";
+const COMPOSER_DRAFT_PREFIX = "luminaai:composer-draft:v1";
 
 export type ComposerDraft = {
   text: string;

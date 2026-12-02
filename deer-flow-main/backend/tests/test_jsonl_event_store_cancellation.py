@@ -7,8 +7,8 @@ import threading
 
 import pytest
 
-from deerflow.runtime.events.store.base import RunEventStoreNotCommittedError
-from deerflow.runtime.events.store.jsonl import JsonlRunEventStore
+from luminaai.runtime.events.store.base import RunEventStoreNotCommittedError
+from luminaai.runtime.events.store.jsonl import JsonlRunEventStore
 
 
 def _event(run_id="r1", content="message"):

@@ -52,7 +52,7 @@ Cases marked for real Compose run only when a `docker` CLI is installed.
   `--env-file`, so it exports the keys its `environment:` entries pass through.
 - **Secrets resolve shell, then `.env`, then the persisted file, then a new
   value.** A failing probe stops the script; it does not guess.
-- **One dotenv selection per deployment.** `DEER_FLOW_COMPOSE_ENV_FILE` is
+- **One dotenv selection per deployment.** `LUMINA_AI_COMPOSE_ENV_FILE` is
   resolved once, and Compose interpolation, service env files, secret probes and
   extras detection all use that path.
 - **Do not seed production `.env` from the examples.** They hold development
@@ -60,7 +60,7 @@ Cases marked for real Compose run only when a `docker` CLI is installed.
   compose files mark the env files optional so a fresh checkout still starts and
   stops.
 - **Support bundles export no secrets** and show an external runtime home as
-  `{DEER_FLOW_HOME}`.
+  `{LUMINA_AI_HOME}`.
 - **Doctor does not echo model credentials.** Obvious sample key values fail the
   model readiness check even when the environment variable is nonempty.
 

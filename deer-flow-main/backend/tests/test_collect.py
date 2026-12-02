@@ -18,9 +18,9 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.gateway.collect import CollectService
 from app.gateway.collect.retrieval import is_safe_public_url, parse_uploaded_file_bytes
 from app.gateway.routers import collect as collect_router
-from deerflow.persistence.base import Base
-from deerflow.persistence.collect import CollectRepository
-from deerflow.persistence.collect.model import (
+from luminaai.persistence.base import Base
+from luminaai.persistence.collect import CollectRepository
+from luminaai.persistence.collect.model import (
     CollectAgentTaskRow,
     CollectCollectionRow,
     CollectConversationRow,

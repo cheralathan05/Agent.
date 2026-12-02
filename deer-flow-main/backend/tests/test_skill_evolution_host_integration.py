@@ -5,26 +5,26 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from deerflow_extension_api import ExtensionData, ExtensionRuntimeDeps, HostPolicySnapshot
+from luminaai_extension_api import ExtensionData, ExtensionRuntimeDeps, HostPolicySnapshot
 from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from deerflow.config.database_config import DatabaseConfig
-from deerflow.config.paths import Paths
-from deerflow.extensions.host_capabilities import HostCapabilities
-from deerflow.extensions.loader import ExtensionSpec
-from deerflow.persistence.base import Base
-from deerflow.persistence.run import RunRepository
-from deerflow.persistence.run.model import RunRow
-from deerflow.persistence.user.model import UserRow
-from deerflow.runtime.events.store.db import DbRunEventStore
-from deerflow.skills.mutations.scanner import CandidateScanner, ScanVerdict
-from deerflow.skills.storage.user_scoped_skill_storage import UserScopedSkillStorage
+from luminaai.config.database_config import DatabaseConfig
+from luminaai.config.paths import Paths
+from luminaai.extensions.host_capabilities import HostCapabilities
+from luminaai.extensions.loader import ExtensionSpec
+from luminaai.persistence.base import Base
+from luminaai.persistence.run import RunRepository
+from luminaai.persistence.run.model import RunRow
+from luminaai.persistence.user.model import UserRow
+from luminaai.runtime.events.store.db import DbRunEventStore
+from luminaai.skills.mutations.scanner import CandidateScanner, ScanVerdict
+from luminaai.skills.storage.user_scoped_skill_storage import UserScopedSkillStorage
 
 
 @pytest.mark.asyncio
 async def test_public_consumer_end_to_end_and_plugin_removed_restart(tmp_path, monkeypatch):
-    monkeypatch.setattr("deerflow.config.paths._paths", Paths(base_dir=tmp_path / "home"))
+    monkeypatch.setattr("luminaai.config.paths._paths", Paths(base_dir=tmp_path / "home"))
     storage = UserScopedSkillStorage("owner", host_path=str(tmp_path / "skills"))
     root = storage.get_custom_skill_dir("example")
     root.mkdir(parents=True)

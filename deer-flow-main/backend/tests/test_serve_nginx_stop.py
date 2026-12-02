@@ -34,20 +34,20 @@ def _is_repo_nginx_pid(
     command: str,
     args: str,
     repo_root: Path | str,
-    deerflow_pid: bool = False,
+    luminaai_pid: bool = False,
 ) -> bool:
     bash = require_script_bash()
 
     function = _extract_shell_function("_is_repo_nginx_pid")
     script = f"""
 REPO_ROOT={shlex.quote(str(repo_root))}
-DEERFLOW_ROOTS={shlex.quote(str(repo_root))}
+LUMINAAI_ROOTS={shlex.quote(str(repo_root))}
 FAKE_COMMAND={shlex.quote(command)}
 FAKE_ARGS={shlex.quote(args)}
-FAKE_DEERFLOW_PID={1 if deerflow_pid else 0}
+FAKE_LUMINAAI_PID={1 if luminaai_pid else 0}
 
-_is_deerflow_pid() {{
-    [ "$FAKE_DEERFLOW_PID" = "1" ]
+_is_luminaai_pid() {{
+    [ "$FAKE_LUMINAAI_PID" = "1" ]
 }}
 
 ps() {{
@@ -71,7 +71,7 @@ def test_repo_nginx_pid_accepts_macos_rewritten_master_command(tmp_path):
     # runs this test, so build the fixture with forward slashes explicitly;
     # on Windows a Path would render with backslashes and never match the
     # "$root"/docker/nginx/... pattern the shell function greps for.
-    repo_root = (tmp_path / "deer-flow").as_posix()
+    repo_root = (tmp_path / "lumina-ai").as_posix()
     nginx_conf = f"{repo_root}/docker/nginx/nginx.local.conf"
 
     assert _is_repo_nginx_pid(
@@ -83,7 +83,7 @@ def test_repo_nginx_pid_accepts_macos_rewritten_master_command(tmp_path):
 
 def test_repo_nginx_pid_accepts_bind_host_rendered_config(tmp_path):
     # With BIND_HOST set, nginx-local-conf.sh starts nginx on temp/nginx.local.conf.
-    repo_root = (tmp_path / "deer-flow").as_posix()
+    repo_root = (tmp_path / "lumina-ai").as_posix()
     nginx_conf = f"{repo_root}/temp/nginx.local.conf"
 
     assert _is_repo_nginx_pid(
@@ -94,32 +94,32 @@ def test_repo_nginx_pid_accepts_bind_host_rendered_config(tmp_path):
 
 
 def test_repo_nginx_pid_accepts_macos_rewritten_worker_after_repo_check(tmp_path):
-    repo_root = tmp_path / "deer-flow"
+    repo_root = tmp_path / "lumina-ai"
 
     assert _is_repo_nginx_pid(
         command="nginx: worker process",
         args="nginx: worker process",
         repo_root=repo_root,
-        deerflow_pid=True,
+        luminaai_pid=True,
     )
 
 
 @pytest.mark.parametrize(
-    ("command", "args", "deerflow_pid"),
+    ("command", "args", "luminaai_pid"),
     [
         ("nginx: worker process", "nginx: worker process", False),
-        ("python", "python -m nginx /tmp/deer-flow/docker/nginx/nginx.local.conf", True),
+        ("python", "python -m nginx /tmp/lumina-ai/docker/nginx/nginx.local.conf", True),
     ],
 )
 def test_repo_nginx_pid_rejects_unowned_or_non_nginx_processes(
     tmp_path,
     command: str,
     args: str,
-    deerflow_pid: bool,
+    luminaai_pid: bool,
 ):
     assert not _is_repo_nginx_pid(
         command=command,
         args=args,
-        repo_root=tmp_path / "deer-flow",
-        deerflow_pid=deerflow_pid,
+        repo_root=tmp_path / "lumina-ai",
+        luminaai_pid=luminaai_pid,
     )

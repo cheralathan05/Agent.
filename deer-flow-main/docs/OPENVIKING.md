@@ -1,16 +1,16 @@
 # OpenViking memory backend
 
-DeerFlow can use a remote OpenViking server as an optional long-term memory
-backend. DeerMem remains the default. The OpenViking backend uses the maintained
+LuminaAI can use a remote OpenViking server as an optional long-term memory
+backend. LuminaMem remains the default. The OpenViking backend uses the maintained
 [`langchain-openviking`](https://pypi.org/project/langchain-openviking/)
-package instead of implementing OpenViking's HTTP protocol inside DeerFlow.
+package instead of implementing OpenViking's HTTP protocol inside LuminaAI.
 
 ## Current scope
 
-The OpenViking integration preserves DeerFlow's automatic-memory behavior across
+The OpenViking integration preserves LuminaAI's automatic-memory behavior across
 both single-user and multi-user / multi-tenant deployments:
 
-- memory is recalled through DeerFlow's existing fixed memory query;
+- memory is recalled through LuminaAI's existing fixed memory query;
 - completed turns are captured by the existing memory middleware;
 - messages about to be compacted are captured by the existing summarization hook;
 - every accepted capture is committed to the thread's stable OpenViking Session;
@@ -21,7 +21,7 @@ both single-user and multi-user / multi-tenant deployments:
   manages isolated per-scope SDK clients and drains/closes them cleanly on
   eviction, key rotation, revocation, and shutdown.
 
-This backend supports `memory.mode: middleware`. It does not implement DeerMem
+This backend supports `memory.mode: middleware`. It does not implement LuminaMem
 fact CRUD, import/export, or the Settings memory-document view. OpenViking MCP
 tools are a separate integration surface and are not enabled by this backend.
 
@@ -29,12 +29,12 @@ tools are a separate integration surface and are not enabled by this backend.
 
 The supported server configuration is OpenViking `api_key` mode, where each
 ordinary OpenViking **USER API key** determines the OpenViking account and user
-server-side. DeerFlow supports two isolation modes on top of `api_key` mode:
+server-side. LuminaAI supports two isolation modes on top of `api_key` mode:
 
-- **Single-user mode** (`owner_user_id` + `api_key_env`): binds one DeerFlow
+- **Single-user mode** (`owner_user_id` + `api_key_env`): binds one LuminaAI
   user identity to one OpenViking USER API key. Use `owner_user_id: default`
-  when DeerFlow authentication is disabled, or that user's DeerFlow ID in an
-  authenticated single-user deployment. A request for another DeerFlow user is
+  when LuminaAI authentication is disabled, or that user's LuminaAI ID in an
+  authenticated single-user deployment. A request for another LuminaAI user is
   rejected before OpenViking is contacted, preventing one USER key from silently
   sharing memory across users. The failure policies below decide what that
   rejection does to the turn: with `write: log_and_drop` the other user's write
@@ -43,7 +43,7 @@ server-side. DeerFlow supports two isolation modes on top of `api_key` mode:
 - **Multi-user / multi-tenant isolation mode** (`user_credentials` and/or
   `credential_provider` / `host_hooks["credential_provider"]`, plus optional
   `tenant_id` and `client_pool`): resolves a distinct OpenViking USER API key
-  (and optional `tenant_id`) per DeerFlow user and isolates each scope's
+  (and optional `tenant_id`) per LuminaAI user and isolates each scope's
   client handle, headers, and session IDs. Multi-user configuration is mutually
   exclusive with `owner_user_id` and `api_key_env`.
 
@@ -51,16 +51,16 @@ server-side. DeerFlow supports two isolation modes on top of `api_key` mode:
 
 In OpenViking `api_key` mode, OpenViking derives `account` and `user`
 server-side from the USER API key (`X-API-Key`). Accepting `auth_mode: trusted`
-or `account` headers in DeerFlow would trust caller-asserted identity headers
+or `account` headers in LuminaAI would trust caller-asserted identity headers
 instead of key-derived identity and is therefore rejected at configuration time
 (pointing operators to `owner_user_id`, `user_credentials`, or
-`credential_provider`). DeerFlow also must not receive a root key for normal
+`credential_provider`). LuminaAI also must not receive a root key for normal
 memory traffic, overrides any ambient actor peer during memory operations, and
 passes an explicit empty `extra_headers={}` mapping so the SDK never inherits
 arbitrary HTTP headers from `ovcli.conf`.
 
 Before enabling this backend, remove legacy `OPENVIKING_ACCOUNT` and
-`OPENVIKING_USER` values from DeerFlow's repository-root `.env` and service
+`OPENVIKING_USER` values from LuminaAI's repository-root `.env` and service
 environment, and remove `account` and `user` defaults from
 `~/.openviking/ovcli.conf`. Those settings belong to trusted-mode configurations
 and are outside this adapter's supported setup. In multi-user mode, do not rely
@@ -76,14 +76,14 @@ mappings differ from the old trusted-user mapping, previously captured
 trusted-mode data remains in its old OpenViking namespace rather than being
 silently reassigned.
 
-## Configure DeerFlow
+## Configure LuminaAI
 
-The dependency on `langchain-openviking==0.1.0` is declared by DeerFlow's
+The dependency on `langchain-openviking==0.1.0` is declared by LuminaAI's
 harness package and is installed by the normal `uv sync` flow.
 
 ### Single-user mode
 
-Create or select an OpenViking user, then copy its USER API key into DeerFlow's
+Create or select an OpenViking user, then copy its USER API key into LuminaAI's
 repository-root `.env`:
 
 ```dotenv
@@ -117,7 +117,7 @@ memory:
         constraints and prior decisions
 ```
 
-For a host-installed OpenViking used by Docker DeerFlow, set `base_url` to
+For a host-installed OpenViking used by Docker LuminaAI, set `base_url` to
 `http://host.docker.internal:1933` and `allow_insecure_http: true`. The optional
 Compose overlay uses the internal `http://openviking:1933` address.
 
@@ -131,7 +131,7 @@ using multi-user mode.
 
 #### Static per-user mapping (`user_credentials`)
 
-Put each user's OpenViking USER API key in DeerFlow's `.env` or service
+Put each user's OpenViking USER API key in LuminaAI's `.env` or service
 environment:
 
 ```dotenv
@@ -176,7 +176,7 @@ memory:
 
 `user_credentials` rules:
 
-- Each mapping key is the exact DeerFlow `user_id` (non-empty stripped string
+- Each mapping key is the exact LuminaAI `user_id` (non-empty stripped string
   with no control characters or `\0`).
 - Each user entry accepts only `api_key_env`, `api_key`, and optional
   `tenant_id`. Exactly **one** of `api_key_env` or `api_key` is required per
@@ -205,7 +205,7 @@ memory:
     credential_provider: my_company.openviking_auth:VaultCredentialProvider
     credential_provider_config:
       vault_url: https://vault.internal
-      namespace: deerflow
+      namespace: luminaai
     client_pool:
       max_clients: 128
       idle_ttl_seconds: 900.0
@@ -216,12 +216,12 @@ Provider resolution contract (`OpenVikingCredentialProvider`):
 - `OpenVikingConfig.from_backend_config()` validates `credential_provider`
   path syntax without importing the module or performing I/O, keeping `make doctor`
   and policy checks side-effect-free.
-- At manager initialization, DeerFlow imports the target attribute:
-  - If the target is a class, DeerFlow instantiates
+- At manager initialization, LuminaAI imports the target attribute:
+  - If the target is a class, LuminaAI instantiates
     `Attr(**credential_provider_config)` and expects a callable `.resolve`
     method or callable instance.
   - If the target is a callable factory/function and `credential_provider_config`
-    is non-empty, DeerFlow calls `Attr(**credential_provider_config)` and uses
+    is non-empty, LuminaAI calls `Attr(**credential_provider_config)` and uses
     the returned resolver (`.resolve` method or callable). If
     `credential_provider_config` is empty, `Attr` itself is used directly.
 - Embedded hosts and custom extensions can also inject a provider instance or
@@ -234,7 +234,7 @@ Provider resolution contract (`OpenVikingCredentialProvider`):
   `backend_config`), `host_hooks["credential_provider"]` is intended for direct
   programmatic callers outside config-driven Gateway/`DynamicContextMiddleware`
   wiring.
-- `credential_provider_config` applies only when DeerFlow instantiates a
+- `credential_provider_config` applies only when LuminaAI instantiates a
   config-declared `credential_provider` and must be omitted or empty when
   `credential_provider` is not set in `backend_config` (including when passing an
   already-instantiated hook via `host_hooks["credential_provider"]`).
@@ -243,7 +243,7 @@ Provider resolution contract (`OpenVikingCredentialProvider`):
   - a mapping containing only `api_key` and optional `tenant_id`
   - a plain `str` (treated as `api_key` with `tenant_id=None`)
   - `None` (treated as unmapped or revoked; fails closed)
-- If the provider defines a callable `.close()` method, DeerFlow invokes it
+- If the provider defines a callable `.close()` method, LuminaAI invokes it
   during graceful shutdown (`shutdown_flush()` / `close()`).
 
 #### Client pool (`client_pool`)
@@ -270,14 +270,14 @@ openviking-server
 curl http://127.0.0.1:1933/health
 ```
 
-Then start DeerFlow normally:
+Then start LuminaAI normally:
 
 ```bash
 make doctor
 make dev
 ```
 
-DeerFlow is available at <http://localhost:2026>. OpenViking Studio is
+LuminaAI is available at <http://localhost:2026>. OpenViking Studio is
 available at <http://localhost:1933/studio>.
 
 To use the optional Docker service instead:
@@ -288,7 +288,7 @@ docker compose \
   -f docker/docker-compose.openviking.yaml \
   up -d openviking
 
-docker exec -it deer-flow-openviking openviking-server init
+docker exec -it lumina-ai-openviking openviking-server init
 
 docker compose \
   -f docker/docker-compose.yaml \
@@ -297,7 +297,7 @@ docker compose \
 ```
 
 Configure OpenViking in `api_key` mode and obtain ordinary USER keys through
-its identity management flow. Put only USER keys in DeerFlow's `OPENVIKING_API_KEY`
+its identity management flow. Put only USER keys in LuminaAI's `OPENVIKING_API_KEY`
 (single-user), per-user environment variables referenced by `user_credentials`,
 or your `credential_provider` store.
 
@@ -309,24 +309,24 @@ and honors `startup_policy` (`fail_fast` vs `warn`).
 
 ## Identity and session mapping
 
-One DeerFlow thread maps deterministically to one OpenViking Session. A commit
+One LuminaAI thread maps deterministically to one OpenViking Session. A commit
 creates an archive inside that Session; it does not create a new Session, so a
 thread keeps the same identity when the user returns later.
 
 Session ID derivation depends on whether `tenant_id` is set:
 
 - **Unscoped (`tenant_id` is unset / `None`)**: preserves the v1 derivation
-  (`deerflow-openviking-adapter-v1`, hashing namespace, `user_id`, `peer_id`,
+  (`luminaai-openviking-adapter-v1`, hashing namespace, `user_id`, `peer_id`,
   and `thread_id`), so existing single-user deployments and unscoped multi-user
   entries keep their stable v1 `df_<hash>` session IDs.
 - **Tenant-scoped (`tenant_id` is set)**: uses the v2 derivation
-  (`deerflow-openviking-adapter-v2`, hashing namespace, `tenant_id`, `user_id`,
-  `peer_id`, and `thread_id`). Even when two tenants use the same DeerFlow
+  (`luminaai-openviking-adapter-v2`, hashing namespace, `tenant_id`, `user_id`,
+  `peer_id`, and `thread_id`). Even when two tenants use the same LuminaAI
   `user_id`, `agent_name`, and `thread_id`, their OpenViking `session_id`
   values and local capture cursors are completely disjoint from each other and
   from unscoped v1 sessions.
 
-The default DeerFlow agent uses `default_peer_id` (`deerflow` by default).
+The default LuminaAI agent uses `default_peer_id` (`luminaai` by default).
 Named agents use lowercase OpenViking peer IDs. Names that are not valid peer
 IDs, conflict with the default, or enter the reserved `df-agent-` namespace are
 mapped to collision-resistant IDs. USER-key identity remains the security
@@ -343,10 +343,10 @@ boundary; peers separate memory scopes within that user.
   `failure_policy.read: raise`), and write paths follow `failure_policy.write`
   (`log_and_drop` logs the refusal without message content or secrets and drops
   the write; `raise` propagates `MemoryManagerError`).
-- **No fallback to shared or ambient credentials**: DeerFlow never falls back
+- **No fallback to shared or ambient credentials**: LuminaAI never falls back
   to another user's key, a default key, ambient `OPENVIKING_API_KEY`, or
   `ovcli.conf` headers.
-- **Cross-user duplicate key rejection**: DeerFlow tracks each key by its
+- **Cross-user duplicate key rejection**: LuminaAI tracks each key by its
   SHA-256 `key_fingerprint` and refuses to share the same API key across
   different users—both statically during `user_credentials` config validation
   and dynamically in the runtime `client_pool`. Static `user_credentials`
@@ -360,10 +360,10 @@ boundary; peers separate memory scopes within that user.
   errors and `repr(OpenVikingConfig)` never echo raw API keys.
 - **Key rotation and revocation**: pool entries are keyed by
   `(tenant_id, user_id, key_fingerprint)`. When a provider rotates a user's key
-  or reassigns their `tenant_id`, DeerFlow opens a fresh scoped handle and
+  or reassigns their `tenant_id`, LuminaAI opens a fresh scoped handle and
   retires all previous cached and in-flight handles for that `user_id` so they
   close once active operations complete. When a provider revokes a user by
-  returning `None`, DeerFlow immediately retires all cached and in-flight
+  returning `None`, LuminaAI immediately retires all cached and in-flight
   handles for that user and refuses the request.
 - **Refcount-safe, lock-free handle lifecycle**: in-flight operations hold a
   reference count on the acquired entry so evicted, rotated, or revoked handles
@@ -386,7 +386,7 @@ boundary; peers separate memory scopes within that user.
 
 - `read: fail_open` logs retrieval failures and continues the turn without
   recalled OpenViking context. `read: raise` aborts the turn when recall fails.
-  The same policy applies at DeerFlow's 5-second async injection deadline,
+  The same policy applies at LuminaAI's 5-second async injection deadline,
   even when the worker pool is full. If configuration or backend discovery
   has not finished by then, the unknown policy fails closed. This deadline
   limits request waiting, not the blocking operation: an in-flight read keeps
@@ -394,7 +394,7 @@ boundary; peers separate memory scopes within that user.
   (`timeout_seconds`, 30 seconds by default).
 - `write: log_and_drop` logs capture failures without failing an already
   generated answer. `write: raise` propagates them.
-- DeerFlow stores only hashes and counters in a bounded local capture cursor
+- LuminaAI stores only hashes and counters in a bounded local capture cursor
   under `{storage_path}/openviking/sessions/{session_id}.json`. It never stores
   message text there.
 - The cursor prevents full LangGraph transcript snapshots from being submitted
@@ -409,7 +409,7 @@ boundary; peers separate memory scopes within that user.
   bounds closing pooled recorder-owned SDK clients and
   `credential_provider.close()` (if defined) within the same
   `shutdown_flush_timeout_seconds` budget via a single-flight teardown, without
-  introducing a new DeerFlow lifecycle or persistent background worker.
+  introducing a new LuminaAI lifecycle or persistent background worker.
 
 For deployments where a lost memory update is unacceptable, a durable outbox
 is still required. This integration does not claim at-least-once delivery.

@@ -2,8 +2,8 @@
 
 import pytest
 
-from deerflow.agents.middlewares.title_middleware import TitleMiddleware
-from deerflow.config.title_config import TitleConfig, get_title_config, set_title_config
+from luminaai.agents.middlewares.title_middleware import TitleMiddleware
+from luminaai.config.title_config import TitleConfig, get_title_config, set_title_config
 
 
 class TestTitleConfig:

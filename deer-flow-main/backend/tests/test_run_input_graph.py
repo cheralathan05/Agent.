@@ -15,22 +15,22 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from pydantic import ConfigDict
 
-from deerflow.agents.middlewares.run_input_middleware import RunInputAdmissionMiddleware, RunInputMiddleware
-from deerflow.agents.middlewares.token_budget_middleware import TokenBudgetMiddleware
-from deerflow.agents.thread_state import ThreadState
-from deerflow.config.token_budget_config import TokenBudgetConfig
-from deerflow.runtime.runs.input_control import ChildInputGate, RunInputControl
-from deerflow.runtime.runs.inputs import INPUT_CONTEXT_KEY, RunInputs
-from deerflow.runtime.runs.store.memory import MemoryRunStore
-from deerflow.subagents.context_snapshot import ParentContextSnapshot
-from deerflow.subagents.status_contract import SUBAGENT_TOKEN_USAGE_KEY
-from deerflow.utils.messages import message_content_to_text
+from luminaai.agents.middlewares.run_input_middleware import RunInputAdmissionMiddleware, RunInputMiddleware
+from luminaai.agents.middlewares.token_budget_middleware import TokenBudgetMiddleware
+from luminaai.agents.thread_state import ThreadState
+from luminaai.config.token_budget_config import TokenBudgetConfig
+from luminaai.runtime.runs.input_control import ChildInputGate, RunInputControl
+from luminaai.runtime.runs.inputs import INPUT_CONTEXT_KEY, RunInputs
+from luminaai.runtime.runs.store.memory import MemoryRunStore
+from luminaai.subagents.context_snapshot import ParentContextSnapshot
+from luminaai.subagents.status_contract import SUBAGENT_TOKEN_USAGE_KEY
+from luminaai.utils.messages import message_content_to_text
 
 
 def test_input_control_reaches_the_factory_only_from_the_worker():
-    from deerflow.agents.lead_agent.agent import _get_runtime_config
-    from deerflow.runtime.runs.worker import _build_runtime_context, _install_runtime_context, _release_run_scoped_references
-    from deerflow.runtime.secret_context import redact_config_secrets
+    from luminaai.agents.lead_agent.agent import _get_runtime_config
+    from luminaai.runtime.runs.worker import _build_runtime_context, _install_runtime_context, _release_run_scoped_references
+    from luminaai.runtime.secret_context import redact_config_secrets
 
     context = _build_runtime_context("thread", "run", {INPUT_CONTEXT_KEY: "forged"})
     assert INPUT_CONTEXT_KEY not in context
@@ -105,7 +105,7 @@ async def test_steer_pauses_a_child_even_before_its_handler_starts():
         assert not control.child("child").resume.is_set()
         release.set()
         await asyncio.gather(*control.tasks)
-        from deerflow.agents.middlewares.message_utils import requires_input_sanitization
+        from luminaai.agents.middlewares.message_utils import requires_input_sanitization
 
         assert requires_input_sanitization(control.receipts[0])
     finally:
@@ -115,7 +115,7 @@ async def test_steer_pauses_a_child_even_before_its_handler_starts():
 
 @pytest.mark.asyncio
 async def test_native_task_pending_and_final_results_share_an_id_per_invocation():
-    from deerflow.tools.builtins.task_tool import task_tool
+    from luminaai.tools.builtins.task_tool import task_tool
 
     store = MemoryRunStore()
     await store.put("run", thread_id="thread", user_id="owner", status="running", owner_worker_id="worker")
@@ -231,7 +231,7 @@ class ParallelTaskModel(InputModel):
 
 @pytest.mark.asyncio
 async def test_graph_keeps_a_pending_result_for_every_parallel_task():
-    from deerflow.agents.middlewares.dangling_tool_call_middleware import DanglingToolCallMiddleware
+    from luminaai.agents.middlewares.dangling_tool_call_middleware import DanglingToolCallMiddleware
 
     store = MemoryRunStore()
     await store.put("run", thread_id="thread", user_id="owner", status="running", owner_worker_id="worker")
@@ -393,10 +393,10 @@ async def test_deferred_usage_survives_a_compacted_dispatch(usage, charged):
 
 
 def test_deferred_usage_with_no_ai_message_to_charge_is_reported(caplog):
-    from deerflow.agents.middlewares.token_usage_middleware import attribute_deferred_subagent_usage
+    from luminaai.agents.middlewares.token_usage_middleware import attribute_deferred_subagent_usage
 
     usage = {"input_tokens": 3, "output_tokens": 4, "total_tokens": 7}
-    with caplog.at_level("WARNING", logger="deerflow.agents.middlewares.token_usage_middleware"):
+    with caplog.at_level("WARNING", logger="luminaai.agents.middlewares.token_usage_middleware"):
         assert attribute_deferred_subagent_usage([HumanMessage(content="Only input")], [("lost", usage)]) == []
     assert "lost" in caplog.text
 
@@ -404,8 +404,8 @@ def test_deferred_usage_with_no_ai_message_to_charge_is_reported(caplog):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("capped", [False, True])
 async def test_input_during_inference_defers_old_actions_but_never_overrides_budget(capped):
-    from deerflow.agents.middlewares.token_budget_middleware import TokenBudgetMiddleware
-    from deerflow.config.token_budget_config import TokenBudgetConfig
+    from luminaai.agents.middlewares.token_budget_middleware import TokenBudgetMiddleware
+    from luminaai.config.token_budget_config import TokenBudgetConfig
 
     store = MemoryRunStore()
     await store.put("run", thread_id="thread", user_id="owner", status="running", owner_worker_id="worker")
@@ -525,7 +525,7 @@ async def test_replacing_work_discards_only_the_abandoned_todos(calls, execution
 
     from _agent_e2e_helpers import FakeToolCallingModel
 
-    from deerflow.agents.middlewares.todo_middleware import TodoMiddleware
+    from luminaai.agents.middlewares.todo_middleware import TodoMiddleware
 
     inputs, saver, control = await _run_controller()
     control.agent_runs.authorize_control = AsyncMock()
@@ -578,9 +578,9 @@ async def test_replacing_work_discards_only_the_abandoned_todos(calls, execution
 async def test_control_tool_cannot_cancel_without_an_authorized_direct_input(steered):
     from unittest.mock import AsyncMock
 
-    from deerflow_extension_api.agent_runs import AgentRunError
+    from luminaai_extension_api.agent_runs import AgentRunError
 
-    from deerflow.agents.middlewares.run_input_middleware import manage_current_work
+    from luminaai.agents.middlewares.run_input_middleware import manage_current_work
 
     capability = SimpleNamespace(authorize_control=AsyncMock(side_effect=AgentRunError(403, "Cancellation denied")))
     control = RunInputControl(RunInputs(MemoryRunStore(), "run", "owner", "worker"), agent_runs=capability, thread_id="thread", checkpointer=None)
@@ -616,8 +616,8 @@ async def test_child_accepts_late_requirements_before_finalizing_but_not_after_c
 
 @pytest.mark.asyncio
 async def test_paused_children_do_not_require_expanding_the_execution_pool():
-    from deerflow.config.subagent_runtime_config import SubagentRuntimeConfig
-    from deerflow.subagents.capacity import SubagentCapacityRejected, SubagentExecutionCapacity
+    from luminaai.config.subagent_runtime_config import SubagentRuntimeConfig
+    from luminaai.subagents.capacity import SubagentCapacityRejected, SubagentExecutionCapacity
 
     control = RunInputControl(RunInputs(MemoryRunStore(), "run", "owner", "worker"), agent_runs=None, thread_id="thread", checkpointer=None)
     gate = control.child("old")
@@ -636,7 +636,7 @@ async def test_paused_children_do_not_require_expanding_the_execution_pool():
 async def test_control_tool_authority_is_independent_of_input_source_order(sources):
     from langchain.agents.middleware.types import ModelRequest
 
-    from deerflow.agents.middlewares.run_input_middleware import manage_current_work
+    from luminaai.agents.middlewares.run_input_middleware import manage_current_work
 
     store = MemoryRunStore()
     await store.put("run", thread_id="thread", user_id="owner", status="running", owner_worker_id="worker")
@@ -844,7 +844,7 @@ class ReplacementReusingCallIdModel(InputModel):
 
 @pytest.mark.asyncio
 async def test_steer_withdrawn_from_a_replacement_reusing_a_call_id_releases_it():
-    from deerflow.agents.middlewares.dangling_tool_call_middleware import DanglingToolCallMiddleware
+    from luminaai.agents.middlewares.dangling_tool_call_middleware import DanglingToolCallMiddleware
 
     store = MemoryRunStore()
     await store.put("run", thread_id="thread", user_id="owner", status="running", owner_worker_id="worker")
@@ -931,8 +931,8 @@ async def test_withdrawn_steer_keeps_children_held_by_the_delivered_steer_paused
 
 @pytest.mark.asyncio
 async def test_terminal_queue_worker_remains_owned_until_it_stops():
-    from deerflow.runtime.runs.manager import RunManager
-    from deerflow.runtime.runs.schemas import RunStatus
+    from luminaai.runtime.runs.manager import RunManager
+    from luminaai.runtime.runs.schemas import RunStatus
 
     manager = RunManager(store=MemoryRunStore())
     record = await manager.create("thread")

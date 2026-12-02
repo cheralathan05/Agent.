@@ -5,16 +5,16 @@ from typing import cast
 import pytest
 from pydantic import ValidationError, ValidationInfo
 
-from deerflow.config._boolean_guards import reject_boolean
-from deerflow.config.acp_config import ACPAgentConfig
-from deerflow.config.app_config import AppConfig, CircuitBreakerConfig, LlmCallConfig
-from deerflow.config.extensions_config import McpOAuthConfig, McpServerConfig
-from deerflow.config.model_config import ModelConfig
-from deerflow.config.run_events_config import RunEventsConfig
-from deerflow.config.sandbox_config import SandboxConfig, SandboxOwnershipConfig
-from deerflow.config.scheduler_config import SchedulerConfig
-from deerflow.config.subagents_config import CustomSubagentConfig, SubagentOverrideConfig, SubagentsAppConfig
-from deerflow.config.summarization_config import SummarizationConfig
+from luminaai.config._boolean_guards import reject_boolean
+from luminaai.config.acp_config import ACPAgentConfig
+from luminaai.config.app_config import AppConfig, CircuitBreakerConfig, LlmCallConfig
+from luminaai.config.extensions_config import McpOAuthConfig, McpServerConfig
+from luminaai.config.model_config import ModelConfig
+from luminaai.config.run_events_config import RunEventsConfig
+from luminaai.config.sandbox_config import SandboxConfig, SandboxOwnershipConfig
+from luminaai.config.scheduler_config import SchedulerConfig
+from luminaai.config.subagents_config import CustomSubagentConfig, SubagentOverrideConfig, SubagentsAppConfig
+from luminaai.config.summarization_config import SummarizationConfig
 
 # --- test_boolean_guards ---
 

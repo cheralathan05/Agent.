@@ -41,13 +41,13 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.types import Overwrite
 
-from deerflow.agents.goal_state import GoalState
-from deerflow.agents.thread_state import DeltaThreadState, merge_message_writes
-from deerflow.config.database_config import DEFAULT_CHECKPOINT_SNAPSHOT_FREQUENCY
-from deerflow.runtime.checkpoint_mode import CHECKPOINT_MODE_METADATA_KEY, checkpoint_tuple_uses_delta
-from deerflow.runtime.checkpoint_state import CheckpointStateAccessor
-from deerflow.runtime.goal import write_thread_goal
-from deerflow.runtime.runs.worker import _ensure_interrupted_title, persist_run_durations
+from luminaai.agents.goal_state import GoalState
+from luminaai.agents.thread_state import DeltaThreadState, merge_message_writes
+from luminaai.config.database_config import DEFAULT_CHECKPOINT_SNAPSHOT_FREQUENCY
+from luminaai.runtime.checkpoint_mode import CHECKPOINT_MODE_METADATA_KEY, checkpoint_tuple_uses_delta
+from luminaai.runtime.checkpoint_state import CheckpointStateAccessor
+from luminaai.runtime.goal import write_thread_goal
+from luminaai.runtime.runs.worker import _ensure_interrupted_title, persist_run_durations
 
 
 class FullState(TypedDict):

@@ -23,7 +23,7 @@ export type LocalSettingsSetter = <K extends keyof LocalSettings>(
 
 const listeners = new Set<Listener>();
 const threadModelNames = new Map<string, string | undefined>();
-const THREAD_EFFORT_KEY_PREFIX = "deerflow.thread-reasoning-effort.";
+const THREAD_EFFORT_KEY_PREFIX = "luminaai.thread-reasoning-effort.";
 const threadEfforts = new Map<string, string | undefined>();
 
 let baseSettings: LocalSettings = DEFAULT_LOCAL_SETTINGS;

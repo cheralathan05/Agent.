@@ -23,7 +23,7 @@ def wizard_checkout(tmp_path: Path) -> Path:
 
 
 def _run_wizard(checkout: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    env = {name: value for name, value in os.environ.items() if not name.startswith("DEER_FLOW_") and name not in {"PYTHONPATH", "PYTHONHOME"}}
+    env = {name: value for name, value in os.environ.items() if not name.startswith("LUMINA_AI_") and name not in {"PYTHONPATH", "PYTHONHOME"}}
     return subprocess.run(
         [sys.executable, str(checkout / "scripts" / "setup_wizard.py"), *args],
         cwd=checkout,
@@ -43,7 +43,7 @@ def test_help_prints_usage_without_starting_the_wizard(wizard_checkout: Path):
 
     assert result.returncode == 0, result.stderr
     assert "usage:" in result.stdout
-    assert "Welcome to DeerFlow Setup!" not in result.stdout
+    assert "Welcome to LuminaAI Setup!" not in result.stdout
     assert "Non-interactive environment detected" not in result.stdout
 
 
@@ -52,7 +52,7 @@ def test_unknown_flag_exits_2_with_usage_error(wizard_checkout: Path):
 
     assert result.returncode == 2
     assert "unrecognized arguments: --verbos" in result.stderr
-    assert "Welcome to DeerFlow Setup!" not in result.stdout
+    assert "Welcome to LuminaAI Setup!" not in result.stdout
 
 
 def test_no_arguments_still_enters_the_wizard(wizard_checkout: Path):

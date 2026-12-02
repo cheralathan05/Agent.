@@ -5,12 +5,12 @@ import asyncio
 import pytest
 from test_weknora_extension import adapter as adapter
 
-from deerflow.knowledge import KnowledgeRequestContext
+from luminaai.knowledge import KnowledgeRequestContext
 
 
 @pytest.fixture
 def shared(adapter):
-    from deerflow_extension_weknora import WeKnoraProvider
+    from luminaai_extension_weknora import WeKnoraProvider
 
     _, calls, state, config, transport = adapter
     space = config["spaces"][0]
@@ -74,7 +74,7 @@ async def test_shared_still_enforces_agent_and_base_restrictions(shared):
     ],
 )
 def test_access_mode_must_be_explicit_and_unambiguous(adapter, changes):
-    from deerflow_extension_weknora import WeKnoraProvider
+    from luminaai_extension_weknora import WeKnoraProvider
 
     config = adapter[3]
     space = dict(config["spaces"][0])
@@ -104,10 +104,10 @@ def test_gateway_propagates_only_verified_user_to_shared_catalog_and_tool(shared
     from app.gateway.deps import get_config
     from app.gateway.internal_auth import create_internal_auth_headers
     from app.gateway.routers import knowledge
-    from deerflow.config.app_config import AppConfig
-    from deerflow.config.authorization_config import AuthorizationConfig
-    from deerflow.extensions import EXTENSION_SNAPSHOT_CONTEXT_KEY, ExtensionRegistry
-    from deerflow.knowledge.tools import knowledge_search_tool
+    from luminaai.config.app_config import AppConfig
+    from luminaai.config.authorization_config import AuthorizationConfig
+    from luminaai.extensions import EXTENSION_SNAPSHOT_CONTEXT_KEY, ExtensionRegistry
+    from luminaai.knowledge.tools import knowledge_search_tool
 
     provider, calls, *_ = shared
     users = [User(email=f"shared-{i}@example.com", password_hash="unused", system_role="user") for i in range(2)]
@@ -118,21 +118,21 @@ def test_gateway_propagates_only_verified_user_to_shared_catalog_and_tool(shared
     async def resolve_pat(app, authorization):
         return users[0], frozenset({"threads:read"})
 
-    monkeypatch.delenv("DEER_FLOW_AUTH_DISABLED", raising=False)
+    monkeypatch.delenv("LUMINA_AI_AUTH_DISABLED", raising=False)
     monkeypatch.setattr("app.gateway.deps.get_current_user_from_request", resolve_user)
     monkeypatch.setattr("app.gateway.auth.pat.authenticate_pat", resolve_pat)
     monkeypatch.setattr("app.gateway.auth.pat.is_pat_allowed_route", lambda *args: True)
     monkeypatch.setattr("app.gateway.authz._get_route_authorization_config", lambda: AuthorizationConfig())
     registry = ExtensionRegistry()
-    with registry.attributed_to("deerflow_extension_weknora:install"):
+    with registry.attributed_to("luminaai_extension_weknora:install"):
         registry.knowledge_provider("weknora", provider)
     loaded = registry.build()
     config = AppConfig.model_validate(
         {
             "models": [],
-            "sandbox": {"use": "deerflow.sandbox.local:LocalSandboxProvider"},
+            "sandbox": {"use": "luminaai.sandbox.local:LocalSandboxProvider"},
             "knowledge_base": {"enabled": True, "scope_selection_enabled": True},
-            "tools": [{"name": "knowledge_search", "group": "knowledge", "use": "deerflow.knowledge.tools:knowledge_search_tool", "provider": "weknora"}],
+            "tools": [{"name": "knowledge_search", "group": "knowledge", "use": "luminaai.knowledge.tools:knowledge_search_tool", "provider": "weknora"}],
         }
     )
     app = FastAPI()
@@ -174,7 +174,7 @@ def test_gateway_propagates_only_verified_user_to_shared_catalog_and_tool(shared
     elif credential == "pat":
         headers["Authorization"] = "Bearer synthetic-pat"
     elif credential == "auth_disabled":
-        monkeypatch.setenv("DEER_FLOW_AUTH_DISABLED", "1")
+        monkeypatch.setenv("LUMINA_AI_AUTH_DISABLED", "1")
     elif credential == "internal":
         headers = create_internal_auth_headers()
 

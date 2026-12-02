@@ -2,8 +2,8 @@
 
 import pytest
 
-from deerflow.reflection import resolvers
-from deerflow.reflection.resolvers import resolve_variable
+from luminaai.reflection import resolvers
+from luminaai.reflection.resolvers import resolve_variable
 
 
 def test_resolve_variable_reports_install_hint_for_missing_google_provider(monkeypatch: pytest.MonkeyPatch):

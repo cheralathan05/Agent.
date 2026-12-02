@@ -2,7 +2,7 @@
 
 `LoopDetectionMiddleware` owns call-pattern detection. Its place in the chain
 and audit contract are documented in the
-[middleware guide](../packages/harness/deerflow/agents/middlewares/AGENTS.md).
+[middleware guide](../packages/harness/luminaai/agents/middlewares/AGENTS.md).
 
 ## Run-scoped state
 

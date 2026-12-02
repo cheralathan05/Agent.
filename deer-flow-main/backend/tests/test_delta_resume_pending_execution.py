@@ -18,13 +18,13 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.graph import END, StateGraph
 from langgraph.types import Command
 
-from deerflow.agents.thread_state import get_thread_state_schema
-from deerflow.config.app_config import AppConfig, reset_app_config, set_app_config
-from deerflow.runtime.checkpoint_mode import inject_checkpoint_mode
-from deerflow.runtime.checkpoint_state import CheckpointStateAccessor
-from deerflow.runtime.runs.manager import RunManager
-from deerflow.runtime.runs.schemas import RunStatus
-from deerflow.runtime.runs.worker import RunContext, _linearize_delta_checkpoint_resume, run_agent
+from luminaai.agents.thread_state import get_thread_state_schema
+from luminaai.config.app_config import AppConfig, reset_app_config, set_app_config
+from luminaai.runtime.checkpoint_mode import inject_checkpoint_mode
+from luminaai.runtime.checkpoint_state import CheckpointStateAccessor
+from luminaai.runtime.runs.manager import RunManager
+from luminaai.runtime.runs.schemas import RunStatus
+from luminaai.runtime.runs.worker import RunContext, _linearize_delta_checkpoint_resume, run_agent
 
 pytestmark = pytest.mark.anyio
 THREAD_ID = "pending-delta-resume"
@@ -38,8 +38,8 @@ def anyio_backend():
 
 @pytest.fixture(autouse=True)
 def offline_config(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEER_FLOW_HOME", str(tmp_path))
-    set_app_config(AppConfig.model_validate({"sandbox": {"use": "deerflow.sandbox.local:LocalSandboxProvider"}}))
+    monkeypatch.setenv("LUMINA_AI_HOME", str(tmp_path))
+    set_app_config(AppConfig.model_validate({"sandbox": {"use": "luminaai.sandbox.local:LocalSandboxProvider"}}))
     yield
     reset_app_config()
 

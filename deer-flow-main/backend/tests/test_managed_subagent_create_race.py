@@ -7,9 +7,9 @@ import multiprocessing
 
 import pytest
 
-from deerflow.config.paths import Paths
-from deerflow.persistence.managed_subagents import ManagedSubagentDefinition, ManagedSubagentExistsError
-from deerflow.persistence.managed_subagents import file as file_module
+from luminaai.config.paths import Paths
+from luminaai.persistence.managed_subagents import ManagedSubagentDefinition, ManagedSubagentExistsError
+from luminaai.persistence.managed_subagents import file as file_module
 
 
 def _definition(name, writer):

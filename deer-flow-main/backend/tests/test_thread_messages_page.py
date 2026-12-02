@@ -12,10 +12,10 @@ from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, HumanMessage
 
 from app.gateway.routers import thread_runs
-from deerflow.runtime import RunRecord
-from deerflow.runtime.events.store.memory import MemoryRunEventStore
-from deerflow.runtime.journal import build_branch_history_seed_events
-from deerflow.runtime.runs.manager import EditReplayVisibility
+from luminaai.runtime import RunRecord
+from luminaai.runtime.events.store.memory import MemoryRunEventStore
+from luminaai.runtime.journal import build_branch_history_seed_events
+from luminaai.runtime.runs.manager import EditReplayVisibility
 
 
 def _make_app(

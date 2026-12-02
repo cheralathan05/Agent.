@@ -7,13 +7,13 @@ from pathlib import Path
 import httpx
 import pytest
 
-from deerflow.knowledge import KnowledgeRequestContext
+from luminaai.knowledge import KnowledgeRequestContext
 
 
 @pytest.fixture
 def setup_provider(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-weknora"))
-    from deerflow_extension_weknora import WeKnoraProvider
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-weknora"))
+    from luminaai_extension_weknora import WeKnoraProvider
 
     monkeypatch.setenv("WK_CONCURRENCY_KEY", "synthetic")
 
@@ -114,8 +114,8 @@ async def test_selected_document_denial_prevents_search(setup_provider):
 
 @pytest.mark.asyncio
 async def test_equal_native_ids_in_different_tenants_are_revalidated(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-weknora"))
-    from deerflow_extension_weknora import WeKnoraProvider
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-weknora"))
+    from luminaai_extension_weknora import WeKnoraProvider
 
     monkeypatch.setenv("WK_ONE", "key-one")
     monkeypatch.setenv("WK_TWO", "key-two")
@@ -143,8 +143,8 @@ async def test_equal_native_ids_in_different_tenants_are_revalidated(monkeypatch
 
 @pytest.mark.asyncio
 async def test_result_cap_checks_empty_hits_but_not_the_unconsumed_suffix(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-weknora"))
-    from deerflow_extension_weknora import WeKnoraProvider
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-weknora"))
+    from luminaai_extension_weknora import WeKnoraProvider
 
     monkeypatch.setenv("WK_CAP_KEY", "synthetic")
     details = []

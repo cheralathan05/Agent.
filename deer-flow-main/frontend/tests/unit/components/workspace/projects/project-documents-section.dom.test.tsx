@@ -629,7 +629,7 @@ describe("ProjectDocumentsSection", () => {
         makeAgentThread({
           thread_id: "thread-archived",
           values: { title: "Archived chat" },
-          metadata: { deerflow_archived: true },
+          metadata: { luminaai_archived: true },
         }),
       ],
     ];

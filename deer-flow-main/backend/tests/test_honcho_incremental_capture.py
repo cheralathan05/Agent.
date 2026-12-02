@@ -14,13 +14,13 @@ from langchain_core.language_models.fake_chat_models import FakeMessagesListChat
 from langchain_core.messages import AIMessage, HumanMessage, messages_to_dict
 from langgraph.checkpoint.memory import InMemorySaver
 
-from deerflow.agents.memory.backends.honcho import honcho_manager
-from deerflow.agents.memory.backends.honcho.client import HonchoClient
-from deerflow.agents.middlewares import memory_middleware
-from deerflow.agents.middlewares.memory_middleware import MemoryMiddleware
-from deerflow.config.memory_config import MemoryConfig
+from luminaai.agents.memory.backends.honcho import honcho_manager
+from luminaai.agents.memory.backends.honcho.client import HonchoClient
+from luminaai.agents.middlewares import memory_middleware
+from luminaai.agents.middlewares.memory_middleware import MemoryMiddleware
+from luminaai.config.memory_config import MemoryConfig
 
-SOURCE_ID = "deerflow_source_id"
+SOURCE_ID = "luminaai_source_id"
 
 
 class MessageStore:

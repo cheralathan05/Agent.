@@ -1,7 +1,7 @@
 """Unit tests for the optional OpenSandbox community provider.
 
 The real ``opensandbox`` SDK is deliberately not required for this suite.  The
-tests pin DeerFlow's adapter contract with a small synchronous fake: lazy
+tests pin LuminaAI's adapter contract with a small synchronous fake: lazy
 dependency loading, scoped lifecycle reuse, command forwarding, native file
 transport, search parsing, path guards, and terminal-session eviction.
 """
@@ -32,16 +32,16 @@ import httpx
 import pytest
 from langgraph.runtime import Runtime
 
-from deerflow.community.opensandbox.provider import OpenSandboxProvider, _import_sdk, _SkillUploadError
-from deerflow.community.opensandbox.sandbox import OpenSandboxSandbox
-from deerflow.config import ExtensionsConfig, SkillsConfig
-from deerflow.config.extensions_config import SkillStateConfig
-from deerflow.config.paths import Paths
-from deerflow.sandbox.exceptions import SandboxCapacityExceededError
-from deerflow.sandbox.middleware import SandboxMiddleware
-from deerflow.sandbox.sandbox_provider import reset_sandbox_provider, set_sandbox_provider
-from deerflow.skills.projection import get_thread_skill_projection_paths
-from deerflow.skills.storage import get_or_new_user_skill_storage
+from luminaai.community.opensandbox.provider import OpenSandboxProvider, _import_sdk, _SkillUploadError
+from luminaai.community.opensandbox.sandbox import OpenSandboxSandbox
+from luminaai.config import ExtensionsConfig, SkillsConfig
+from luminaai.config.extensions_config import SkillStateConfig
+from luminaai.config.paths import Paths
+from luminaai.sandbox.exceptions import SandboxCapacityExceededError
+from luminaai.sandbox.middleware import SandboxMiddleware
+from luminaai.sandbox.sandbox_provider import reset_sandbox_provider, set_sandbox_provider
+from luminaai.skills.projection import get_thread_skill_projection_paths
+from luminaai.skills.storage import get_or_new_user_skill_storage
 
 
 @dataclass
@@ -270,10 +270,10 @@ def _stub_config(attrs: dict[str, Any] | None = None) -> types.SimpleNamespace:
 
 def _install(monkeypatch: pytest.MonkeyPatch, *, sdk: _FakeSandboxClass | None = None, config: dict[str, Any] | None = None) -> tuple[OpenSandboxProvider, _FakeSandboxClass]:
     fake_sdk = sdk or _FakeSandboxClass()
-    monkeypatch.setattr("deerflow.community.opensandbox.provider.get_app_config", lambda: _stub_config(config))
+    monkeypatch.setattr("luminaai.community.opensandbox.provider.get_app_config", lambda: _stub_config(config))
     monkeypatch.setattr(OpenSandboxProvider, "_prepare_new_skill_view", lambda *a, **kw: None)
     monkeypatch.setattr(
-        "deerflow.community.opensandbox.provider._import_sdk",
+        "luminaai.community.opensandbox.provider._import_sdk",
         lambda: (fake_sdk, _FakeConnectionConfig, _FakeRunCommandOpts),
     )
     return OpenSandboxProvider(), fake_sdk
@@ -512,7 +512,7 @@ def test_reject_policy_hands_a_failed_reclaim_back_to_the_pool_atomically(monkey
 
 
 def test_burst_policy_warns_that_opensandbox_keeps_the_soft_cap(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.WARNING, logger="deerflow.community.opensandbox.provider"):
+    with caplog.at_level(logging.WARNING, logger="luminaai.community.opensandbox.provider"):
         provider, sdk = _install(monkeypatch, config={"replicas": 1, "overflow_policy": "burst"})
     try:
         assert "overflow_policy 'burst' is E2B-only" in caplog.text
@@ -531,12 +531,12 @@ def test_missing_sdk_has_actionable_error(monkeypatch: pytest.MonkeyPatch) -> No
         "opensandbox.models.execd",
     ):
         monkeypatch.setitem(sys.modules, module_name, None)
-    with pytest.raises(ImportError, match=r"deerflow-harness\[opensandbox\]"):
+    with pytest.raises(ImportError, match=r"luminaai-harness\[opensandbox\]"):
         _import_sdk()
 
 
 def test_provider_defers_sdk_import_until_acquire(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("deerflow.community.opensandbox.provider.get_app_config", lambda: _stub_config())
+    monkeypatch.setattr("luminaai.community.opensandbox.provider.get_app_config", lambda: _stub_config())
     calls = 0
 
     def fail_if_called():
@@ -544,7 +544,7 @@ def test_provider_defers_sdk_import_until_acquire(monkeypatch: pytest.MonkeyPatc
         calls += 1
         raise AssertionError("SDK imported")
 
-    monkeypatch.setattr("deerflow.community.opensandbox.provider._import_sdk", fail_if_called)
+    monkeypatch.setattr("luminaai.community.opensandbox.provider._import_sdk", fail_if_called)
     provider = OpenSandboxProvider()
     assert calls == 0
     with pytest.raises(AssertionError, match="SDK imported"):
@@ -577,9 +577,9 @@ def test_create_passes_connection_lifetime_scope_and_environment(monkeypatch: py
     assert call["ready_timeout"] == timedelta(seconds=18)
     assert call["env"] == {"BASE": "1", "TOKEN": "$2b$12$resolved-secret"}
     assert call["metadata"] == {
-        "deer_flow_provider": "opensandbox",
-        "deer_flow_thread": "thread-1",
-        "deer_flow_user": "user-1",
+        "lumina_ai_provider": "opensandbox",
+        "lumina_ai_thread": "thread-1",
+        "lumina_ai_user": "user-1",
     }
     assert call["connection_config"].kwargs == {
         "api_key": "secret",
@@ -605,7 +605,7 @@ def test_missing_connection_config_warns_about_sdk_default(monkeypatch: pytest.M
 
 
 def test_remote_http_connection_warns_without_logging_api_key(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
-    caplog.set_level(logging.DEBUG, logger="deerflow.community.opensandbox.provider")
+    caplog.set_level(logging.DEBUG, logger="luminaai.community.opensandbox.provider")
     provider, _ = _install(
         monkeypatch,
         config={"api_key": "not-a-real-secret", "domain": "sandbox.example", "protocol": "http"},
@@ -789,10 +789,10 @@ def opensandbox_skill_view(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     config = _stub_config()
     config.skills = SkillsConfig(path=str(canonical), container_path=skills_root)
     extensions = ExtensionsConfig(skills={"disabled": SkillStateConfig(enabled=False)})
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: config)
-    monkeypatch.setattr("deerflow.config.paths.get_paths", lambda: paths)
-    monkeypatch.setattr("deerflow.config.extensions_config.ExtensionsConfig.from_file", lambda *a, **kw: extensions)
-    monkeypatch.setattr("deerflow.config.extensions_config.get_extensions_config", lambda: extensions)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: config)
+    monkeypatch.setattr("luminaai.config.paths.get_paths", lambda: paths)
+    monkeypatch.setattr("luminaai.config.extensions_config.ExtensionsConfig.from_file", lambda *a, **kw: extensions)
+    monkeypatch.setattr("luminaai.config.extensions_config.get_extensions_config", lambda: extensions)
 
     def create_remote(index):
         remote = _FakeRemote(f"remote-{index}")
@@ -818,9 +818,9 @@ def opensandbox_skill_view(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
         return remote
 
     sdk = _FakeSandboxClass(create_remote)
-    monkeypatch.setattr("deerflow.community.opensandbox.provider.get_app_config", lambda: config)
-    monkeypatch.setattr("deerflow.sandbox.middleware.authorize_sandbox_execution", lambda **_: None)
-    monkeypatch.setattr("deerflow.community.opensandbox.provider._import_sdk", lambda: (sdk, _FakeConnectionConfig, _FakeRunCommandOpts))
+    monkeypatch.setattr("luminaai.community.opensandbox.provider.get_app_config", lambda: config)
+    monkeypatch.setattr("luminaai.sandbox.middleware.authorize_sandbox_execution", lambda **_: None)
+    monkeypatch.setattr("luminaai.community.opensandbox.provider._import_sdk", lambda: (sdk, _FakeConnectionConfig, _FakeRunCommandOpts))
     provider = OpenSandboxProvider()
     set_sandbox_provider(provider)
 
@@ -1138,7 +1138,7 @@ def test_release_mirrors_outputs_for_gateway_download(monkeypatch: pytest.Monkey
     from app.gateway.routers.artifacts import _read_artifact_payload
 
     paths = Paths(base_dir=tmp_path)
-    monkeypatch.setattr("deerflow.config.paths.get_paths", lambda: paths)
+    monkeypatch.setattr("luminaai.config.paths.get_paths", lambda: paths)
     provider, sdk = _install(monkeypatch)
     try:
         sandbox_id = provider.acquire("thread", user_id="owner")
@@ -1161,7 +1161,7 @@ def test_release_mirrors_outputs_for_gateway_download(monkeypatch: pytest.Monkey
 @pytest.fixture
 def output_sync_provider(monkeypatch, tmp_path):
     paths = Paths(base_dir=tmp_path)
-    monkeypatch.setattr("deerflow.config.paths.get_paths", lambda: paths)
+    monkeypatch.setattr("luminaai.config.paths.get_paths", lambda: paths)
     provider, sdk = _install(monkeypatch)
     sandbox_id = provider.acquire("thread", user_id="owner")
     yield provider, sdk.remotes[0], sandbox_id, paths.sandbox_outputs_dir("thread", user_id="owner")
@@ -1424,7 +1424,7 @@ def test_output_sync_is_bounded(output_sync_provider, monkeypatch, caplog, limit
     else:
         monkeypatch.setattr(provider, "_SYNC_DEADLINE_SECONDS", 1)
         monkeypatch.setattr(
-            "deerflow.community.opensandbox.provider.time",
+            "luminaai.community.opensandbox.provider.time",
             types.SimpleNamespace(monotonic=iter([0, 2, 2]).__next__, time=time.time),
         )
     provider.release(sandbox_id)
@@ -1440,7 +1440,7 @@ def test_output_sync_is_bounded(output_sync_provider, monkeypatch, caplog, limit
 def test_output_sync_closes_stream_when_single_file_exceeds_cap(output_sync_provider, monkeypatch):
     provider, remote, sandbox_id, outputs = output_sync_provider
     remote.file_data["/mnt/user-data/outputs/large.txt"] = b"123456789"
-    monkeypatch.setattr("deerflow.community.opensandbox.provider._MAX_DOWNLOAD_SIZE", 4)
+    monkeypatch.setattr("luminaai.community.opensandbox.provider._MAX_DOWNLOAD_SIZE", 4)
     provider.release(sandbox_id)
     assert not (outputs / "large.txt").exists()
     assert remote.stream_closed
@@ -1452,7 +1452,7 @@ def test_bounded_download_deadline_closes_native_stream(monkeypatch, ticks):
     path = "/mnt/user-data/outputs/report.txt"
     remote.file_data[path] = b"123456789"
     box = _box(remote)
-    monkeypatch.setattr("deerflow.community.opensandbox.sandbox.time", types.SimpleNamespace(monotonic=iter(ticks).__next__))
+    monkeypatch.setattr("luminaai.community.opensandbox.sandbox.time", types.SimpleNamespace(monotonic=iter(ticks).__next__))
     with pytest.raises(TimeoutError, match="synchronization timed out"):
         box._download_file_bounded(path, max_bytes=100, deadline=1)
     assert remote.stream_closed
@@ -1679,7 +1679,7 @@ def test_release_is_noop_when_lifecycle_closes_before_serializer_hold(output_syn
 
 @pytest.mark.parametrize("untrack", [True, False])
 def test_release_tolerates_typed_closure_independent_of_message(output_sync_provider, monkeypatch, untrack):
-    from deerflow.sandbox import acquire_serialization
+    from luminaai.sandbox import acquire_serialization
 
     provider, remote, sandbox_id, outputs = output_sync_provider
 
@@ -1956,7 +1956,7 @@ def test_text_binary_append_and_line_ranges() -> None:
 
 
 def test_download_rejects_oversize_stream(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("deerflow.community.opensandbox.sandbox._MAX_DOWNLOAD_SIZE", 4)
+    monkeypatch.setattr("luminaai.community.opensandbox.sandbox._MAX_DOWNLOAD_SIZE", 4)
     remote = _FakeRemote("remote")
     path = "/mnt/user-data/outputs/oversize.bin"
     remote.file_data[path] = b"12345"
@@ -2112,7 +2112,7 @@ def test_terminal_error_evicts_active_sandbox(monkeypatch: pytest.MonkeyPatch) -
 @pytest.mark.parametrize("warm", [False, True], ids=["active", "warm"])
 def test_late_terminal_failure_cannot_evict_replacement(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, warm: bool) -> None:
     paths = Paths(base_dir=tmp_path)
-    monkeypatch.setattr("deerflow.config.paths.get_paths", lambda: paths)
+    monkeypatch.setattr("luminaai.config.paths.get_paths", lambda: paths)
     provider, sdk = _install(monkeypatch)
     try:
         sandbox_id = provider.acquire("thread-1", user_id="user-1")
@@ -2172,7 +2172,7 @@ def test_late_terminal_failure_cannot_evict_replacement(monkeypatch: pytest.Monk
 
 def test_terminal_error_evicts_current_warm_sandbox(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     paths = Paths(base_dir=tmp_path)
-    monkeypatch.setattr("deerflow.config.paths.get_paths", lambda: paths)
+    monkeypatch.setattr("luminaai.config.paths.get_paths", lambda: paths)
     provider, sdk = _install(monkeypatch)
     try:
         sandbox_id = provider.acquire("thread-1", user_id="user-1")
@@ -2255,7 +2255,7 @@ async def test_cancelled_acquire_async_serializes_retry_behind_abandoned_body(mo
 
 
 def test_sandbox_id_matches_shared_identity():
-    from deerflow.sandbox.identity import derive_sandbox_scope_token
+    from luminaai.sandbox.identity import derive_sandbox_scope_token
 
     assert OpenSandboxProvider._sandbox_id("t-1", "u-1") == derive_sandbox_scope_token(user_id="u-1", thread_id="t-1")
     assert OpenSandboxProvider._sandbox_id("t-1", "") == derive_sandbox_scope_token(user_id="", thread_id="t-1")

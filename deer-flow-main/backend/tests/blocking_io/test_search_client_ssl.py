@@ -8,10 +8,10 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from deerflow.community.groundroute import tools as groundroute
-from deerflow.community.infoquest.infoquest_client import InfoQuestClient
-from deerflow.community.webz import tools as webz
-from deerflow.community.youcom import tools as youcom
+from luminaai.community.groundroute import tools as groundroute
+from luminaai.community.infoquest.infoquest_client import InfoQuestClient
+from luminaai.community.webz import tools as webz
+from luminaai.community.youcom import tools as youcom
 
 
 @pytest.mark.asyncio
@@ -140,12 +140,12 @@ async def test_remaining_search_clients_build_tls_off_loop(provider, monkeypatch
     monkeypatch.setattr(httpx.AsyncClient, "send", send)
 
     if provider == "searxng":
-        from deerflow.community.searxng.searxng_client import SearxngClient
+        from luminaai.community.searxng.searxng_client import SearxngClient
 
         result = await SearxngClient("https://searx.example").search("synthetic query", max_results=1)
         assert result and result[0]["url"] == "https://example.com"
     else:
-        from deerflow.community.jina_ai.jina_client import JinaClient
+        from luminaai.community.jina_ai.jina_client import JinaClient
 
         result = await JinaClient().crawl("https://example.com", max_retries=0)
         assert result == "Synthetic text"

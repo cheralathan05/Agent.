@@ -14,9 +14,9 @@ from app.gateway.auth.session_cookie import ACCESS_TOKEN_COOKIE_NAME
 from app.gateway.csrf_middleware import is_secure_request
 from app.gateway.deps import get_current_user_from_request
 from app.gateway.routers.auth import require_session_source
-from deerflow.config.extensions_config import MCP_USER_OAUTH_CALLBACK_PATH
-from deerflow.mcp import browser_oauth as oauth
-from deerflow.mcp.oauth_store import McpOAuthTokenKey, McpOAuthTokenStoreUnavailable, get_mcp_oauth_token_store
+from luminaai.config.extensions_config import MCP_USER_OAUTH_CALLBACK_PATH
+from luminaai.mcp import browser_oauth as oauth
+from luminaai.mcp.oauth_store import McpOAuthTokenKey, McpOAuthTokenStoreUnavailable, get_mcp_oauth_token_store
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/mcp/user-oauth", tags=["mcp"])

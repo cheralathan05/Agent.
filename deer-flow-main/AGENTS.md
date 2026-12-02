@@ -1,6 +1,6 @@
-# DeerFlow
+# LuminaAI
 
-DeerFlow is an agent harness: a LangGraph-based backend with thread-isolated
+LuminaAI is an agent harness: a LangGraph-based backend with thread-isolated
 sandboxes, memory, subagents, skills and MCP tools, and a Next.js frontend. IM
 channels connect through the Gateway. `CLAUDE.md` imports this file; edit
 guidance here, not in the shim.
@@ -42,8 +42,8 @@ Before changing ingress, port bindings or provisioner mounts, read
 
 | Path | Content |
 | --- | --- |
-| `backend/packages/harness/` | `deerflow-harness`, import `deerflow.*`: the agent framework |
-| `backend/packages/extension-api/` | `deerflow-extension-api`: the public extension contract |
+| `backend/packages/harness/` | `luminaai-harness`, import `luminaai.*`: the agent framework |
+| `backend/packages/extension-api/` | `luminaai-extension-api`: the public extension contract |
 | `backend/app/` | The Gateway and the IM channels, import `app.*` |
 | `frontend/` | The Next.js app (pnpm) |
 | `docker/`, `deploy/helm/` | Compose files, nginx config, provisioner, Helm chart |
@@ -79,7 +79,7 @@ make check-agent-guidance                          # size budget of these guides
   authentication. When the existing hooks cannot express a feature, add a
   generic hook to the extension contract and an extension that uses it; business
   logic is not hard-coded into core. Contract and examples:
-  [extensions guide](backend/packages/harness/deerflow/extensions/AGENTS.md),
+  [extensions guide](backend/packages/harness/luminaai/extensions/AGENTS.md),
   `examples/`.
 - **Extensions are operator-controlled code.** They load from `plugins:` in
   `config.yaml`. The list stays out of the API-writable `extensions_config.json`,
@@ -94,7 +94,7 @@ make check-agent-guidance                          # size budget of these guides
   it only to add or re-point a link.
 - **Keep the version fields identical**: `backend/pyproject.toml`,
   `backend/packages/harness/pyproject.toml`, `frontend/package.json`, and
-  `version` and `appVersion` in `deploy/helm/deer-flow/Chart.yaml`.
+  `version` and `appVersion` in `deploy/helm/lumina-ai/Chart.yaml`.
   `scripts/bump_version.sh <ver>` updates them and `backend/uv.lock`, and
   `scripts/verify_versions.sh <ver>` checks the result. Tag CI blocks publishing
   on drift. See [RELEASING.md](RELEASING.md).
@@ -117,7 +117,7 @@ budget.
 
 ### Office preview example
 
-`examples/deerflow-extension-office-preview/` packages Office readers through the
+`examples/luminaai-extension-office-preview/` packages Office readers through the
 optional `artifactPreviews` browser contract. Keep parser dependencies and resources
 in the extension; rebuild its manifest and static module graph after UI changes.
 Test packaged assets with the Office E2E fixtures; rendering must preserve original

@@ -18,7 +18,7 @@ from openpyxl.utils import get_column_letter
 
 
 def _collect_export_dir(user_id: str) -> Path:
-    base = Path.cwd() / ".deer-flow" / "collect_exports" / user_id
+    base = Path.cwd() / ".lumina-ai" / "collect_exports" / user_id
     base.mkdir(parents=True, exist_ok=True)
     return base
 

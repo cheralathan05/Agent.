@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from deerflow.runtime.events.store.base import RunEventStoreNotCommittedError
-from deerflow.runtime.events.store.jsonl import JsonlRunEventStore
+from luminaai.runtime.events.store.base import RunEventStoreNotCommittedError
+from luminaai.runtime.events.store.jsonl import JsonlRunEventStore
 
 TAILS = {
     "lf": b"\n",

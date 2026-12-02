@@ -10,13 +10,13 @@ from pydantic import BaseModel, Field, field_validator
 from app.gateway.authz import require_permission
 from app.gateway.deps import get_config, get_project_repo, get_thread_store
 from app.gateway.persistent_writes import run_drained_write
-from deerflow.config.app_config import AppConfig, get_app_config
-from deerflow.config.projects_config import ProjectsConfig
-from deerflow.persistence.projects import ProjectInstructionsConflictError
-from deerflow.projects.memory import MAX_FACTS, get_project_memory_repository
-from deerflow.runtime.secret_context import redact_metadata_secrets
-from deerflow.runtime.user_context import get_effective_user_id
-from deerflow.utils.time import coerce_iso
+from luminaai.config.app_config import AppConfig, get_app_config
+from luminaai.config.projects_config import ProjectsConfig
+from luminaai.persistence.projects import ProjectInstructionsConflictError
+from luminaai.projects.memory import MAX_FACTS, get_project_memory_repository
+from luminaai.runtime.secret_context import redact_metadata_secrets
+from luminaai.runtime.user_context import get_effective_user_id
+from luminaai.utils.time import coerce_iso
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/projects", tags=["projects"])

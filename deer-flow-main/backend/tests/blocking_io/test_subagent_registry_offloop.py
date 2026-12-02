@@ -26,16 +26,16 @@ from types import SimpleNamespace
 import pytest
 from langchain_core.messages import AIMessage, ToolMessage
 
-from deerflow.config.subagents_config import SubagentsAppConfig
-from deerflow.persistence.managed_subagents import ManagedSubagentDefinition
-from deerflow.persistence.managed_subagents.file import FileManagedSubagentStore
-from deerflow.subagents import registry
-from deerflow.tools.builtins.batch_task_tool import BatchTaskItem
+from luminaai.config.subagents_config import SubagentsAppConfig
+from luminaai.persistence.managed_subagents import ManagedSubagentDefinition
+from luminaai.persistence.managed_subagents.file import FileManagedSubagentStore
+from luminaai.subagents import registry
+from luminaai.tools.builtins.batch_task_tool import BatchTaskItem
 
 # importlib.import_module binds the real module: the package attribute
-# ``deerflow.tools.builtins.task_tool`` is shadowed by the StructuredTool.
-task_tool_module = importlib.import_module("deerflow.tools.builtins.task_tool")
-batch_task_tool_module = importlib.import_module("deerflow.tools.builtins.batch_task_tool")
+# ``luminaai.tools.builtins.task_tool`` is shadowed by the StructuredTool.
+task_tool_module = importlib.import_module("luminaai.tools.builtins.task_tool")
+batch_task_tool_module = importlib.import_module("luminaai.tools.builtins.batch_task_tool")
 
 pytestmark = pytest.mark.asyncio
 
@@ -63,7 +63,7 @@ def _observe_file_store(observed_threads: list) -> FileManagedSubagentStore:
     class _ObservingFileStore(FileManagedSubagentStore):
         def signature(self):
             observed_threads.append(threading.current_thread())
-            # Real production blocking read (glob + stat inside a deerflow
+            # Real production blocking read (glob + stat inside a luminaai
             # frame): trips the strict gate when it runs on the loop.
             return super().signature()
 
@@ -83,7 +83,7 @@ def _install_real_file_store(monkeypatch, tmp_path: Path, observed_threads: list
     (root / "researcher.json").write_text(_managed_definition_payload(), encoding="utf-8")
     store = _observe_file_store(observed_threads)
     monkeypatch.setattr(
-        "deerflow.persistence.managed_subagents.file.get_paths",
+        "luminaai.persistence.managed_subagents.file.get_paths",
         lambda: SimpleNamespace(managed_subagents_dir=root),
     )
     monkeypatch.setattr(registry, "get_managed_subagent_store", lambda _config=None: store)
@@ -128,7 +128,7 @@ async def test_task_tool_registry_reads_resolve_off_loop(monkeypatch, tmp_path):
     monkeypatch.setattr(task_tool_module, "get_app_config", lambda: SimpleNamespace(models=[SimpleNamespace(name="default-model")]))
     # Tool assembly is already anchored in test_tool_assembly_offloop.py; stub
     # it here so the probe target stays the registry sweep.
-    monkeypatch.setattr("deerflow.tools.get_available_tools", lambda **_kwargs: [])
+    monkeypatch.setattr("luminaai.tools.get_available_tools", lambda **_kwargs: [])
     monkeypatch.setattr(task_tool_module, "get_background_task_result", lambda _task_id: _completed_result())
     monkeypatch.setattr(task_tool_module, "get_stream_writer", lambda: lambda _event: None)
 
@@ -238,7 +238,7 @@ async def test_task_tool_sandbox_policy_resolves_off_loop(monkeypatch, tmp_path)
     monkeypatch.setattr(task_tool_module, "SubagentExecutor", _DummyExecutor)
     monkeypatch.setattr(task_tool_module, "is_host_bash_allowed", _blocking_probe_is_host_bash_allowed)
     monkeypatch.setattr(task_tool_module, "get_app_config", lambda: SimpleNamespace(models=[SimpleNamespace(name="default-model")]))
-    monkeypatch.setattr("deerflow.tools.get_available_tools", lambda **_kwargs: [])
+    monkeypatch.setattr("luminaai.tools.get_available_tools", lambda **_kwargs: [])
     monkeypatch.setattr(task_tool_module, "get_background_task_result", lambda _task_id: _completed_result())
     monkeypatch.setattr(task_tool_module, "get_stream_writer", lambda: lambda _event: None)
 

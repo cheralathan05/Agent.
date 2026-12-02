@@ -10,10 +10,10 @@ import pytest_asyncio
 from sqlalchemy import event, select
 from sqlalchemy.schema import DropSchema
 
-from deerflow.config.database_config import DatabaseConfig
-from deerflow.persistence.engine import close_engine, get_engine, get_session_factory, init_engine_from_config
-from deerflow.persistence.subagent_batches import SubagentBatchRepository
-from deerflow.persistence.subagent_batches.model import SubagentBatchItemRow
+from luminaai.config.database_config import DatabaseConfig
+from luminaai.persistence.engine import close_engine, get_engine, get_session_factory, init_engine_from_config
+from luminaai.persistence.subagent_batches import SubagentBatchRepository
+from luminaai.persistence.subagent_batches.model import SubagentBatchItemRow
 
 
 @pytest_asyncio.fixture(params=["sqlite", "postgres"])

@@ -4,12 +4,12 @@ import copy
 import json
 import logging
 
-from deerflow_extension_api.agent_runs import AgentRunError, ExecutionFence
+from luminaai_extension_api.agent_runs import AgentRunError, ExecutionFence
 
-from deerflow.agents.human_input import extract_unanswered_human_input_request
-from deerflow.mcp_scope import THREAD_INCARNATION_CONTEXT_KEY
-from deerflow.runtime.goal import goal_waits_for_external_result, read_thread_goal
-from deerflow.runtime.runs.schemas import GOAL_RUN_HARD_STOP_REASONS
+from luminaai.agents.human_input import extract_unanswered_human_input_request
+from luminaai.mcp_scope import THREAD_INCARNATION_CONTEXT_KEY
+from luminaai.runtime.goal import goal_waits_for_external_result, read_thread_goal
+from luminaai.runtime.runs.schemas import GOAL_RUN_HARD_STOP_REASONS
 
 logger = logging.getLogger(__name__)
 _TRUSTED = object()
@@ -21,7 +21,7 @@ class BatchContinuations:
 
     async def prepare(self, request):
         from app.gateway.services import _CONTEXT_CONFIGURABLE_KEYS, _MODEL_SELECTION_CONTEXT_KEYS
-        from deerflow.persistence.coordination.workers import THREAD_PREFIX
+        from luminaai.persistence.coordination.workers import THREAD_PREFIX
 
         workers = getattr(self.app.state, "coordination_workers", None)
         if workers is not None and request.thread_id.startswith(THREAD_PREFIX) and await workers.repo.task_for_thread(request.thread_id):
@@ -35,7 +35,7 @@ class BatchContinuations:
         if record is None or record.user_id != request.user_id or record.thread_id != request.thread_id:
             raise AgentRunError(403, "Batch follow-up must belong to its originating Run")
         captured = request.continuation_context or {}
-        if (record.metadata or {}).get("deerflow_origin", {}).get("kind") == "subagent_batch" and (captured.get("goal") or {}).get("status") != "active":
+        if (record.metadata or {}).get("luminaai_origin", {}).get("kind") == "subagent_batch" and (captured.get("goal") or {}).get("status") != "active":
             raise AgentRunError(409, "A batch follow-up cannot register another automatic follow-up")
         context = {key: value for key, value in captured.get("context", {}).items() if key in _CONTEXT_CONFIGURABLE_KEYS | _MODEL_SELECTION_CONTEXT_KEYS and key not in ("agent_name", "is_bootstrap")}
         if isinstance(captured.get("context", {}).get("locale"), str):
@@ -96,7 +96,7 @@ class BatchContinuations:
             content = "The requested background batch has finished. Continue the agreed follow-up using its stored results; preserve any failures or missing information.\n" + json.dumps(
                 {"batch_id": batch["id"], "follow_up": continuation["prompt"]}, ensure_ascii=False
             )
-            from deerflow.knowledge_scope import KNOWLEDGE_SCOPE_KEY
+            from luminaai.knowledge_scope import KNOWLEDGE_SCOPE_KEY
 
             metadata = {"hide_from_ui": True, "untrusted_input": True}
             if continuation.get("knowledge_scope") is not None:

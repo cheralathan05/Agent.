@@ -15,10 +15,10 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from langgraph.graph.message import add_messages
 from pydantic import Field
 
-from deerflow.agents.middlewares.summarization_middleware import DeerFlowSummarizationMiddleware, SummaryGenerationError
-from deerflow.config.pii_redaction_config import PiiRedactionConfig
-from deerflow.config.task_continuity_config import TaskContinuityConfig
-from deerflow.extensions import ExtensionRegistry
+from luminaai.agents.middlewares.summarization_middleware import LuminaAISummarizationMiddleware, SummaryGenerationError
+from luminaai.config.pii_redaction_config import PiiRedactionConfig
+from luminaai.config.task_continuity_config import TaskContinuityConfig
+from luminaai.extensions import ExtensionRegistry
 
 _RAW_BUDGET = 1200
 _OLD_MEMORY = "PREVIOUS_DURABLE_MEMORY: preserve the user's release requirements. " + "Already verified context. " * 8
@@ -117,7 +117,7 @@ def _raw_sections(prompt: str) -> list[tuple[str, str]]:
 
 
 def _middleware(model, *, raw_budget=_RAW_BUDGET, **kwargs):
-    return DeerFlowSummarizationMiddleware(
+    return LuminaAISummarizationMiddleware(
         model=model,
         trigger=("messages", 4),
         keep=("messages", 2),
@@ -165,7 +165,7 @@ async def test_every_selected_source_reaches_bounded_summary_input(case, previou
 
 
 async def _assert_failed_compaction_is_atomic(monkeypatch, model, *, asynchronous, manual, previous_summary=_OLD_MEMORY, raw_budget=_RAW_BUDGET):
-    from deerflow.agents.task_continuity import archive
+    from luminaai.agents.task_continuity import archive
 
     state, _, _ = _history("many-turns")
     state.update(summary_text=previous_summary, task_history={"existing": "untouched"})
@@ -520,7 +520,7 @@ async def test_document_content_keeps_direct_text_without_recursing_into_nested_
 async def test_native_document_compaction_through_real_agent_graph(asynchronous):
     from langchain.agents import create_agent
 
-    from deerflow.agents.thread_state import ThreadState
+    from luminaai.agents.thread_state import ThreadState
 
     summary_model = RecordingSummaryModel()
     lead_model = RecordingSummaryModel(output_text="Finished.")

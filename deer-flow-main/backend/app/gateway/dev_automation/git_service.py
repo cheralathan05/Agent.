@@ -8,7 +8,7 @@ from typing import Any
 from app.gateway.dev_automation.agent_hub import AgentConnectionHub
 from app.gateway.dev_automation.device_service import DeviceService
 from app.gateway.dev_automation.security import is_sensitive_file_path, redact_secrets
-from deerflow.persistence.dev_automation import DevAutomationRepository
+from luminaai.persistence.dev_automation import DevAutomationRepository
 
 
 class GitService:

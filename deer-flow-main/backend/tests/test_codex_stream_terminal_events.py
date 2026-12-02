@@ -9,8 +9,8 @@ import httpx
 import pytest
 from langchain_core.messages import HumanMessage
 
-from deerflow.models import openai_codex_provider as provider
-from deerflow.models.credential_loader import CodexCliCredential
+from luminaai.models import openai_codex_provider as provider
+from luminaai.models.credential_loader import CodexCliCredential
 
 
 class EventStream(httpx.SyncByteStream, httpx.AsyncByteStream):

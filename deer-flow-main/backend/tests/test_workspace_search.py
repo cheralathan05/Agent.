@@ -8,11 +8,11 @@ import pytest
 from langgraph.store.memory import InMemoryStore
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from deerflow.persistence.thread_meta.memory import MemoryThreadMetaStore
-from deerflow.persistence.thread_meta.model import ThreadMetaRow
-from deerflow.persistence.thread_meta.sql import ThreadMetaRepository
-from deerflow.runtime.events.store.memory import MemoryRunEventStore
-from deerflow.runtime.runs.manager import EditReplayVisibility
+from luminaai.persistence.thread_meta.memory import MemoryThreadMetaStore
+from luminaai.persistence.thread_meta.model import ThreadMetaRow
+from luminaai.persistence.thread_meta.sql import ThreadMetaRepository
+from luminaai.runtime.events.store.memory import MemoryRunEventStore
+from luminaai.runtime.runs.manager import EditReplayVisibility
 
 
 @pytest.fixture(params=["memory", "sqlite"])
@@ -89,10 +89,10 @@ async def test_message_window_finds_unloaded_history_and_rejects_hidden_target(t
 async def index(tmp_path, monkeypatch):
     from pathlib import Path
 
-    from deerflow_extension_api import ExtensionRuntimeDeps
+    from luminaai_extension_api import ExtensionRuntimeDeps
 
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-workspace-search"))
-    from deerflow_workspace_search.index import WorkspaceSearchIndex
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-workspace-search"))
+    from luminaai_workspace_search.index import WorkspaceSearchIndex
 
     instance = WorkspaceSearchIndex(path=str(tmp_path / "search.db"), wait_seconds=10)
     await instance.start(ExtensionRuntimeDeps())
@@ -115,10 +115,10 @@ async def put(events, thread_id, message_id, body, *, run_id="r", extra=None):
 @pytest.mark.parametrize("event_backend", ["memory", "jsonl", "sqlite"])
 async def test_index_backfills_short_chinese_code_unicode_and_literal_punctuation(index, tmp_path, event_backend):
     from app.gateway.search_corpus import GatewaySearchCorpus
-    from deerflow.persistence.models.run_event import RunEventRow
-    from deerflow.runtime.events.store.db import DbRunEventStore
-    from deerflow.runtime.events.store.jsonl import JsonlRunEventStore
-    from deerflow.runtime.user_context import get_effective_user_id
+    from luminaai.persistence.models.run_event import RunEventRow
+    from luminaai.runtime.events.store.db import DbRunEventStore
+    from luminaai.runtime.events.store.jsonl import JsonlRunEventStore
+    from luminaai.runtime.user_context import get_effective_user_id
 
     owner = str(get_effective_user_id())
     threads = MemoryThreadMetaStore(InMemoryStore())
@@ -245,7 +245,7 @@ async def test_http_search_and_jump_are_owner_bound_and_keep_title_contract(inde
 
 
 def test_provider_registration_rolls_back_and_rejects_duplicates():
-    from deerflow.extensions.registry import ExtensionRegistry
+    from luminaai.extensions.registry import ExtensionRegistry
 
     registry = ExtensionRegistry()
     provider = AsyncMock()
@@ -326,7 +326,7 @@ async def test_route_filters_and_permission_boundary(monkeypatch, index):
     app.state.run_event_store = MemoryRunEventStore()
     app.state.run_manager = manager()
     app.state.extensions = SimpleNamespace(workspace_search_providers=(("test", index),))
-    for tid, meta in (("active", {}), ("archived", {"deerflow_archived": True}), ("project", {"deerflow_project_id": "p"}), ("sidecar", {"deerflow_sidecar": True})):
+    for tid, meta in (("active", {}), ("archived", {"luminaai_archived": True}), ("project", {"luminaai_project_id": "p"}), ("sidecar", {"luminaai_sidecar": True})):
         await app.state.thread_store.create(tid, user_id=str(user.id), display_name="报告", metadata=meta)
         await put(app.state.run_event_store, tid, "m", "报告正文")
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:

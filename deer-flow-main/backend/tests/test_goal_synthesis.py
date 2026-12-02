@@ -25,17 +25,17 @@ from unittest.mock import AsyncMock
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from deerflow.config.app_config import AppConfig
-from deerflow.config.pii_redaction_config import PiiRedactionConfig
-from deerflow.config.sandbox_config import SandboxConfig
-from deerflow.runtime import goal_synthesis
-from deerflow.runtime.goal_synthesis import (
+from luminaai.config.app_config import AppConfig
+from luminaai.config.pii_redaction_config import PiiRedactionConfig
+from luminaai.config.sandbox_config import SandboxConfig
+from luminaai.runtime import goal_synthesis
+from luminaai.runtime.goal_synthesis import (
     GoalSynthesisError,
     GoalSynthesisUnclear,
     build_synthesis_context,
     synthesize_goal_objective,
 )
-from deerflow.utils.goal_objective import MAX_GOAL_OBJECTIVE_CHARS
+from luminaai.utils.goal_objective import MAX_GOAL_OBJECTIVE_CHARS
 
 _PII = PiiRedactionConfig(enabled=True, token_secret="unit-test-deployment-secret-0123456789")
 _PII_CONFIG = AppConfig(sandbox=SandboxConfig(use="test"), pii_redaction=_PII)

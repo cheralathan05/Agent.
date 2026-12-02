@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from deerflow.config import paths as paths_module
-from deerflow.config.paths import Paths
-from deerflow.integrations import lark_cli
+from luminaai.config import paths as paths_module
+from luminaai.config.paths import Paths
+from luminaai.integrations import lark_cli
 
 pytestmark = [
     pytest.mark.skipif(os.name == "nt", reason="POSIX credential-tree semantics"),

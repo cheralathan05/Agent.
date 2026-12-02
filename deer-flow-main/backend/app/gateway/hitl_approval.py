@@ -13,8 +13,8 @@ from typing import TYPE_CHECKING, Any
 from fastapi import HTTPException
 
 from app.gateway.checkpoint_lineage import hitl_approval_payloads
-from deerflow.approvals.protocol import combine_approval_payloads
-from deerflow.runtime.checkpoint_history import recent_checkpoint_history
+from luminaai.approvals.protocol import combine_approval_payloads
+from luminaai.runtime.checkpoint_history import recent_checkpoint_history
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ class ApprovalRequestIds(dict):
 
 
 if TYPE_CHECKING:
-    from deerflow.runtime.runs.manager import ApprovalAnswerHandle
+    from luminaai.runtime.runs.manager import ApprovalAnswerHandle
 
 
 def _error(status: int, code: str, message: str) -> HTTPException:
@@ -104,7 +104,7 @@ async def mark_approval_answered(request: Any, thread_id: str, *, expected_reque
             raise
         # Lightweight compositions may provide only a store. Keep their
         # persistence on RunManager's retry and in-memory mutation path too.
-        from deerflow.runtime import RunManager
+        from luminaai.runtime import RunManager
 
         try:
             run_manager = RunManager(store=get_run_store(request))
@@ -297,7 +297,7 @@ async def validate_resume_request(*, request: Any, thread_id: str, accessor: Any
         if response.get("option_id") == "edit":
             from jsonschema import Draft202012Validator
 
-            from deerflow.approvals.policy import canonical_json
+            from luminaai.approvals.policy import canonical_json
 
             args, schema = response.get("args"), action.get("args_schema")
             try:

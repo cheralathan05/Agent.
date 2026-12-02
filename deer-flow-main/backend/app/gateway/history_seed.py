@@ -8,12 +8,12 @@ from fastapi import Request
 
 from app.gateway.deps import get_run_manager, get_thread_store
 from app.gateway.internal_auth import get_trusted_internal_owner_user_id
-from deerflow.persistence.run.sql import RunRepository
-from deerflow.persistence.thread_meta.sql import ThreadMetaRepository
-from deerflow.runtime.events.producer import RunEventProducerRejected, history_seed_authority, producer_scope
-from deerflow.runtime.events.store.db import DbRunEventStore
-from deerflow.runtime.runs.manager import RunRecord
-from deerflow.runtime.runs.schemas import ThreadOperationKind
+from luminaai.persistence.run.sql import RunRepository
+from luminaai.persistence.thread_meta.sql import ThreadMetaRepository
+from luminaai.runtime.events.producer import RunEventProducerRejected, history_seed_authority, producer_scope
+from luminaai.runtime.events.store.db import DbRunEventStore
+from luminaai.runtime.runs.manager import RunRecord
+from luminaai.runtime.runs.schemas import ThreadOperationKind
 
 
 @dataclass(frozen=True)

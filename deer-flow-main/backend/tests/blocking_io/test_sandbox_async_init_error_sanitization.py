@@ -12,8 +12,8 @@ from types import SimpleNamespace
 import pytest
 from langchain_core.messages import ToolMessage
 
-from deerflow.sandbox import tools as sandbox_tools
-from deerflow.sandbox.exceptions import SandboxRuntimeError
+from luminaai.sandbox import tools as sandbox_tools
+from luminaai.sandbox.exceptions import SandboxRuntimeError
 
 pytestmark = pytest.mark.asyncio
 

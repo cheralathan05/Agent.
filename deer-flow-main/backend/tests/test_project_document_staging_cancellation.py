@@ -12,8 +12,8 @@ import pytest
 from _router_auth_helpers import call_unwrapped
 from fastapi import Response
 
-from deerflow.config.paths import Paths
-from deerflow.projects import documents
+from luminaai.config.paths import Paths
+from luminaai.projects import documents
 
 
 @pytest.mark.asyncio

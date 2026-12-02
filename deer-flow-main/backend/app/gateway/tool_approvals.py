@@ -7,9 +7,9 @@ from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.gateway.deps import get_current_user, get_run_manager, get_thread_store
-from deerflow.approvals.policy import canonical_json
-from deerflow.approvals.store import ApprovalConflict
-from deerflow.utils.file_io import await_drained
+from luminaai.approvals.policy import canonical_json
+from luminaai.approvals.store import ApprovalConflict
+from luminaai.utils.file_io import await_drained
 
 
 class ApprovalResponseBody(BaseModel):

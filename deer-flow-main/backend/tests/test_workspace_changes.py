@@ -5,13 +5,13 @@ from pathlib import Path
 
 import pytest
 
-import deerflow.workspace_changes.scanner as scanner
-from deerflow.config.paths import Paths
-from deerflow.runtime.events.store.memory import MemoryRunEventStore
-from deerflow.runtime.runs.manager import RunManager
-from deerflow.runtime.runs.worker import RunContext, run_agent
-from deerflow.runtime.user_context import get_effective_user_id
-from deerflow.workspace_changes import (
+import luminaai.workspace_changes.scanner as scanner
+from luminaai.config.paths import Paths
+from luminaai.runtime.events.store.memory import MemoryRunEventStore
+from luminaai.runtime.runs.manager import RunManager
+from luminaai.runtime.runs.worker import RunContext, run_agent
+from luminaai.runtime.user_context import get_effective_user_id
+from luminaai.workspace_changes import (
     WorkspaceChangeLimits,
     WorkspaceRoot,
     capture_workspace_snapshot,
@@ -21,8 +21,8 @@ from deerflow.workspace_changes import (
     record_workspace_changes,
     scan_workspace_roots,
 )
-from deerflow.workspace_changes.api import get_workspace_changes_response
-from deerflow.workspace_changes.scanner import (
+from luminaai.workspace_changes.api import get_workspace_changes_response
+from luminaai.workspace_changes.scanner import (
     SAMPLE_BYTES,
     _normalize_symlink_target,
     is_sensitive_workspace_path,
@@ -317,7 +317,7 @@ def test_compare_snapshots_keeps_nul_bytes_classified_as_binary(tmp_path):
 
 
 def test_count_diff_lines_ignores_only_real_headers():
-    from deerflow.workspace_changes.diff import _count_diff_lines
+    from luminaai.workspace_changes.diff import _count_diff_lines
 
     lines = [
         "--- a/mnt/user-data/workspace/file.txt",
@@ -345,7 +345,7 @@ def test_count_diff_lines_counts_content_starting_with_dashes_or_pluses():
     """
     import difflib
 
-    from deerflow.workspace_changes.diff import _count_diff_lines
+    from luminaai.workspace_changes.diff import _count_diff_lines
 
     lines = list(
         difflib.unified_diff(
@@ -740,7 +740,7 @@ async def test_workspace_changes_response_is_empty_when_no_event_exists():
 
 @pytest.mark.anyio
 async def test_run_agent_records_workspace_changes_event(tmp_path, monkeypatch):
-    from deerflow.config import paths as paths_module
+    from luminaai.config import paths as paths_module
 
     monkeypatch.setattr(paths_module, "_paths", Paths(tmp_path))
 
@@ -793,7 +793,7 @@ async def test_run_agent_records_workspace_changes_event(tmp_path, monkeypatch):
 
 @pytest.mark.anyio
 async def test_record_workspace_changes_content_uses_total_changed_count(tmp_path, monkeypatch):
-    from deerflow.config import paths as paths_module
+    from luminaai.config import paths as paths_module
 
     monkeypatch.setattr(paths_module, "_paths", Paths(tmp_path))
     user_id = get_effective_user_id()
@@ -830,7 +830,7 @@ async def test_record_workspace_changes_content_uses_total_changed_count(tmp_pat
 
 @pytest.mark.anyio
 async def test_record_workspace_changes_uses_cached_baseline_for_modified_diff(tmp_path, monkeypatch):
-    from deerflow.config import paths as paths_module
+    from luminaai.config import paths as paths_module
 
     monkeypatch.setattr(paths_module, "_paths", Paths(tmp_path))
     user_id = get_effective_user_id()
@@ -899,7 +899,7 @@ async def test_workspace_changes_route_forwards_include_files_flag():
 
     class FakeRequest:
         app = FakeApp()
-        _deerflow_test_bypass_auth = True
+        _luminaai_test_bypass_auth = True
         cookies: dict = {}
 
     response = await get_run_workspace_changes(

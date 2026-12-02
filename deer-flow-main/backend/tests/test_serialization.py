@@ -1,4 +1,4 @@
-"""Tests for deerflow.runtime.serialization."""
+"""Tests for luminaai.runtime.serialization."""
 
 from __future__ import annotations
 
@@ -28,13 +28,13 @@ class _Unprintable:
 
 
 def test_serialize_none():
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     assert serialize_lc_object(None) is None
 
 
 def test_serialize_primitives():
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     assert serialize_lc_object("hello") == "hello"
     assert serialize_lc_object(42) == 42
@@ -43,7 +43,7 @@ def test_serialize_primitives():
 
 
 def test_serialize_dict():
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     obj = {"a": _FakePydanticV2(), "b": [1, "two"]}
     result = serialize_lc_object(obj)
@@ -51,46 +51,46 @@ def test_serialize_dict():
 
 
 def test_serialize_list():
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     result = serialize_lc_object([_FakePydanticV1(), 1])
     assert result == [{"key": "v1"}, 1]
 
 
 def test_serialize_tuple():
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     result = serialize_lc_object((_FakePydanticV2(),))
     assert result == [{"key": "v2"}]
 
 
 def test_serialize_pydantic_v2():
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     assert serialize_lc_object(_FakePydanticV2()) == {"key": "v2"}
 
 
 def test_serialize_pydantic_v1():
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     assert serialize_lc_object(_FakePydanticV1()) == {"key": "v1"}
 
 
 def test_serialize_fallback_str():
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     result = serialize_lc_object(object())
     assert isinstance(result, str)
 
 
 def test_serialize_fallback_repr():
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     assert serialize_lc_object(_Unprintable()) == "<Unprintable>"
 
 
 def test_serialize_channel_values_strips_pregel_keys():
-    from deerflow.runtime.serialization import serialize_channel_values
+    from luminaai.runtime.serialization import serialize_channel_values
 
     raw = {
         "messages": ["hello"],
@@ -111,14 +111,14 @@ def test_serialize_channel_values_strips_pregel_keys():
 
 
 def test_serialize_channel_values_serializes_objects():
-    from deerflow.runtime.serialization import serialize_channel_values
+    from luminaai.runtime.serialization import serialize_channel_values
 
     result = serialize_channel_values({"obj": _FakePydanticV2()})
     assert result == {"obj": {"key": "v2"}}
 
 
 def test_serialize_messages_tuple():
-    from deerflow.runtime.serialization import serialize_messages_tuple
+    from luminaai.runtime.serialization import serialize_messages_tuple
 
     chunk = _FakePydanticV2()
     metadata = {"langgraph_node": "agent"}
@@ -127,21 +127,21 @@ def test_serialize_messages_tuple():
 
 
 def test_serialize_messages_tuple_non_dict_metadata():
-    from deerflow.runtime.serialization import serialize_messages_tuple
+    from luminaai.runtime.serialization import serialize_messages_tuple
 
     result = serialize_messages_tuple((_FakePydanticV2(), "not-a-dict"))
     assert result == [{"key": "v2"}, {}]
 
 
 def test_serialize_messages_tuple_fallback():
-    from deerflow.runtime.serialization import serialize_messages_tuple
+    from luminaai.runtime.serialization import serialize_messages_tuple
 
     result = serialize_messages_tuple("not-a-tuple")
     assert result == "not-a-tuple"
 
 
 def test_serialize_dispatcher_messages_mode():
-    from deerflow.runtime.serialization import serialize
+    from luminaai.runtime.serialization import serialize
 
     chunk = _FakePydanticV2()
     result = serialize((chunk, {"node": "x"}), mode="messages")
@@ -149,14 +149,14 @@ def test_serialize_dispatcher_messages_mode():
 
 
 def test_serialize_dispatcher_values_mode():
-    from deerflow.runtime.serialization import serialize
+    from luminaai.runtime.serialization import serialize
 
     result = serialize({"msg": "hi", "__pregel_tasks": "x"}, mode="values")
     assert result == {"msg": "hi"}
 
 
 def test_serialize_dispatcher_default_mode():
-    from deerflow.runtime.serialization import serialize
+    from luminaai.runtime.serialization import serialize
 
     result = serialize(_FakePydanticV1())
     assert result == {"key": "v1"}
@@ -177,7 +177,7 @@ class _FakePydanticWithNonFinite:
 
 
 def test_serialize_finite_floats_unchanged():
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     assert serialize_lc_object(3.14) == 3.14
     assert serialize_lc_object([1.5, {"x": -2.0}]) == [1.5, {"x": -2.0}]
@@ -186,7 +186,7 @@ def test_serialize_finite_floats_unchanged():
 def test_serialize_non_finite_floats_normalized_to_none():
     import math
 
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     assert serialize_lc_object(float("nan")) is None
     assert serialize_lc_object(float("inf")) is None
@@ -198,7 +198,7 @@ def test_serialize_non_finite_floats_normalized_to_none():
 
 def test_serialize_recurses_into_model_dump_output():
     """A non-finite float inside a model_dump result must also be normalized."""
-    from deerflow.runtime.serialization import serialize_lc_object
+    from luminaai.runtime.serialization import serialize_lc_object
 
     result = serialize_lc_object(_FakePydanticWithNonFinite())
     assert result == {"response_metadata": {"logprobs": {"token": None}}}
@@ -208,7 +208,7 @@ def test_serialize_channel_values_json_safe_for_both_wires():
     """Serialized channel values must survive a strict (allow_nan=False) encoder."""
     import json
 
-    from deerflow.runtime.serialization import serialize_channel_values_for_api
+    from luminaai.runtime.serialization import serialize_channel_values_for_api
 
     raw = {
         "messages": [{"type": "ai", "content": "hi", "response_metadata": {"logprobs": {"t": float("-inf")}}}],
@@ -225,7 +225,7 @@ def test_serialize_channel_values_json_safe_for_both_wires():
 def test_serialize_messages_mode_json_safe():
     import json
 
-    from deerflow.runtime.serialization import serialize
+    from luminaai.runtime.serialization import serialize
 
     # Both halves of the tuple must be JSON-safe: the chunk carries the
     # non-finite in model_dump output, the metadata in caller-supplied run
@@ -245,7 +245,7 @@ def test_serialize_messages_tuple_metadata_non_finite_floats_normalized():
     emitted as bare ``NaN`` / ``Infinity`` tokens."""
     import json
 
-    from deerflow.runtime.serialization import serialize_messages_tuple
+    from luminaai.runtime.serialization import serialize_messages_tuple
 
     metadata = {
         "langgraph_node": "agent",
@@ -270,7 +270,7 @@ def test_serialize_messages_mode_json_safe_metadata():
     objects are recursively serialized."""
     import json
 
-    from deerflow.runtime.serialization import serialize
+    from luminaai.runtime.serialization import serialize
 
     payload = serialize(
         (
@@ -322,7 +322,7 @@ def _make_msg(
 
 
 def test_strip_data_url_removes_base64_from_hidden_messages():
-    from deerflow.runtime.serialization import strip_data_url_image_blocks
+    from luminaai.runtime.serialization import strip_data_url_image_blocks
 
     messages = [
         _make_msg(
@@ -352,7 +352,7 @@ def test_strip_data_url_removes_base64_from_hidden_messages():
 
 
 def test_strip_data_url_preserves_non_hidden_messages():
-    from deerflow.runtime.serialization import strip_data_url_image_blocks
+    from luminaai.runtime.serialization import strip_data_url_image_blocks
 
     messages = [
         _make_msg(
@@ -371,7 +371,7 @@ def test_strip_data_url_preserves_non_hidden_messages():
 
 
 def test_strip_data_url_preserves_https_image_urls():
-    from deerflow.runtime.serialization import strip_data_url_image_blocks
+    from luminaai.runtime.serialization import strip_data_url_image_blocks
 
     messages = [
         _make_msg(
@@ -390,7 +390,7 @@ def test_strip_data_url_preserves_https_image_urls():
 
 
 def test_strip_data_url_handles_string_content():
-    from deerflow.runtime.serialization import strip_data_url_image_blocks
+    from luminaai.runtime.serialization import strip_data_url_image_blocks
 
     messages = [
         _make_msg("plain text content", hide_from_ui=True),
@@ -400,7 +400,7 @@ def test_strip_data_url_handles_string_content():
 
 
 def test_strip_data_url_handles_non_dict_messages():
-    from deerflow.runtime.serialization import strip_data_url_image_blocks
+    from luminaai.runtime.serialization import strip_data_url_image_blocks
 
     result = strip_data_url_image_blocks(["a_string", None, 42])
     assert result == ["a_string", None, 42]
@@ -408,7 +408,7 @@ def test_strip_data_url_handles_non_dict_messages():
 
 def test_strip_data_url_mixed_messages():
     """A realistic mix: normal user message + hidden image injection + AI reply."""
-    from deerflow.runtime.serialization import strip_data_url_image_blocks
+    from luminaai.runtime.serialization import strip_data_url_image_blocks
 
     messages = [
         _make_msg("Please analyze this image", hide_from_ui=False),
@@ -435,7 +435,7 @@ def test_strip_data_url_mixed_messages():
 
 
 def test_serialize_channel_values_for_api_strips_base64():
-    from deerflow.runtime.serialization import serialize_channel_values_for_api
+    from luminaai.runtime.serialization import serialize_channel_values_for_api
 
     channel_values = {
         "messages": [
@@ -467,7 +467,7 @@ def test_serialize_channel_values_for_api_strips_base64():
 
 def test_serialize_channel_values_for_api_no_messages():
     """When channel_values has no messages key, returns without error."""
-    from deerflow.runtime.serialization import serialize_channel_values_for_api
+    from luminaai.runtime.serialization import serialize_channel_values_for_api
 
     result = serialize_channel_values_for_api({"title": "empty"})
     assert result == {"title": "empty"}
@@ -479,7 +479,7 @@ def test_serialize_values_mode_strips_base64_from_hidden_messages():
     endpoints do — otherwise the same payload leaks over the stream."""
     import json
 
-    from deerflow.runtime.serialization import serialize
+    from luminaai.runtime.serialization import serialize
 
     state = {
         "messages": [

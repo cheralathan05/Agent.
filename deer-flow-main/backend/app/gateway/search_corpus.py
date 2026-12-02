@@ -6,12 +6,12 @@ import hashlib
 import json
 import re
 
-from deerflow_extension_api.search import SearchMessage, SearchMessagePage, SearchThread
+from luminaai_extension_api.search import SearchMessage, SearchMessagePage, SearchThread
 
 from app.gateway.conversation_access import _visible_text
 from app.gateway.conversation_reader import default_history_hidden_run_ids, read_visible_message_page
-from deerflow.runtime.events.message_identity import message_identity
-from deerflow.utils.time import coerce_iso
+from luminaai.runtime.events.message_identity import message_identity
+from luminaai.utils.time import coerce_iso
 
 
 def visible_search_text(row: dict, *, thread_id: str):
@@ -41,7 +41,7 @@ class GatewaySearchCorpus:
             rows = await self.thread_store.search(user_id=self.user_id, limit=200, offset=offset)
             for row in rows:
                 metadata = row.get("metadata") or {}
-                if metadata.get("deerflow_sidecar") is True:
+                if metadata.get("luminaai_sidecar") is True:
                     continue
                 result.append(self.project_thread(row))
             offset += len(rows)
@@ -63,13 +63,13 @@ class GatewaySearchCorpus:
             title=row.get("display_name") or "",
             updated_at=coerce_iso(row.get("updated_at", "")),
             agent_name=agent_name,
-            project_id=metadata.get("deerflow_project_id"),
-            archived=metadata.get("deerflow_archived") is True,
+            project_id=metadata.get("luminaai_project_id"),
+            archived=metadata.get("luminaai_archived") is True,
         )
 
     async def thread(self, thread_id: str) -> SearchThread | None:
         row = await self.thread_store.get(thread_id, user_id=self.user_id)
-        if row is None or (row.get("metadata") or {}).get("deerflow_sidecar") is True:
+        if row is None or (row.get("metadata") or {}).get("luminaai_sidecar") is True:
             return None
         return self.project_thread(row)
 
@@ -85,7 +85,7 @@ class GatewaySearchCorpus:
 
     async def owns(self, thread: SearchThread) -> bool:
         row = await self.thread_store.get(thread.thread_id, user_id=self.user_id)
-        return bool(row and str(row.get("incarnation") or row.get("created_at") or "") == thread.incarnation and (row.get("metadata") or {}).get("deerflow_sidecar") is not True)
+        return bool(row and str(row.get("incarnation") or row.get("created_at") or "") == thread.incarnation and (row.get("metadata") or {}).get("luminaai_sidecar") is not True)
 
     async def revision(self, thread: SearchThread) -> str | None:
         if not await self.owns(thread):
@@ -126,7 +126,7 @@ class GatewaySearchCorpus:
 
     async def around(self, thread_id: str, message_id: str, *, limit: int = 20, seq: int | None = None) -> dict | None:
         row = await self.thread_store.get(thread_id, user_id=self.user_id)
-        if row is None or (row.get("metadata") or {}).get("deerflow_sidecar") is True:
+        if row is None or (row.get("metadata") or {}).get("luminaai_sidecar") is True:
             return None
         await self.seed_legacy_history(self.project_thread(row))
         # Walk backward from the head so later versions win even when they

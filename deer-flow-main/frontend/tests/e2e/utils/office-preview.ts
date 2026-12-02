@@ -5,7 +5,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 
 export const officeFixtures = path.resolve("tests/e2e/fixtures/office-preview");
 export const officePackage = path.resolve(
-  "../examples/deerflow-extension-office-preview/deerflow_extension_office_preview",
+  "../examples/luminaai-extension-office-preview/luminaai_extension_office_preview",
 );
 
 /** Serve the actual packaged browser module graph, including lazy parser chunks. */

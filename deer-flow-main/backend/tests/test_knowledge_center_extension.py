@@ -4,17 +4,17 @@ from pathlib import Path
 
 import pytest
 
-from deerflow.extensions.loader import ExtensionSpec, load_extensions
+from luminaai.extensions.loader import ExtensionSpec, load_extensions
 
 pytestmark = pytest.mark.bundled_extension
 
 
 @pytest.fixture
 def load_center(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-knowledge-center"))
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-knowledge-center"))
 
     def load(config):
-        return load_extensions([ExtensionSpec(use="deerflow_extension_knowledge_center:install", config=config)])
+        return load_extensions([ExtensionSpec(use="luminaai_extension_knowledge_center:install", config=config)])
 
     return load
 

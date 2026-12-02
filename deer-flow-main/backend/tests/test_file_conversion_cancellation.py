@@ -7,7 +7,7 @@ import threading
 
 import pytest
 
-from deerflow.utils import file_conversion
+from luminaai.utils import file_conversion
 
 
 @pytest.mark.asyncio

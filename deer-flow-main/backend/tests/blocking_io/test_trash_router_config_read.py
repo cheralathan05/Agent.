@@ -13,8 +13,8 @@ from fastapi import FastAPI
 
 from app.gateway.auth_middleware import AuthMiddleware
 from app.gateway.routers import trash
-from deerflow.config.app_config import get_app_config, reset_app_config
-from deerflow.config.extensions_config import reset_extensions_config
+from luminaai.config.app_config import get_app_config, reset_app_config
+from luminaai.config.extensions_config import reset_extensions_config
 
 pytestmark = pytest.mark.asyncio
 
@@ -23,16 +23,16 @@ pytestmark = pytest.mark.asyncio
 async def client(tmp_path, monkeypatch):
     def write_configs():
         config_path = tmp_path / "config.yaml"
-        config_path.write_text("sandbox:\n  use: deerflow.sandbox.local:LocalSandboxProvider\nprojects:\n  trash_retention_days: 365\n", encoding="utf-8")
+        config_path.write_text("sandbox:\n  use: luminaai.sandbox.local:LocalSandboxProvider\nprojects:\n  trash_retention_days: 365\n", encoding="utf-8")
         extensions_path = tmp_path / "extensions_config.json"
         extensions_path.write_text('{"mcpServers": {}, "skills": {}}', encoding="utf-8")
         return config_path, extensions_path
 
     config_path, extensions_path = await asyncio.to_thread(write_configs)
-    monkeypatch.setenv("DEER_FLOW_CONFIG_PATH", str(config_path))
-    monkeypatch.setenv("DEER_FLOW_EXTENSIONS_CONFIG_PATH", str(extensions_path))
-    monkeypatch.setenv("DEER_FLOW_AUTH_DISABLED", "1")
-    monkeypatch.delenv("DEER_FLOW_ENV", raising=False)
+    monkeypatch.setenv("LUMINA_AI_CONFIG_PATH", str(config_path))
+    monkeypatch.setenv("LUMINA_AI_EXTENSIONS_CONFIG_PATH", str(extensions_path))
+    monkeypatch.setenv("LUMINA_AI_AUTH_DISABLED", "1")
+    monkeypatch.delenv("LUMINA_AI_ENV", raising=False)
     monkeypatch.delenv("ENVIRONMENT", raising=False)
     reset_app_config()
     reset_extensions_config()

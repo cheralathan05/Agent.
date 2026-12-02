@@ -188,7 +188,7 @@ describe("extension detail", () => {
       screen.getByRole("heading", { name: copy.catalog.agentTeams.title }),
     ).toBeTruthy();
     expect(screen.getByText(copy.catalog.agentTeams.description)).toBeTruthy();
-    expect(screen.getByText("deerflow-extension-agent-teams")).toBeTruthy();
+    expect(screen.getByText("luminaai-extension-agent-teams")).toBeTruthy();
     expect(screen.getByRole("button", { name: copy.all })).toBeTruthy();
     fireEvent.click(screen.getByText(copy.detail.technicalDetails));
     expect(
@@ -201,7 +201,7 @@ describe("extension detail", () => {
       within(notice)
         .getByRole("link", { name: copy.detail.guide })
         .getAttribute("href"),
-    ).toMatch(/deerflow-extension-agent-teams#readme$/);
+    ).toMatch(/luminaai-extension-agent-teams#readme$/);
   });
 
   it.each([
@@ -236,7 +236,7 @@ describe("extension detail", () => {
 
     expect(screen.getByRole("heading", { name: "Loaded title" })).toBeTruthy();
     expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.queryByText(/deerflow-extension-/)).toBeNull();
+    expect(screen.queryByText(/luminaai-extension-/)).toBeNull();
   });
 
   it("keeps the way back when the extension is unknown", () => {

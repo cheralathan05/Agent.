@@ -8,10 +8,10 @@ const meta: MetaRecord = {
     title: "简介",
   },
   harness: {
-    title: "DeerFlow Harness",
+    title: "LuminaAI Harness",
   },
   application: {
-    title: "DeerFlow 应用",
+    title: "LuminaAI 应用",
   },
   tutorials: {
     title: "教程",

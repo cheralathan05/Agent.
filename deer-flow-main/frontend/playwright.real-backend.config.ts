@@ -46,8 +46,8 @@ export default defineConfig({
       // (#3352). The endpoint exists only on this replay gateway, never in the
       // production app.
       env: {
-        DEERFLOW_ENABLE_TEST_SEED: "1",
-        DEER_FLOW_AUTH_DISABLED: "1",
+        LUMINAAI_ENABLE_TEST_SEED: "1",
+        LUMINA_AI_AUTH_DISABLED: "1",
       },
     },
     {
@@ -58,13 +58,13 @@ export default defineConfig({
       env: {
         PORT: frontendPort,
         SKIP_ENV_VALIDATION: "1",
-        DEER_FLOW_AUTH_DISABLED: "1",
+        LUMINA_AI_AUTH_DISABLED: "1",
         BETTER_AUTH_SECRET: "local-dev-secret",
         // Leave NEXT_PUBLIC_* unset so the frontend uses its built-in
         // next.config rewrites (same-origin proxy) instead of talking to the
         // gateway cross-origin — cross-origin fetches drop the auth cookies.
         // Just point that proxy at the replay gateway.
-        DEER_FLOW_INTERNAL_GATEWAY_BASE_URL: gatewayInternalUrl,
+        LUMINA_AI_INTERNAL_GATEWAY_BASE_URL: gatewayInternalUrl,
       },
     },
   ],

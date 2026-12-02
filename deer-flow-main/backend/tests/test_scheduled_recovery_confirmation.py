@@ -6,15 +6,15 @@ import pytest
 from test_scheduled_recovery_fencing import prepare_recovery, reconcile
 from test_scheduled_recovery_fencing import recovery_db as recovery_db
 
-from deerflow.runtime.events import terminal
+from luminaai.runtime.events import terminal
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("path", "recovery_path", "repository_logger"),
     [
-        ("once", "reconcile_stuck_once_tasks", "deerflow.persistence.scheduled_tasks.sql"),
-        ("active", "reconcile_active_runs", "deerflow.persistence.scheduled_task_runs.sql"),
+        ("once", "reconcile_stuck_once_tasks", "luminaai.persistence.scheduled_tasks.sql"),
+        ("active", "reconcile_active_runs", "luminaai.persistence.scheduled_task_runs.sql"),
     ],
 )
 @pytest.mark.parametrize(

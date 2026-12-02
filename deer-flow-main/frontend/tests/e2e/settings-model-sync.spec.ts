@@ -29,7 +29,7 @@ for (const agent of [false, true]) {
       });
       await page.addInitScript(
         ({ threadId }) => {
-          const key = `deerflow.thread-model.${threadId}`;
+          const key = `luminaai.thread-model.${threadId}`;
           if (localStorage.getItem(key) === null)
             localStorage.setItem(key, "thread-model");
         },

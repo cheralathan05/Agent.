@@ -6,11 +6,11 @@ import pytest_asyncio
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from deerflow.config.database_config import DatabaseConfig
-from deerflow.mcp_scope import THREAD_INCARNATION_CONTEXT_KEY
-from deerflow.persistence.engine import close_engine, get_engine, get_session_factory, init_engine_from_config
-from deerflow.persistence.subagent_batches import SubagentBatchRepository
-from deerflow.persistence.subagent_batches.model import SubagentBatchItemRow
+from luminaai.config.database_config import DatabaseConfig
+from luminaai.mcp_scope import THREAD_INCARNATION_CONTEXT_KEY
+from luminaai.persistence.engine import close_engine, get_engine, get_session_factory, init_engine_from_config
+from luminaai.persistence.subagent_batches import SubagentBatchRepository
+from luminaai.persistence.subagent_batches.model import SubagentBatchItemRow
 
 _MISSING = object()
 

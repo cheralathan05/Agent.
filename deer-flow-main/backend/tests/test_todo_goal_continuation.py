@@ -24,19 +24,19 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import ConfigDict
 
-from deerflow.agents.middlewares.model_length_finish_reason_middleware import ModelLengthFinishReasonMiddleware
-from deerflow.agents.middlewares.safety_finish_reason_middleware import SafetyFinishReasonMiddleware
-from deerflow.agents.middlewares.todo_middleware import TodoMiddleware
-from deerflow.agents.thread_state import ThreadState
-from deerflow.config.app_config import AppConfig
-from deerflow.config.paths import Paths
-from deerflow.config.sandbox_config import SandboxConfig
-from deerflow.runtime.events.store.memory import MemoryRunEventStore
-from deerflow.runtime.goal import build_goal_state, read_thread_goal, write_thread_goal
-from deerflow.runtime.runs import worker
-from deerflow.runtime.runs.manager import RunManager
-from deerflow.runtime.runs.store.memory import MemoryRunStore
-from deerflow.runtime.user_context import reset_current_user, set_current_user
+from luminaai.agents.middlewares.model_length_finish_reason_middleware import ModelLengthFinishReasonMiddleware
+from luminaai.agents.middlewares.safety_finish_reason_middleware import SafetyFinishReasonMiddleware
+from luminaai.agents.middlewares.todo_middleware import TodoMiddleware
+from luminaai.agents.thread_state import ThreadState
+from luminaai.config.app_config import AppConfig
+from luminaai.config.paths import Paths
+from luminaai.config.sandbox_config import SandboxConfig
+from luminaai.runtime.events.store.memory import MemoryRunEventStore
+from luminaai.runtime.goal import build_goal_state, read_thread_goal, write_thread_goal
+from luminaai.runtime.runs import worker
+from luminaai.runtime.runs.manager import RunManager
+from luminaai.runtime.runs.store.memory import MemoryRunStore
+from luminaai.runtime.user_context import reset_current_user, set_current_user
 
 _UNFINISHED_TODOS = [
     {"content": "Draft the report", "status": "completed"},
@@ -85,15 +85,15 @@ async def _run_goal_with_capped_user_turn(model: _ScriptedModel, guard: Any):
         context_schema=dict,
         checkpointer=saver,
     )
-    cfg = AppConfig(sandbox=SandboxConfig(use="deerflow.sandbox.local:LocalSandboxProvider"))
+    cfg = AppConfig(sandbox=SandboxConfig(use="luminaai.sandbox.local:LocalSandboxProvider"))
     cfg.title.enabled = cfg.memory.enabled = cfg.memory.injection_enabled = False
     bridge = SimpleNamespace(publish=AsyncMock(), publish_end=AsyncMock(), cleanup=AsyncMock())
     token = set_current_user(SimpleNamespace(id="todo-goal-continuation", role="admin"))
     try:
         with tempfile.TemporaryDirectory(prefix="todo-goal-continuation-") as folder:
             with (
-                patch("deerflow.config.paths._paths", Paths(base_dir=Path(folder))),
-                patch.dict(os.environ, {"DEER_FLOW_HOME": folder, "LANGSMITH_TRACING": "false", "LANGCHAIN_TRACING_V2": "false"}),
+                patch("luminaai.config.paths._paths", Paths(base_dir=Path(folder))),
+                patch.dict(os.environ, {"LUMINA_AI_HOME": folder, "LANGSMITH_TRACING": "false", "LANGCHAIN_TRACING_V2": "false"}),
                 patch.object(worker, "create_goal_evaluator_model", lambda **kwargs: _UnmetEvaluator()),
             ):
                 record = await manager.create(f"todo-goal-{uuid4().hex}", user_id="todo-goal-continuation")

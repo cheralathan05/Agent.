@@ -6,16 +6,16 @@ import json
 from pathlib import Path
 
 import pytest
-from deerflow_extension_api import CompletedRunEvent, CompletedRunEventPage, CompletedRunSnapshot, EvidenceLimits, ExtensionRuntimeDeps
-from deerflow_extension_api.run_evidence import RunPage
+from luminaai_extension_api import CompletedRunEvent, CompletedRunEventPage, CompletedRunSnapshot, EvidenceLimits, ExtensionRuntimeDeps
+from luminaai_extension_api.run_evidence import RunPage
 
-from deerflow.extensions.browser_assets import load_browser_assets
-from deerflow.extensions.loader import ExtensionSpec, load_extensions
+from luminaai.extensions.browser_assets import load_browser_assets
+from luminaai.extensions.loader import ExtensionSpec, load_extensions
 
 pytestmark = pytest.mark.bundled_extension
 
-EXAMPLE = Path(__file__).resolve().parents[2] / "examples/deerflow-extension-run-postmortem"
-USE = "deerflow_extension_run_postmortem:install"
+EXAMPLE = Path(__file__).resolve().parents[2] / "examples/luminaai-extension-run-postmortem"
+USE = "luminaai_extension_run_postmortem:install"
 PREFIX = "/api/extension-run-postmortem"
 
 

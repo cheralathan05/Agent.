@@ -143,7 +143,7 @@ for (const source of ["default", "custom-toolbar", "custom-sidebar"]) {
         "access-control-allow-credentials": "true",
         "access-control-allow-methods": "GET, POST, OPTIONS",
         "access-control-allow-headers":
-          "content-type, x-deerflow-plugin-viewer, x-csrf-token",
+          "content-type, x-luminaai-plugin-viewer, x-csrf-token",
       };
       if (route.request().method() === "OPTIONS") {
         await route.fulfill({ status: 204, headers: cors });
@@ -520,7 +520,7 @@ for (const locale of ["en-US", "zh-CN"]) {
       page.getByRole("link", {
         name: zh ? "阅读使用说明" : "Read the guide",
       }),
-    ).toHaveAttribute("href", /deerflow-extension-weknora#readme$/);
+    ).toHaveAttribute("href", /luminaai-extension-weknora#readme$/);
     await expect(
       page.getByRole("heading", {
         name: zh ? "使用前准备" : "Before you start",
@@ -558,7 +558,7 @@ for (const locale of ["en-US", "zh-CN"]) {
       page.getByRole("link", {
         name: zh ? "阅读使用说明" : "Read the guide",
       }),
-    ).toHaveAttribute("href", /deerflow-extension-knowledge#readme$/);
+    ).toHaveAttribute("href", /luminaai-extension-knowledge#readme$/);
     await page
       .getByRole("button", {
         name: zh ? "全部扩展" : "All extensions",
@@ -582,7 +582,7 @@ for (const locale of ["en-US", "zh-CN"]) {
       page.getByRole("link", {
         name: zh ? "阅读使用说明" : "Read the guide",
       }),
-    ).toHaveAttribute("href", /deerflow-extension-workflows#readme$/);
+    ).toHaveAttribute("href", /luminaai-extension-workflows#readme$/);
     await page
       .getByRole("button", {
         name: zh ? "全部扩展" : "All extensions",
@@ -616,13 +616,13 @@ for (const locale of ["en-US", "zh-CN"]) {
       ),
     ).toBeVisible();
     await expect(
-      page.getByText("deerflow-extension-agent-teams", { exact: true }),
+      page.getByText("luminaai-extension-agent-teams", { exact: true }),
     ).not.toBeVisible();
     await page
       .getByText(zh ? "技术信息" : "Technical details", { exact: true })
       .click();
     await expect(
-      page.getByText("deerflow-extension-agent-teams", { exact: true }),
+      page.getByText("luminaai-extension-agent-teams", { exact: true }),
     ).toBeVisible();
     // The search only filters the directory, so the detail view drops it.
     await expect(
@@ -634,7 +634,7 @@ for (const locale of ["en-US", "zh-CN"]) {
       page.getByRole("link", {
         name: zh ? "阅读使用说明" : "Read the guide",
       }),
-    ).toHaveAttribute("href", /deerflow-extension-agent-teams#readme$/);
+    ).toHaveAttribute("href", /luminaai-extension-agent-teams#readme$/);
     await page
       .getByRole("button", {
         name: zh ? "全部扩展" : "All extensions",
@@ -645,7 +645,7 @@ for (const locale of ["en-US", "zh-CN"]) {
       .getByPlaceholder(
         zh ? "按名称或用途搜索扩展" : "Search extensions by name or purpose",
       )
-      .fill("deerflow-extension-retrieval");
+      .fill("luminaai-extension-retrieval");
     await expect(page.getByRole("article")).toHaveCount(1);
     await page
       .getByRole("button", {
@@ -663,7 +663,7 @@ for (const locale of ["en-US", "zh-CN"]) {
       page.getByRole("link", {
         name: zh ? "阅读使用说明" : "Read the guide",
       }),
-    ).toHaveAttribute("href", /deerflow-extension-retrieval#readme$/);
+    ).toHaveAttribute("href", /luminaai-extension-retrieval#readme$/);
     await page
       .getByRole("button", {
         name: zh ? "全部扩展" : "All extensions",
@@ -686,7 +686,7 @@ for (const locale of ["en-US", "zh-CN"]) {
       page.getByRole("link", {
         name: zh ? "阅读使用说明" : "Read the guide",
       }),
-    ).toHaveAttribute("href", /deerflow-extension-jev-screening#readme$/);
+    ).toHaveAttribute("href", /luminaai-extension-jev-screening#readme$/);
     await page
       .getByRole("button", {
         name: zh ? "全部扩展" : "All extensions",
@@ -869,5 +869,5 @@ test("catalog remains discoverable when runtime discovery fails", async ({
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Read the guide", exact: true }),
-  ).toHaveAttribute("href", /deerflow-extension-knowledge#readme$/);
+  ).toHaveAttribute("href", /luminaai-extension-knowledge#readme$/);
 });

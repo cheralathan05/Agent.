@@ -9,7 +9,7 @@ const pageURL = "/workspace/extensions/knowledge-center/library";
 const api = "/api/extensions/knowledge-platform";
 const assetRoot = path.resolve(
   process.cwd(),
-  "../examples/deerflow-extension-knowledge-center/deerflow_extension_knowledge_center",
+  "../examples/luminaai-extension-knowledge-center/luminaai_extension_knowledge_center",
 );
 const resource = {
   resource_id: "resource-a",

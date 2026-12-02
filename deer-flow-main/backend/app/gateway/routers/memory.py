@@ -11,12 +11,12 @@ from app.gateway.authz import require_permission
 from app.gateway.internal_auth import get_trusted_internal_owner_user_id
 from app.gateway.persistent_writes import run_drained_write
 from app.gateway.secret_masking import mask_secret_values, normalize_config_key
-from deerflow.agents.memory import MemoryConflictError, MemoryCorruptionError, MemoryDuplicateFactIdError, MemoryManager, get_memory_manager
-from deerflow.config.agents_config import AGENT_NAME_PATTERN
-from deerflow.config.memory_config import get_memory_config
-from deerflow.config.paths import make_safe_user_id
-from deerflow.runtime.user_context import get_effective_user_id
-from deerflow.utils.host_paths import windows_incompatible_segment
+from luminaai.agents.memory import MemoryConflictError, MemoryCorruptionError, MemoryDuplicateFactIdError, MemoryManager, get_memory_manager
+from luminaai.config.agents_config import AGENT_NAME_PATTERN
+from luminaai.config.memory_config import get_memory_config
+from luminaai.config.paths import make_safe_user_id
+from luminaai.runtime.user_context import get_effective_user_id
+from luminaai.utils.host_paths import windows_incompatible_segment
 
 router = APIRouter(prefix="/api", tags=["memory"])
 
@@ -178,10 +178,10 @@ def _management_agent_name_or_501(
     expose user-global memory and ignore it, which would turn a scoped edit
     into a mutation of the wrong bucket. Preserve the caller's spelling here:
     remote backends such as Mem0 use the agent name as a case-sensitive storage
-    identity, while DeerMem performs its own lowercase canonicalization.
+    identity, while LuminaMem performs its own lowercase canonicalization.
 
     ``for_creation`` also refuses names that cannot become a host path
-    component. DeerMem resolves an agent scope to
+    component. LuminaMem resolves an agent scope to
     ``{storage}/users/{uid}/agents/{name}/facts`` and creates it on the first
     write; the character class above admits Windows reserved device names
     (``NUL``, ``CON``, ``COM1``, ...), so that write raised
@@ -201,7 +201,7 @@ def _management_agent_name_or_501(
         # Reuse the canonical Windows-name check that agent directories,
         # thread IDs, uploads, sandbox writes and skill support files use.
         # Sibling PR #7939 applies the same rule inside the shared
-        # ``validate_agent_name()`` (``deerflow.config.agents_config``); this
+        # ``validate_agent_name()`` (``luminaai.config.agents_config``); this
         # router inlines ``AGENT_NAME_PATTERN`` and preserves caller spelling for
         # case-sensitive backends rather than delegating to it, so keep the two
         # copies in sync if the reserved set ever changes.
@@ -269,7 +269,7 @@ class FactPatchRequest(BaseModel):
     confidence: float | None = Field(default=None, ge=0.0, le=1.0, description="Confidence score (0-1)")
 
 
-# Anchored at the end of the key: DeerMem knobs such as ``token_counting`` and
+# Anchored at the end of the key: LuminaMem knobs such as ``token_counting`` and
 # ``guaranteed_token_budget`` are not secrets, and ``api_key_env`` names an
 # environment variable rather than holding the key. This is a denylist: plural
 # ``tokens`` stays out because ``max_injection_tokens`` is a knob, and bare
@@ -325,7 +325,7 @@ async def get_memory(request: Request, agent_name: str | None = None) -> MemoryR
             "version": "1.0",
             "lastUpdated": "2024-01-15T10:30:00Z",
             "user": {
-                "workContext": {"summary": "Working on DeerFlow project", "updatedAt": "..."},
+                "workContext": {"summary": "Working on LuminaAI project", "updatedAt": "..."},
                 "personalContext": {"summary": "Prefers concise responses", "updatedAt": "..."},
                 "topOfMind": {"summary": "Building memory API", "updatedAt": "..."}
             },
@@ -386,7 +386,7 @@ async def reload_memory(request: Request, agent_name: str | None = None) -> Memo
             **scope_kwargs,
         )
     except NotImplementedError:
-        # Non-DeerMem backends have no reload concept; fall back to get_memory
+        # Non-LuminaMem backends have no reload concept; fall back to get_memory
         # (read-only refresh, so degrading is safe and still useful -- vs fact
         # CRUD writes, which fail loud at 501 since silently no-op'ing a write
         # would hide data loss). If get_memory is also unsupported (a minimal
@@ -621,9 +621,9 @@ async def get_memory_config_endpoint(request: Request) -> MemoryConfigResponse:
         ``enabled`` / ``injection_enabled`` / ``mode`` are mechanism-level
         fields that apply to any backend (``mode`` selects middleware vs tool
         operation), and ``backend_config`` is an opaque dict the active
-        backend (``manager_class``) self-interprets. DeerMem's knobs
+        backend (``manager_class``) self-interprets. LuminaMem's knobs
         (``storage_path``, ``max_facts``, ``debounce_seconds``, ...) live under
-        ``backend_config`` -- they are NOT top-level, because a non-DeerMem
+        ``backend_config`` -- they are NOT top-level, because a non-LuminaMem
         backend has its own (different) knobs.
 
     Example Response:
@@ -633,9 +633,9 @@ async def get_memory_config_endpoint(request: Request) -> MemoryConfigResponse:
             "injection_enabled": true,
             "shutdown_flush_timeout_seconds": 30.0,
             "mode": "middleware",
-            "manager_class": "deermem",
+            "manager_class": "luminamem",
             "backend_config": {
-                "storage_path": "/.../.deer-flow",
+                "storage_path": "/.../.lumina-ai",
                 "debounce_seconds": 30,
                 "max_facts": 100,
                 "fact_confidence_threshold": 0.7,

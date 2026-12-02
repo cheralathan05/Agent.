@@ -1,1 +1,1 @@
-# DeerFlow Setup Wizard package
+# LuminaAI Setup Wizard package

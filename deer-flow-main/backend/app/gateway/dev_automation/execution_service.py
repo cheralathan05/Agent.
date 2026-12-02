@@ -11,7 +11,7 @@ from app.gateway.dev_automation.agent_hub import AgentConnectionHub
 from app.gateway.dev_automation.device_service import DeviceService
 from app.gateway.dev_automation.git_service import GitService
 from app.gateway.dev_automation.security import classify_command, redact_secrets
-from deerflow.persistence.dev_automation import DevAutomationRepository
+from luminaai.persistence.dev_automation import DevAutomationRepository
 
 
 class ExecutionService:

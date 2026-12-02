@@ -10,8 +10,8 @@ from sqlalchemy import event
 from test_workspace_search import index, manager, put  # noqa: F401
 
 from app.gateway.search_corpus import GatewaySearchCorpus
-from deerflow.persistence.thread_meta.memory import MemoryThreadMetaStore
-from deerflow.runtime.events.store.memory import MemoryRunEventStore
+from luminaai.persistence.thread_meta.memory import MemoryThreadMetaStore
+from luminaai.runtime.events.store.memory import MemoryRunEventStore
 
 
 @pytest.mark.anyio
@@ -41,7 +41,7 @@ async def test_latest_versions_cross_pages_and_single_thread_lookup(monkeypatch)
 
 @pytest.mark.anyio
 async def test_provider_bounds_membership_parameters(index):  # noqa: F811
-    from deerflow_extension_api.search import SearchMessage, SearchThread
+    from luminaai_extension_api.search import SearchMessage, SearchThread
 
     threads = tuple(SearchThread(f"t-{i}", "v1", "Title", "2026-01-01") for i in range(1200))
     await index._replace("alice", threads[-1], "revision", [SearchMessage(threads[-1].thread_id, "v1", "message", "run", 1, "assistant", "needle", "2026-01-01")])
@@ -63,8 +63,8 @@ async def test_provider_bounds_membership_parameters(index):  # noqa: F811
 
 @pytest.mark.anyio
 async def test_fts_startup_skips_clean_rebuild_and_repairs_fallback_writes(index):  # noqa: F811
-    from deerflow_extension_api import ExtensionRuntimeDeps
-    from deerflow_extension_api.search import SearchMessage, SearchThread
+    from luminaai_extension_api import ExtensionRuntimeDeps
+    from luminaai_extension_api.search import SearchMessage, SearchThread
 
     if not index._fts:
         pytest.skip("SQLite has no trigram FTS")

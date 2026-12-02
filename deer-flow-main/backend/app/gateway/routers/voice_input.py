@@ -10,9 +10,9 @@ from pydantic import BaseModel
 
 from app.gateway.authz import require_permission
 from app.gateway.deps import get_config
-from deerflow.config.app_config import AppConfig
-from deerflow.config.voice_input_config import VoiceInputConfig
-from deerflow.utils.file_io import await_drained
+from luminaai.config.app_config import AppConfig
+from luminaai.config.voice_input_config import VoiceInputConfig
+from luminaai.utils.file_io import await_drained
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/voice-input", tags=["voice-input"])

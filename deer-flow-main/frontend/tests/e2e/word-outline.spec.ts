@@ -26,7 +26,7 @@ test("allocates unique Word outline bookmarks without rescanning existing names"
       contentType: "text/javascript",
       body: await readFile(
         path.resolve(
-          "../examples/deerflow-extension-office-preview/ui",
+          "../examples/luminaai-extension-office-preview/ui",
           filename,
         ),
       ),

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from fastapi import HTTPException
 
-from deerflow.runtime.checkpoint_mode import CheckpointModeMismatchError, CheckpointModeReconfigurationError
+from luminaai.runtime.checkpoint_mode import CheckpointModeMismatchError, CheckpointModeReconfigurationError
 
 CHECKPOINT_MODE_ERRORS = (CheckpointModeMismatchError, CheckpointModeReconfigurationError)
 

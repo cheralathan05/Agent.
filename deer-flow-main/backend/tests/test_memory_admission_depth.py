@@ -9,12 +9,12 @@ from langchain_core.language_models.fake_chat_models import FakeMessagesListChat
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
-from deerflow.agents.factory import create_deerflow_agent
-from deerflow.agents.features import RuntimeFeatures
-from deerflow.agents.middlewares import memory_middleware
-from deerflow.agents.middlewares.pii_redaction_middleware import redact_text
-from deerflow.config.memory_config import MemoryConfig
-from deerflow.config.pii_redaction_config import PiiRedactionConfig
+from luminaai.agents.factory import create_luminaai_agent
+from luminaai.agents.features import RuntimeFeatures
+from luminaai.agents.middlewares import memory_middleware
+from luminaai.agents.middlewares.pii_redaction_middleware import redact_text
+from luminaai.config.memory_config import MemoryConfig
+from luminaai.config.pii_redaction_config import PiiRedactionConfig
 
 _EMAIL = "alice@example.com"
 _OTHER_EMAIL = "bob@example.com"
@@ -85,7 +85,7 @@ async def test_sdk_completion_with_deep_memory_arguments(monkeypatch, mode, dept
     manager = SimpleNamespace(add=Mock(), aadd=AsyncMock())
     monkeypatch.setattr(memory_middleware, "get_memory_manager", lambda: manager)
     config = _policy(policy)
-    graph = create_deerflow_agent(
+    graph = create_luminaai_agent(
         _ScriptedModel(responses=[AIMessage(content="Task complete.")]),
         tools=[_consume],
         features=RuntimeFeatures(sandbox=False, memory=memory, memory_config=MemoryConfig(enabled=True), loop_detection=False),

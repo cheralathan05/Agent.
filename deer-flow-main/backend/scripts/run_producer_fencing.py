@@ -8,9 +8,9 @@ import sys
 
 
 async def activate(*, config_path: str | None, cutover_id: str) -> None:
-    from deerflow.config.app_config import AppConfig
-    from deerflow.persistence.engine import close_engine, get_engine, get_session_factory, init_engine_from_config
-    from deerflow.persistence.run.producer import activate_producer_fencing
+    from luminaai.config.app_config import AppConfig
+    from luminaai.persistence.engine import close_engine, get_engine, get_session_factory, init_engine_from_config
+    from luminaai.persistence.run.producer import activate_producer_fencing
 
     config = AppConfig.from_file(config_path)
     if config.database.backend != "postgres":

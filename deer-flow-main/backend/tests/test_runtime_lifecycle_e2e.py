@@ -25,7 +25,7 @@ import pytest
 from _agent_e2e_helpers import FakeToolCallingModel, build_single_tool_call_model
 from langchain_core.messages import AIMessage, HumanMessage
 
-from deerflow.runtime.checkpoint_state import build_state_mutation_graph
+from luminaai.runtime.checkpoint_state import build_state_mutation_graph
 
 pytestmark = pytest.mark.no_auto_user
 
@@ -40,7 +40,7 @@ models:
     api_key: $OPENAI_API_KEY
     base_url: $OPENAI_API_BASE
 sandbox:
-  use: deerflow.sandbox.local:LocalSandboxProvider
+  use: luminaai.sandbox.local:LocalSandboxProvider
 agents_api:
   enabled: true
 title:
@@ -189,20 +189,20 @@ def _build_fake_setup_agent_model(agent_name: str):
 
 
 @pytest.fixture
-def isolated_deer_flow_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    home = tmp_path / "deer-flow-home"
+def isolated_lumina_ai_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    home = tmp_path / "lumina-ai-home"
     home.mkdir()
-    monkeypatch.setenv("DEER_FLOW_HOME", str(home))
+    monkeypatch.setenv("LUMINA_AI_HOME", str(home))
     monkeypatch.setenv("OPENAI_API_KEY", "sk-fake-key-not-used")
     monkeypatch.setenv("OPENAI_API_BASE", "https://example.invalid")
 
     staged_config = tmp_path / "config.yaml"
     staged_config.write_text(_MINIMAL_CONFIG_YAML, encoding="utf-8")
-    monkeypatch.setenv("DEER_FLOW_CONFIG_PATH", str(staged_config))
+    monkeypatch.setenv("LUMINA_AI_CONFIG_PATH", str(staged_config))
 
     staged_extensions_config = tmp_path / "extensions_config.json"
     staged_extensions_config.write_text('{"mcpServers": {}, "skills": {}}', encoding="utf-8")
-    monkeypatch.setenv("DEER_FLOW_EXTENSIONS_CONFIG_PATH", str(staged_extensions_config))
+    monkeypatch.setenv("LUMINA_AI_EXTENSIONS_CONFIG_PATH", str(staged_extensions_config))
     return home
 
 
@@ -211,11 +211,11 @@ def _reset_process_singletons(monkeypatch: pytest.MonkeyPatch) -> None:
 
     The Gateway app/lifespan path reads process-wide caches before wiring
     request-scoped dependencies. These E2E tests stage a temporary
-    ``config.yaml``/``extensions_config.json`` and ``DEER_FLOW_HOME``, so the
+    ``config.yaml``/``extensions_config.json`` and ``LUMINA_AI_HOME``, so the
     caches below must be reset before app creation:
 
     - app_config / extensions_config: parsed config file caches.
-    - paths: ``DEER_FLOW_HOME``-derived filesystem paths.
+    - paths: ``LUMINA_AI_HOME``-derived filesystem paths.
     - persistence.engine: SQLAlchemy engine/session factory for the sqlite dir.
     - app.gateway.deps: cached local auth provider/repository.
 
@@ -225,10 +225,10 @@ def _reset_process_singletons(monkeypatch: pytest.MonkeyPatch) -> None:
     """
 
     from app.gateway import deps as deps_module
-    from deerflow.config import app_config as app_config_module
-    from deerflow.config import extensions_config as extensions_config_module
-    from deerflow.config import paths as paths_module
-    from deerflow.persistence import engine as engine_module
+    from luminaai.config import app_config as app_config_module
+    from luminaai.config import extensions_config as extensions_config_module
+    from luminaai.config import paths as paths_module
+    from luminaai.persistence import engine as engine_module
 
     for module, attr, value in (
         (app_config_module, "_app_config", None),
@@ -256,7 +256,7 @@ def _preserve_process_config_singletons(monkeypatch: pytest.MonkeyPatch) -> None
     loading the isolated test config does not leak into later tests.
     """
 
-    from deerflow.config import (
+    from luminaai.config import (
         acp_config,
         agents_api_config,
         checkpointer_config,
@@ -285,14 +285,14 @@ def _preserve_process_config_singletons(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 @pytest.fixture
-def isolated_app(isolated_deer_flow_home: Path, monkeypatch: pytest.MonkeyPatch):
+def isolated_app(isolated_lumina_ai_home: Path, monkeypatch: pytest.MonkeyPatch):
     _preserve_process_config_singletons(monkeypatch)
     _reset_process_singletons(monkeypatch)
 
-    from deerflow.config import app_config as app_config_module
+    from luminaai.config import app_config as app_config_module
 
     cfg = app_config_module.get_app_config()
-    cfg.database.sqlite_dir = str(isolated_deer_flow_home / "db")
+    cfg.database.sqlite_dir = str(isolated_lumina_ai_home / "db")
 
     from app.gateway.app import create_app
 
@@ -309,18 +309,18 @@ def test_lifespan_uses_sqlite_store_from_database_config(isolated_app):
 
 
 @pytest.fixture
-def isolated_app_with_title(isolated_deer_flow_home: Path, monkeypatch: pytest.MonkeyPatch):
-    config_path = isolated_deer_flow_home.parent / "config-title-enabled.yaml"
+def isolated_app_with_title(isolated_lumina_ai_home: Path, monkeypatch: pytest.MonkeyPatch):
+    config_path = isolated_lumina_ai_home.parent / "config-title-enabled.yaml"
     config_path.write_text(_MINIMAL_CONFIG_YAML.replace("title:\n  enabled: false", "title:\n  enabled: true"), encoding="utf-8")
-    monkeypatch.setenv("DEER_FLOW_CONFIG_PATH", str(config_path))
+    monkeypatch.setenv("LUMINA_AI_CONFIG_PATH", str(config_path))
 
     _preserve_process_config_singletons(monkeypatch)
     _reset_process_singletons(monkeypatch)
 
-    from deerflow.config import app_config as app_config_module
+    from luminaai.config import app_config as app_config_module
 
     cfg = app_config_module.get_app_config()
-    cfg.database.sqlite_dir = str(isolated_deer_flow_home / "db")
+    cfg.database.sqlite_dir = str(isolated_lumina_ai_home / "db")
 
     from app.gateway.app import create_app
 
@@ -742,7 +742,7 @@ def test_branch_inherits_only_a_valid_assistant_id(isolated_app, assistant_id, e
         assert [message["id"] for message in branch_state.json()["values"]["messages"]] == ["legacy-human", "legacy-answer"]
 
 
-def test_stream_run_executes_real_lead_agent_setup_agent_business_path(isolated_app, isolated_deer_flow_home: Path):
+def test_stream_run_executes_real_lead_agent_setup_agent_business_path(isolated_app, isolated_lumina_ai_home: Path):
     """A runtime stream should execute real lead-agent business code and tools."""
     from starlette.testclient import TestClient
 
@@ -750,7 +750,7 @@ def test_stream_run_executes_real_lead_agent_setup_agent_business_path(isolated_
 
     with (
         patch(
-            "deerflow.agents.lead_agent.agent.create_chat_model",
+            "luminaai.agents.lead_agent.agent.create_chat_model",
             new=_build_fake_setup_agent_model(agent_name),
         ),
         TestClient(isolated_app) as client,
@@ -796,10 +796,10 @@ def test_stream_run_executes_real_lead_agent_setup_agent_business_path(isolated_
         run = _wait_for_status(client, thread_id, run_id, "success", timeout=10.0)
         assert run["assistant_id"] == "lead_agent"
 
-        expected_soul = isolated_deer_flow_home / "users" / auth_user_id / "agents" / agent_name / "SOUL.md"
-        assert expected_soul.exists(), f"setup_agent did not write SOUL.md. tmp tree: {sorted(str(p.relative_to(isolated_deer_flow_home)) for p in isolated_deer_flow_home.rglob('SOUL.md'))}"
+        expected_soul = isolated_lumina_ai_home / "users" / auth_user_id / "agents" / agent_name / "SOUL.md"
+        assert expected_soul.exists(), f"setup_agent did not write SOUL.md. tmp tree: {sorted(str(p.relative_to(isolated_lumina_ai_home)) for p in isolated_lumina_ai_home.rglob('SOUL.md'))}"
         assert f"Agent name: {agent_name}" in expected_soul.read_text(encoding="utf-8")
-        assert not (isolated_deer_flow_home / "users" / "default" / "agents" / agent_name).exists()
+        assert not (isolated_lumina_ai_home / "users" / "default" / "agents" / agent_name).exists()
 
 
 @pytest.mark.parametrize("checkpoint_mode", ["full", "delta"])
@@ -809,12 +809,12 @@ def test_stream_run_executes_real_lead_agent_setup_agent_business_path(isolated_
 def test_static_breakpoint_resumes_with_null_input(isolated_app, checkpoint_mode, interrupt_at, endpoint, resume_input, caplog):
     from starlette.testclient import TestClient
 
-    from deerflow.config.app_config import get_app_config
+    from luminaai.config.app_config import get_app_config
 
     get_app_config().database.checkpoint_channel_mode = checkpoint_mode
     model = FakeToolCallingModel(responses=[AIMessage(content="One model call."), AIMessage(content="Repeated model call.")])
     with (
-        patch("deerflow.agents.lead_agent.agent.create_chat_model", return_value=model),
+        patch("luminaai.agents.lead_agent.agent.create_chat_model", return_value=model),
         TestClient(isolated_app) as client,
     ):
         assert isolated_app.state.mcp_task_repo is not None
@@ -875,11 +875,11 @@ def test_static_breakpoint_resumes_with_null_input(isolated_app, checkpoint_mode
 def test_null_input_does_not_start_a_new_turn(isolated_app, checkpoint_mode):
     from starlette.testclient import TestClient
 
-    from deerflow.config.app_config import get_app_config
+    from luminaai.config.app_config import get_app_config
 
     get_app_config().database.checkpoint_channel_mode = checkpoint_mode
     model = FakeToolCallingModel(responses=[AIMessage(content="Original answer."), AIMessage(content="Unexpected repeat.")])
-    with patch("deerflow.agents.lead_agent.agent.create_chat_model", return_value=model), TestClient(isolated_app) as client:
+    with patch("luminaai.agents.lead_agent.agent.create_chat_model", return_value=model), TestClient(isolated_app) as client:
         headers = {"X-CSRF-Token": _register_user(client)}
         thread_id = _create_thread(client, headers["X-CSRF-Token"])
         path = f"/api/threads/{thread_id}/runs/wait"
@@ -1037,7 +1037,7 @@ def test_cancel_wait_false_generates_title_from_graph_input_before_checkpoint(is
 async def test_sse_consumer_disconnect_cancels_inflight_run():
     """A disconnected SSE request should cancel an in-flight run when configured."""
     from app.gateway.services import sse_consumer
-    from deerflow.runtime import DisconnectMode, MemoryStreamBridge, RunManager, RunStatus
+    from luminaai.runtime import DisconnectMode, MemoryStreamBridge, RunManager, RunStatus
 
     bridge = MemoryStreamBridge()
     run_manager = RunManager()

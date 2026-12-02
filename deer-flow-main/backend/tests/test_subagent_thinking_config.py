@@ -2,9 +2,9 @@
 
 import pytest
 
-from deerflow.config.subagents_config import CustomSubagentConfig, SubagentOverrideConfig, SubagentsAppConfig
-from deerflow.persistence.managed_subagents import ManagedSubagentDefinition
-from deerflow.subagents import registry
+from luminaai.config.subagents_config import CustomSubagentConfig, SubagentOverrideConfig, SubagentsAppConfig
+from luminaai.persistence.managed_subagents import ManagedSubagentDefinition
+from luminaai.subagents import registry
 
 
 @pytest.mark.parametrize("source", ["builtin", "config", "managed"])

@@ -20,14 +20,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deerflow.authz.provider import AuthzDecision, AuthzReason
-from deerflow.authz.rbac import RbacAuthorizationProvider
-from deerflow.authz.sandbox_authz import authorize_sandbox_execution
-from deerflow.config.app_config import AppConfig
-from deerflow.config.authorization_config import AuthorizationConfig, AuthorizationProviderConfig
-from deerflow.config.model_config import ModelConfig
-from deerflow.config.sandbox_config import SandboxConfig
-from deerflow.sandbox.exceptions import SandboxAuthorizationError
+from luminaai.authz.provider import AuthzDecision, AuthzReason
+from luminaai.authz.rbac import RbacAuthorizationProvider
+from luminaai.authz.sandbox_authz import authorize_sandbox_execution
+from luminaai.config.app_config import AppConfig
+from luminaai.config.authorization_config import AuthorizationConfig, AuthorizationProviderConfig
+from luminaai.config.model_config import ModelConfig
+from luminaai.config.sandbox_config import SandboxConfig
+from luminaai.sandbox.exceptions import SandboxAuthorizationError
 
 # ── Helpers ────────────────────────────────────────────────────────────
 
@@ -36,7 +36,7 @@ def _make_app_config() -> AppConfig:
     """Build a minimal AppConfig for authorization tests."""
     return AppConfig(
         models=[ModelConfig(name="gpt-4", model="gpt-4", use="langchain_openai:ChatOpenAI")],
-        sandbox=SandboxConfig(use="deerflow.sandbox.local:LocalSandboxProvider"),
+        sandbox=SandboxConfig(use="luminaai.sandbox.local:LocalSandboxProvider"),
         authorization=AuthorizationConfig(),
     )
 
@@ -77,7 +77,7 @@ def test_authorize_sandbox_rbac_allow(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
     authorize_sandbox_execution(context=_context(), app_config=app_config)  # must not raise
@@ -89,7 +89,7 @@ def test_authorize_sandbox_rbac_deny(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
     with pytest.raises(SandboxAuthorizationError, match="not permitted for your role"):
@@ -102,7 +102,7 @@ def test_authorize_sandbox_rbac_deny_via_bool(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
     with pytest.raises(SandboxAuthorizationError):
@@ -115,7 +115,7 @@ def test_authorize_sandbox_no_policy_is_unrestricted(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
     authorize_sandbox_execution(context=_context(), app_config=app_config)  # must not raise
@@ -139,7 +139,7 @@ def test_authorize_sandbox_provider_error_fail_closed(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config, fail_closed=True)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: _ErrorProvider(),
     )
     with pytest.raises(SandboxAuthorizationError):
@@ -164,7 +164,7 @@ def test_authorize_sandbox_provider_error_fail_open(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config, fail_closed=False)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: _ErrorProvider(),
     )
     authorize_sandbox_execution(context=_context(), app_config=app_config)  # must not raise
@@ -181,7 +181,7 @@ def test_authorize_sandbox_internal_caller_uses_default_role(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config, default_role="admin")
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
     # Internal caller with system_role=None → default_role="admin" → allowed.
@@ -197,7 +197,7 @@ def test_authorize_sandbox_denied_error_carries_role(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
     with pytest.raises(SandboxAuthorizationError) as exc_info:
@@ -215,16 +215,16 @@ def test_ensure_sandbox_initialized_denies_on_authz_reject(monkeypatch):
     before provider.acquire is touched, so a denied role never acquires a
     sandbox (and the error propagates as a friendly ToolMessage upstream).
     """
-    from deerflow.sandbox import tools as sandbox_tools
+    from luminaai.sandbox import tools as sandbox_tools
 
     provider = RbacAuthorizationProvider(roles={"user": {"sandbox": {"allow": []}}})
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
 
     runtime = SimpleNamespace(
         state={"sandbox": None},
@@ -242,16 +242,16 @@ def test_ensure_sandbox_initialized_denies_on_authz_reject(monkeypatch):
 
 def test_ensure_sandbox_initialized_rechecks_authz_for_reused_sandbox(monkeypatch):
     """A persisted sandbox id must not outlive a revoked execute grant."""
-    from deerflow.sandbox import tools as sandbox_tools
+    from luminaai.sandbox import tools as sandbox_tools
 
     provider = RbacAuthorizationProvider(roles={"user": {"sandbox": {"allow": []}}})
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
 
     sandbox_provider = MagicMock()
     sandbox_provider.get.return_value = MagicMock()
@@ -270,8 +270,8 @@ def test_ensure_sandbox_initialized_rechecks_authz_for_reused_sandbox(monkeypatc
 
 def test_ensure_sandbox_initialized_allows_on_authz_permit(monkeypatch):
     """ensure_sandbox_initialized proceeds to acquire on allow."""
-    from deerflow.sandbox import tools as sandbox_tools
-    from deerflow.sandbox.sandbox_provider import (
+    from luminaai.sandbox import tools as sandbox_tools
+    from luminaai.sandbox.sandbox_provider import (
         reset_sandbox_provider,
         set_sandbox_provider,
     )
@@ -280,10 +280,10 @@ def test_ensure_sandbox_initialized_allows_on_authz_permit(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
 
     acquired = {"called": False}
 
@@ -341,7 +341,7 @@ def test_authorize_sandbox_calls_provider_with_correct_request(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
     authorize_sandbox_execution(context=_context(), app_config=app_config)
@@ -361,7 +361,7 @@ def test_authorize_sandbox_calls_provider_with_correct_request(monkeypatch):
 
 def test_gateway_missing_client_keeps_infrastructure_error_lease():
     from app.gateway.authz import try_acquire_sandbox_for_request
-    from deerflow.sandbox.lease import discard_sandbox_lease_manager
+    from luminaai.sandbox.lease import discard_sandbox_lease_manager
 
     provider = MagicMock()
     provider.acquire_async = AsyncMock(return_value="lost-after-acquire")
@@ -387,7 +387,7 @@ def test_gateway_missing_client_keeps_infrastructure_error_lease():
 @pytest.mark.parametrize("failure", ["acquire", "lookup", "rollback"])
 def test_gateway_client_lease_preserves_provider_errors(failure):
     from app.gateway.authz import try_acquire_sandbox_for_request
-    from deerflow.sandbox.lease import discard_sandbox_lease_manager
+    from luminaai.sandbox.lease import discard_sandbox_lease_manager
 
     error = RuntimeError(f"{failure} failed")
     provider = MagicMock()
@@ -426,7 +426,7 @@ def _make_upload_app(monkeypatch, provider, *, fail_closed: bool = True):
         lambda: app_config.authorization,
     )
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
 
@@ -528,7 +528,7 @@ def test_authorize_sandbox_resolution_error_fail_open_allows(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config, fail_closed=False)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         _boom,
     )
     authorize_sandbox_execution(context=_context(), app_config=app_config)  # must not raise
@@ -543,7 +543,7 @@ def test_authorize_sandbox_resolution_error_fail_closed_denies(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config, fail_closed=True)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         _boom,
     )
     with pytest.raises(SandboxAuthorizationError):
@@ -560,16 +560,16 @@ def test_eager_before_agent_deny_skips_acquisition(monkeypatch):
     """
     from types import SimpleNamespace as _NS
 
-    from deerflow.sandbox.middleware import SandboxMiddleware
+    from luminaai.sandbox.middleware import SandboxMiddleware
 
     provider = RbacAuthorizationProvider(roles={"user": {"sandbox": {"allow": []}}})
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
 
     acquired = {"called": False}
 
@@ -606,7 +606,7 @@ def test_artifact_sandbox_sync_skipped_when_denied(monkeypatch, tmp_path):
         lambda: app_config.authorization,
     )
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
 
@@ -627,7 +627,7 @@ def test_artifact_sandbox_sync_skipped_when_denied(monkeypatch, tmp_path):
         "app.gateway.deps.get_optional_user_from_request",
         AsyncMock(return_value=_request_user()),
     )
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
 
     from _router_auth_helpers import call_unwrapped
 
@@ -656,17 +656,17 @@ def test_artifact_sandbox_sync_skipped_when_denied(monkeypatch, tmp_path):
 
 def test_safe_app_config_denies_after_authz_config_becomes_unreadable(monkeypatch):
     """A config that was authorization-enabled must fail closed after becoming unreadable."""
-    from deerflow.authz import sandbox_authz as mod
+    from luminaai.authz import sandbox_authz as mod
 
     app_config = _make_app_config()
     _enable_authz(app_config)
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
     assert mod.safe_app_config() is app_config
 
     def _unreadable():
         raise FileNotFoundError("config.yaml was removed after startup")
 
-    monkeypatch.setattr("deerflow.config.get_app_config", _unreadable)
+    monkeypatch.setattr("luminaai.config.get_app_config", _unreadable)
     with pytest.raises(SandboxAuthorizationError) as exc_info:
         mod.safe_app_config()
     assert "temporarily unavailable" in str(exc_info.value)
@@ -674,15 +674,15 @@ def test_safe_app_config_denies_after_authz_config_becomes_unreadable(monkeypatc
 
 def test_safe_app_config_still_denies_with_fail_closed_false(monkeypatch):
     """The unavailable-policy error is intentional even if the old policy said fail_open."""
-    from deerflow.authz import sandbox_authz as mod
+    from luminaai.authz import sandbox_authz as mod
 
     app_config = _make_app_config()
     _enable_authz(app_config, fail_closed=False)
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
     assert mod.safe_app_config() is app_config
 
     monkeypatch.setattr(
-        "deerflow.config.get_app_config",
+        "luminaai.config.get_app_config",
         lambda: (_ for _ in ()).throw(FileNotFoundError("config.yaml removed")),
     )
     with pytest.raises(SandboxAuthorizationError):
@@ -691,13 +691,13 @@ def test_safe_app_config_still_denies_with_fail_closed_false(monkeypatch):
 
 def test_safe_app_config_uses_loaded_config_before_first_helper_call(monkeypatch):
     """A config loaded by the ordinary loader must arm the guard before the first helper call."""
-    from deerflow.authz import sandbox_authz as mod
+    from luminaai.authz import sandbox_authz as mod
 
     app_config = _make_app_config()
     _enable_authz(app_config)
-    monkeypatch.setattr("deerflow.authz.sandbox_authz.peek_loaded_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.authz.sandbox_authz.peek_loaded_app_config", lambda: app_config)
     monkeypatch.setattr(
-        "deerflow.config.get_app_config",
+        "luminaai.config.get_app_config",
         lambda: (_ for _ in ()).throw(FileNotFoundError("config.yaml removed")),
     )
 
@@ -708,7 +708,7 @@ def test_safe_app_config_uses_loaded_config_before_first_helper_call(monkeypatch
 
 def test_safe_app_config_does_not_log_config_exception_details(monkeypatch, caplog):
     """The deny warning records the exception type, not configuration values."""
-    from deerflow.authz import sandbox_authz as mod
+    from luminaai.authz import sandbox_authz as mod
 
     mod._authorization_config_loaded = True
     secret = "token=SUPERSECRET"
@@ -716,7 +716,7 @@ def test_safe_app_config_does_not_log_config_exception_details(monkeypatch, capl
     def _unreadable():
         raise ValueError(secret)
 
-    monkeypatch.setattr("deerflow.config.get_app_config", _unreadable)
+    monkeypatch.setattr("luminaai.config.get_app_config", _unreadable)
     with caplog.at_level("WARNING", logger=mod.__name__):
         with pytest.raises(SandboxAuthorizationError):
             mod.safe_app_config()
@@ -732,13 +732,13 @@ def test_authorize_sandbox_no_config_file_is_noop(monkeypatch):
     config-less environments, which previously propagated out of the gate and
     broke ensure_sandbox_initialized's direct-call tests.
     """
-    from deerflow.authz import sandbox_authz as mod
+    from luminaai.authz import sandbox_authz as mod
 
     def _no_config():
         raise FileNotFoundError("config.yaml file not found in the project root")
 
-    monkeypatch.setattr("deerflow.config.get_app_config", _no_config)
-    # safe_app_config imports get_app_config lazily from deerflow.config.
+    monkeypatch.setattr("luminaai.config.get_app_config", _no_config)
+    # safe_app_config imports get_app_config lazily from luminaai.config.
     assert mod.safe_app_config() is None
     # And the gate itself tolerates app_config=None (same as disabled).
     authorize_sandbox_execution(context=_context(), app_config=None)  # must not raise
@@ -789,16 +789,16 @@ def test_ensure_sandbox_initialized_async_denies_on_authz_reject(monkeypatch):
     Regression for willem-bd's round-4 finding — the async gate copy is
     verbatim-sync, so without this test deleting it would leave the suite green.
     """
-    from deerflow.sandbox import tools as sandbox_tools
+    from luminaai.sandbox import tools as sandbox_tools
 
     provider = RbacAuthorizationProvider(roles={"user": {"sandbox": {"allow": []}}})
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
 
     sandbox_provider = MagicMock()
     sandbox_provider.acquire_async = AsyncMock(side_effect=AssertionError("must not acquire"))
@@ -818,16 +818,16 @@ def test_ensure_sandbox_initialized_async_denies_on_authz_reject(monkeypatch):
 
 def test_ensure_sandbox_initialized_async_rechecks_authz_for_reused_sandbox(monkeypatch):
     """Async tool calls also re-check a revoked grant before sandbox reuse."""
-    from deerflow.sandbox import tools as sandbox_tools
+    from luminaai.sandbox import tools as sandbox_tools
 
     provider = RbacAuthorizationProvider(roles={"user": {"sandbox": {"allow": []}}})
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
 
     sandbox_provider = MagicMock()
     sandbox_provider.get.return_value = MagicMock()
@@ -848,7 +848,7 @@ def test_ensure_sandbox_initialized_async_rechecks_authz_for_reused_sandbox(monk
 
 def test_async_provider_is_constructed_on_running_event_loop(monkeypatch):
     """A loop-affine custom provider must not be constructed in a worker."""
-    from deerflow.authz.sandbox_authz import authorize_sandbox_execution_async
+    from luminaai.authz.sandbox_authz import authorize_sandbox_execution_async
 
     provider_module = ModuleType("loop_affine_authz_test_provider")
     constructed_on = []
@@ -891,7 +891,7 @@ def test_async_provider_is_constructed_on_running_event_loop(monkeypatch):
 
 def test_async_sandbox_tool_authorizes_once_via_async_provider(monkeypatch):
     """One async tool invocation must make one async authorization decision."""
-    from deerflow.sandbox import tools as sandbox_tools
+    from luminaai.sandbox import tools as sandbox_tools
 
     provider = MagicMock()
     provider.authorize.return_value = AuthzDecision(allow=True)
@@ -899,10 +899,10 @@ def test_async_sandbox_tool_authorizes_once_via_async_provider(monkeypatch):
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
 
     sandbox = MagicMock()
     sandbox.list_dir.return_value = []
@@ -943,7 +943,7 @@ def _composed_file_request(name, args, runtime, messages=()):
 
 
 def _install_composed_file_authz(monkeypatch, *, allow=True):
-    from deerflow.sandbox import tools as sandbox_tools
+    from luminaai.sandbox import tools as sandbox_tools
 
     provider = MagicMock()
     provider.authorize.return_value = AuthzDecision(allow=allow)
@@ -951,10 +951,10 @@ def _install_composed_file_authz(monkeypatch, *, allow=True):
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
 
     sandbox = MagicMock()
     sandbox.id = "sbx-existing"
@@ -975,8 +975,8 @@ def test_composed_sync_file_tool_authorizes_once(monkeypatch, tool_name):
     """Read-before-write re-entry shares one synchronous provider decision."""
     from langchain_core.messages import ToolMessage
 
-    from deerflow.agents.middlewares.read_before_write_middleware import ReadBeforeWriteMiddleware
-    from deerflow.sandbox import tools as sandbox_tools
+    from luminaai.agents.middlewares.read_before_write_middleware import ReadBeforeWriteMiddleware
+    from luminaai.sandbox import tools as sandbox_tools
 
     provider, sandbox, runtime = _install_composed_file_authz(monkeypatch)
     path = "/mnt/user-data/outputs/report.md"
@@ -1005,7 +1005,7 @@ def test_composed_sync_file_tool_authorizes_once(monkeypatch, tool_name):
         sandbox.read_file.return_value = "v1"
         args = {"description": "edit report", "path": path, "old_str": "v1", "new_str": "v2"}
         read_mark = ToolMessage(content="v1", tool_call_id="prior-read", name="read_file")
-        read_mark.additional_kwargs["deerflow_read_mark"] = {
+        read_mark.additional_kwargs["luminaai_read_mark"] = {
             "path": path,
             "hash": hashlib.sha256(b"v1").hexdigest(),
         }
@@ -1029,8 +1029,8 @@ def test_composed_async_file_tool_authorizes_once(monkeypatch, tool_name):
 
     from langchain_core.messages import ToolMessage
 
-    from deerflow.agents.middlewares.read_before_write_middleware import ReadBeforeWriteMiddleware
-    from deerflow.sandbox import tools as sandbox_tools
+    from luminaai.agents.middlewares.read_before_write_middleware import ReadBeforeWriteMiddleware
+    from luminaai.sandbox import tools as sandbox_tools
 
     provider, sandbox, runtime = _install_composed_file_authz(monkeypatch)
     path = "/mnt/user-data/outputs/report.md"
@@ -1059,7 +1059,7 @@ def test_composed_async_file_tool_authorizes_once(monkeypatch, tool_name):
         sandbox.read_file.return_value = "v1"
         args = {"description": "edit report", "path": path, "old_str": "v1", "new_str": "v2"}
         read_mark = ToolMessage(content="v1", tool_call_id="prior-read", name="read_file")
-        read_mark.additional_kwargs["deerflow_read_mark"] = {
+        read_mark.additional_kwargs["luminaai_read_mark"] = {
             "path": path,
             "hash": hashlib.sha256(b"v1").hexdigest(),
         }
@@ -1081,9 +1081,9 @@ def test_composed_write_authorization_deny_is_not_swallowed(monkeypatch, is_asyn
     """The gate's generic fail-open path must never turn an authz deny into allow."""
     import asyncio
 
-    import deerflow.agents.middlewares.read_before_write_middleware as read_before_write_module
-    from deerflow.agents.middlewares.read_before_write_middleware import ReadBeforeWriteMiddleware
-    from deerflow.sandbox.exceptions import SandboxAuthorizationError
+    import luminaai.agents.middlewares.read_before_write_middleware as read_before_write_module
+    from luminaai.agents.middlewares.read_before_write_middleware import ReadBeforeWriteMiddleware
+    from luminaai.sandbox.exceptions import SandboxAuthorizationError
 
     stamped_exceptions = []
     original_stamp_exception_meta = read_before_write_module.stamp_exception_meta
@@ -1127,16 +1127,16 @@ def test_abefore_agent_deny_skips_acquisition(monkeypatch):
 
     Async counterpart of test_eager_before_agent_deny_skips_acquisition.
     """
-    from deerflow.sandbox.middleware import SandboxMiddleware
+    from luminaai.sandbox.middleware import SandboxMiddleware
 
     provider = RbacAuthorizationProvider(roles={"user": {"sandbox": {"allow": []}}})
     app_config = _make_app_config()
     _enable_authz(app_config)
     monkeypatch.setattr(
-        "deerflow.authz.sandbox_authz.resolve_authorization_provider",
+        "luminaai.authz.sandbox_authz.resolve_authorization_provider",
         lambda config: provider,
     )
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: app_config)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: app_config)
 
     acquired = {"called": False}
 

@@ -12,8 +12,8 @@ from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from deerflow.runtime.events.store.base import RunEventStore
-    from deerflow.runtime.runs.manager import RunManager
+    from luminaai.runtime.events.store.base import RunEventStore
+    from luminaai.runtime.runs.manager import RunManager
 
 logger = logging.getLogger(__name__)
 

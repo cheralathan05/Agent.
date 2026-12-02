@@ -40,8 +40,8 @@ FRONTEND_PREFIXES = (
     "contracts/",
     "examples/",
     "skills/public/",
-    "backend/packages/harness/deerflow/capabilities/builtin.json",
-    "backend/packages/harness/deerflow/extensions/documentation.py",
+    "backend/packages/harness/luminaai/capabilities/builtin.json",
+    "backend/packages/harness/luminaai/extensions/documentation.py",
 )
 
 # The backend suite never reads frontend sources, tests or static assets ...

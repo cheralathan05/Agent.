@@ -7,10 +7,10 @@ import uuid
 from collections.abc import Mapping
 from contextlib import asynccontextmanager
 
-from deerflow_extension_api import AgentRunError
 from fastapi import HTTPException, Request
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Overwrite
+from luminaai_extension_api import AgentRunError
 
 from app.gateway.deps import get_checkpointer, get_run_event_store, get_run_manager, get_thread_store
 from app.gateway.extension_artifacts import snapshot_sandbox
@@ -20,19 +20,19 @@ from app.gateway.persistent_writes import run_drained_write
 from app.gateway.services import build_checkpoint_state_mutation_accessor
 from app.gateway.share_snapshot import MAX_SHARE_FILE_BYTES, OUTPUT_PREFIX, artifact_path
 from app.gateway.utils import sanitize_log_param
-from deerflow.config.paths import get_paths
-from deerflow.persistence.thread_meta import ThreadMetaStore
-from deerflow.persistence.thread_shares.sql import ThreadShareRepository
-from deerflow.runtime import ConflictError, ThreadOperationKind
-from deerflow.runtime.checkpointer.seed import delete_thread_checkpoints
-from deerflow.runtime.context_keys import checkpoint_agent_binding_metadata
-from deerflow.runtime.events.store.db import DbRunEventStore
-from deerflow.runtime.goal import goal_thread_lock
-from deerflow.runtime.journal import build_branch_history_seed_events
-from deerflow.runtime.user_context import get_effective_user_id
-from deerflow.sandbox.artifact_snapshot import publish_snapshot
-from deerflow.utils.file_io import run_file_io
-from deerflow.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_KEY, IMPORTED_HISTORY_UNRESOLVED
+from luminaai.config.paths import get_paths
+from luminaai.persistence.thread_meta import ThreadMetaStore
+from luminaai.persistence.thread_shares.sql import ThreadShareRepository
+from luminaai.runtime import ConflictError, ThreadOperationKind
+from luminaai.runtime.checkpointer.seed import delete_thread_checkpoints
+from luminaai.runtime.context_keys import checkpoint_agent_binding_metadata
+from luminaai.runtime.events.store.db import DbRunEventStore
+from luminaai.runtime.goal import goal_thread_lock
+from luminaai.runtime.journal import build_branch_history_seed_events
+from luminaai.runtime.user_context import get_effective_user_id
+from luminaai.sandbox.artifact_snapshot import publish_snapshot
+from luminaai.utils.file_io import run_file_io
+from luminaai.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_KEY, IMPORTED_HISTORY_UNRESOLVED
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +102,7 @@ async def fork_share(request: Request, repo: ThreadShareRepository, token: str, 
     if share["artifacts"] and not _ARTIFACT_IMPORT_SUPPORTED:
         raise AgentRunError(422, "Importing a share with artifacts requires POSIX")
     owner = get_effective_user_id()
-    thread_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"deerflow-share:{owner}:{share['share_id']}:{request_id}"))
+    thread_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"luminaai-share:{owner}:{share['share_id']}:{request_id}"))
     threads = get_thread_store(request)
     async with goal_thread_lock(thread_id):
         existing = await threads.get(thread_id, user_id=owner)

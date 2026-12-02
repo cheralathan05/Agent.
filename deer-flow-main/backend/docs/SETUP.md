@@ -1,16 +1,16 @@
 # Setup Guide
 
-Quick setup instructions for DeerFlow.
+Quick setup instructions for LuminaAI.
 
 ## Configuration Setup
 
-DeerFlow uses a YAML configuration file that should be placed in the **project root directory**.
+LuminaAI uses a YAML configuration file that should be placed in the **project root directory**.
 
 ### Steps
 
 1. **Navigate to project root**:
    ```bash
-   cd /path/to/deer-flow
+   cd /path/to/lumina-ai
    ```
 
 2. **Copy example configuration**:
@@ -24,7 +24,7 @@ DeerFlow uses a YAML configuration file that should be placed in the **project r
    export OPENAI_API_KEY="your-key-here"
 
    # Optional: pin the project root when running from another directory
-   export DEER_FLOW_PROJECT_ROOT="/path/to/deer-flow"
+   export LUMINA_AI_PROJECT_ROOT="/path/to/lumina-ai"
 
    # Option B: Edit config.yaml directly
    vim config.yaml  # or your preferred editor
@@ -38,31 +38,31 @@ DeerFlow uses a YAML configuration file that should be placed in the **project r
    anchored to this directory; `--no-sync` retains its installed extras.
 
    ```bash
-   uv run --no-sync --project backend python -c "from deerflow.config import get_app_config; print('✓ Config loaded:', get_app_config().models[0].name)"
+   uv run --no-sync --project backend python -c "from luminaai.config import get_app_config; print('✓ Config loaded:', get_app_config().models[0].name)"
    ```
 
 ## Important Notes
 
-- **Location**: `config.yaml` should be in `deer-flow/` (project root)
+- **Location**: `config.yaml` should be in `lumina-ai/` (project root)
 - **Git**: `config.yaml` is automatically ignored by git (contains secrets)
-- **Runtime root**: Set `DEER_FLOW_PROJECT_ROOT` if DeerFlow may start from outside the project root
-- **Runtime data**: State defaults to `.deer-flow` under the project root; set `DEER_FLOW_HOME` to move it
-- **Skills**: Skills default to `skills/` under the project root; set `DEER_FLOW_SKILLS_PATH` or `skills.path` to move them
+- **Runtime root**: Set `LUMINA_AI_PROJECT_ROOT` if LuminaAI may start from outside the project root
+- **Runtime data**: State defaults to `.lumina-ai` under the project root; set `LUMINA_AI_HOME` to move it
+- **Skills**: Skills default to `skills/` under the project root; set `LUMINA_AI_SKILLS_PATH` or `skills.path` to move them
 
 ## Configuration File Locations
 
 The backend searches for `config.yaml` in this order:
 
 1. Explicit `config_path` argument from code
-2. `DEER_FLOW_CONFIG_PATH` environment variable (if set)
-3. `config.yaml` under `DEER_FLOW_PROJECT_ROOT`, or the current working directory when `DEER_FLOW_PROJECT_ROOT` is unset
+2. `LUMINA_AI_CONFIG_PATH` environment variable (if set)
+3. `config.yaml` under `LUMINA_AI_PROJECT_ROOT`, or the current working directory when `LUMINA_AI_PROJECT_ROOT` is unset
 4. Legacy backend/repository-root locations for monorepo compatibility
 
-**Recommended**: Place `config.yaml` in project root (`deer-flow/config.yaml`).
+**Recommended**: Place `config.yaml` in project root (`lumina-ai/config.yaml`).
 
 ## Sandbox Setup (Optional but Recommended)
 
-If you plan to use Docker/Container-based sandbox (configured in `config.yaml` under `sandbox.use: deerflow.community.aio_sandbox:AioSandboxProvider`), it's highly recommended to pre-pull the container image:
+If you plan to use Docker/Container-based sandbox (configured in `config.yaml` under `sandbox.use: luminaai.community.aio_sandbox:AioSandboxProvider`), it's highly recommended to pre-pull the container image:
 
 ```bash
 # From project root
@@ -82,13 +82,13 @@ If you skip this step, the image will be automatically pulled on first agent exe
 
 ```bash
 # Check where the backend is looking
-cd /path/to/deer-flow
-uv run --no-sync --project backend python -c "from deerflow.config.app_config import AppConfig; print(AppConfig.resolve_config_path())"
+cd /path/to/lumina-ai
+uv run --no-sync --project backend python -c "from luminaai.config.app_config import AppConfig; print(AppConfig.resolve_config_path())"
 ```
 
 If it can't find the config:
 1. Ensure you've copied `config.example.yaml` to `config.yaml`
-2. Verify you're in the project root, or set `DEER_FLOW_PROJECT_ROOT`
+2. Verify you're in the project root, or set `LUMINA_AI_PROJECT_ROOT`
 3. Check the file exists: `ls -la config.yaml`
 
 ### Permission denied

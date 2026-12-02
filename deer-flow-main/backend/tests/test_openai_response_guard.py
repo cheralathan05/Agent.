@@ -5,8 +5,8 @@ import asyncio
 import httpx
 import pytest
 
-from deerflow.models.openai_response import GuardedChatOpenAI
-from deerflow.models.response_errors import EmptyModelResponseError
+from luminaai.models.openai_response import GuardedChatOpenAI
+from luminaai.models.response_errors import EmptyModelResponseError
 
 
 def test_http_200_with_empty_choices_raises_retryable_response_error():

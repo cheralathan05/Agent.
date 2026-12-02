@@ -14,7 +14,7 @@ pytestmark = pytest.mark.bundled_extension
 
 @pytest.fixture(autouse=True)
 def extension_path(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/deerflow-extension-agent-teams"))
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "examples/luminaai-extension-agent-teams"))
 
 
 @pytest.mark.parametrize(
@@ -22,7 +22,7 @@ def extension_path(monkeypatch):
     [None, "", "sqlite:///private", "host=private password=secret", "http://private"],
 )
 def test_postgres_store_rejects_invalid_urls_without_echoing_credentials(url):
-    from deerflow_extension_agent_teams.postgres_store import PostgresStore
+    from luminaai_extension_agent_teams.postgres_store import PostgresStore
 
     with pytest.raises(ValueError, match="storage_url") as error:
         PostgresStore(url)
@@ -44,15 +44,15 @@ def test_postgres_store_rejects_invalid_urls_without_echoing_credentials(url):
     ],
 )
 def test_postgres_store_rejects_invalid_schema(schema):
-    from deerflow_extension_agent_teams.postgres_store import PostgresStore
+    from luminaai_extension_agent_teams.postgres_store import PostgresStore
 
     with pytest.raises(ValueError, match="storage_schema"):
         PostgresStore("postgresql://localhost/test", schema)
 
 
 def test_postgres_constructor_is_lazy_and_closed_store_requires_acquisition():
-    from deerflow_extension_agent_teams.postgres_store import PostgresStore
-    from deerflow_extension_agent_teams.store import StoreUnavailable
+    from luminaai_extension_agent_teams.postgres_store import PostgresStore
+    from luminaai_extension_agent_teams.store import StoreUnavailable
 
     store = PostgresStore("postgresql://localhost/test")
     with pytest.raises(StoreUnavailable):
@@ -66,7 +66,7 @@ def postgres_store():
     if not url:
         pytest.skip("requires TEST_POSTGRES_URI")
     psycopg = pytest.importorskip("psycopg")
-    from deerflow_extension_agent_teams.postgres_store import PostgresStore
+    from luminaai_extension_agent_teams.postgres_store import PostgresStore
     from psycopg import sql
 
     schema = "teams_test_" + uuid.uuid4().hex
@@ -141,9 +141,9 @@ def test_postgres_concurrent_team_count_is_bounded(postgres_store):
 
 
 def test_postgres_artifact_quota_atomicity_restart_and_immutable_bytes(postgres_store, monkeypatch):
-    import deerflow_extension_agent_teams.artifacts as artifacts
+    import luminaai_extension_agent_teams.artifacts as artifacts
     import psycopg
-    from deerflow_extension_agent_teams.postgres_store import PostgresStore
+    from luminaai_extension_agent_teams.postgres_store import PostgresStore
     from psycopg import sql
 
     store, url, schema = postgres_store
@@ -192,8 +192,8 @@ def test_postgres_artifact_quota_atomicity_restart_and_immutable_bytes(postgres_
 
 def test_postgres_lock_loss_blocks_old_store_and_allows_new_owner(postgres_store):
     import psycopg
-    from deerflow_extension_agent_teams.postgres_store import PostgresStore
-    from deerflow_extension_agent_teams.store import StoreUnavailable
+    from luminaai_extension_agent_teams.postgres_store import PostgresStore
+    from luminaai_extension_agent_teams.store import StoreUnavailable
 
     store, url, schema = postgres_store
     store.create("alice", team("retained"))
@@ -220,8 +220,8 @@ def test_postgres_lock_loss_blocks_old_store_and_allows_new_owner(postgres_store
 def test_postgres_missing_optional_dependency_has_an_actionable_error(monkeypatch):
     import builtins
 
-    from deerflow_extension_agent_teams.postgres_store import PostgresStore
-    from deerflow_extension_agent_teams.store import StoreUnavailable
+    from luminaai_extension_agent_teams.postgres_store import PostgresStore
+    from luminaai_extension_agent_teams.store import StoreUnavailable
 
     original_import = builtins.__import__
 
@@ -240,7 +240,7 @@ def test_postgres_missing_optional_dependency_has_an_actionable_error(monkeypatc
 
 
 def test_postgres_explicit_unlock_fences_store_writes(postgres_store):
-    from deerflow_extension_agent_teams.store import StoreUnavailable
+    from luminaai_extension_agent_teams.store import StoreUnavailable
 
     store, _, _ = postgres_store
     assert store._connection.execute("SELECT pg_advisory_unlock(%s)", (store.lock_key,)).fetchone() == (True,)
@@ -250,7 +250,7 @@ def test_postgres_explicit_unlock_fences_store_writes(postgres_store):
 
 
 def test_postgres_sql_failure_redacts_values_and_closes_connection(postgres_store):
-    from deerflow_extension_agent_teams.store import StoreUnavailable
+    from luminaai_extension_agent_teams.store import StoreUnavailable
 
     store, _, _ = postgres_store
     store.create("alice", team("private-team-name"))
@@ -263,7 +263,7 @@ def test_postgres_sql_failure_redacts_values_and_closes_connection(postgres_stor
 
 def test_postgres_schemas_have_independent_service_ownership(postgres_store):
     import psycopg
-    from deerflow_extension_agent_teams.postgres_store import PostgresStore
+    from luminaai_extension_agent_teams.postgres_store import PostgresStore
     from psycopg import sql
 
     store, url, schema = postgres_store

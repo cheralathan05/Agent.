@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from deerflow_extension_api import AgentRunError
+from luminaai_extension_api import AgentRunError
 from test_agent_teams_plugin import Runs, artifact_tools, context, create, producing_task
 from test_agent_teams_plugin import plugin as plugin
 from test_extension_agent_runs import host as host
@@ -96,7 +96,7 @@ async def test_remote_snapshot_lease_survives_into_agent_execution(runtime, remo
 
 @pytest.mark.asyncio
 async def test_admission_checks_files_before_agent_and_reconciles_completed_key_first(runtime):
-    from deerflow.config.paths import get_paths
+    from luminaai.config.paths import get_paths
 
     runs, state, request, _, handles = runtime
     runs = runs.for_plugin("artifact-fixture")
@@ -214,7 +214,7 @@ async def ready_attachment(plugin):
 @pytest.mark.parametrize("clarification", [False, True])
 @pytest.mark.parametrize("lost_ack", [False, True])
 async def test_resumed_task_registers_files_with_its_active_execution_key(plugin, monkeypatch, clarification, lost_ack):
-    from deerflow.agents.middlewares.clarification_middleware import ClarificationMiddleware
+    from luminaai.agents.middlewares.clarification_middleware import ClarificationMiddleware
 
     loaded, actions, service, runs, team, author, _, job = await producing_task(plugin)
     runs.finish(job["id"], interrupted=not clarification)
@@ -247,7 +247,7 @@ async def test_resumed_task_registers_files_with_its_active_execution_key(plugin
 @pytest.mark.asyncio
 @pytest.mark.parametrize("operation", ["import", "capture"])
 async def test_artifact_transfer_can_exceed_the_poll_deadline(plugin, monkeypatch, operation):
-    from deerflow_extension_agent_teams import artifacts
+    from luminaai_extension_agent_teams import artifacts
 
     if operation == "import":
         _, _, service, runs, team, _, target = await ready_attachment(plugin)
@@ -294,7 +294,7 @@ async def test_artifact_transfer_can_exceed_the_poll_deadline(plugin, monkeypatc
 @pytest.mark.asyncio
 @pytest.mark.parametrize("cancel_worker", [False, True])
 async def test_artifact_deadline_and_shutdown_drain_the_transfer(plugin, monkeypatch, cancel_worker):
-    from deerflow_extension_agent_teams import artifacts
+    from luminaai_extension_agent_teams import artifacts
 
     _, _, service, runs, team, _, target = await ready_attachment(plugin)
     entered, draining, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
@@ -333,7 +333,7 @@ async def test_artifact_deadline_and_shutdown_drain_the_transfer(plugin, monkeyp
 
 @pytest.mark.asyncio
 async def test_completed_transfer_restores_the_ordinary_poll_budget(plugin, monkeypatch):
-    from deerflow_extension_agent_teams import artifacts
+    from luminaai_extension_agent_teams import artifacts
 
     monkeypatch.setattr(artifacts, "ARTIFACT_TRANSFER_SECONDS", 2)
     transferred = False
@@ -403,7 +403,7 @@ async def test_source_capture_is_fenced_to_checked_checkpoint(plugin, runtime, m
     from langgraph.runtime import Runtime
 
     from app.gateway import services
-    from deerflow.config.paths import get_paths
+    from luminaai.config.paths import get_paths
 
     loaded, actions, service = plugin
     runs, _, request, _, _ = runtime

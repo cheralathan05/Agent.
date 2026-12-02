@@ -9,13 +9,13 @@ from pathlib import Path
 import pytest
 
 from app.gateway import deps
-from deerflow.config.paths import Paths
+from luminaai.config.paths import Paths
 
 
 @pytest.fixture
 def paths(tmp_path, monkeypatch):
     paths = Paths(base_dir=tmp_path)
-    monkeypatch.setattr("deerflow.config.paths.get_paths", lambda: paths)
+    monkeypatch.setattr("luminaai.config.paths.get_paths", lambda: paths)
     return paths
 
 

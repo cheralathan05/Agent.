@@ -8,14 +8,14 @@ from test_run_producer_cutover import cutover_db as cutover_db
 
 @pytest.mark.asyncio
 async def test_strict_worker_keeps_terminal_hook_open_then_closes_after_drain(cutover_db):
-    from deerflow.config.run_ownership_config import RunOwnershipConfig
-    from deerflow.persistence.run.producer import activate_producer_fencing
-    from deerflow.persistence.run.sql import RunRepository
-    from deerflow.runtime.events.producer import current_producer
-    from deerflow.runtime.events.store.db import DbRunEventStore
-    from deerflow.runtime.runs.manager import RunManager
-    from deerflow.runtime.runs.worker import RunContext, _SubagentEventBuffer, run_agent
-    from deerflow.runtime.stream_bridge import MemoryStreamBridge
+    from luminaai.config.run_ownership_config import RunOwnershipConfig
+    from luminaai.persistence.run.producer import activate_producer_fencing
+    from luminaai.persistence.run.sql import RunRepository
+    from luminaai.runtime.events.producer import current_producer
+    from luminaai.runtime.events.store.db import DbRunEventStore
+    from luminaai.runtime.runs.manager import RunManager
+    from luminaai.runtime.runs.worker import RunContext, _SubagentEventBuffer, run_agent
+    from luminaai.runtime.stream_bridge import MemoryStreamBridge
 
     _, sf, _ = cutover_db
     await activate_producer_fencing(sf, cutover_id="worker-test")
@@ -66,10 +66,10 @@ async def test_strict_worker_keeps_terminal_hook_open_then_closes_after_drain(cu
 async def test_strict_takeover_publisher_has_separate_retention_bound_authority(cutover_db):
     from datetime import UTC, datetime, timedelta
 
-    from deerflow.persistence.run.producer import activate_producer_fencing
-    from deerflow.persistence.run.sql import RunRepository
-    from deerflow.runtime.events.store.db import DbRunEventStore
-    from deerflow.runtime.events.terminal import RecoveryTerminalPublisher
+    from luminaai.persistence.run.producer import activate_producer_fencing
+    from luminaai.persistence.run.sql import RunRepository
+    from luminaai.runtime.events.store.db import DbRunEventStore
+    from luminaai.runtime.events.terminal import RecoveryTerminalPublisher
 
     _, sf, _ = cutover_db
     await activate_producer_fencing(sf, cutover_id="takeover-test")
@@ -89,12 +89,12 @@ async def test_strict_journal_keeps_host_identity_across_contextless_callback(cu
     import threading
     from types import SimpleNamespace
 
-    from deerflow.runtime.events.producer import producer_authority, producer_scope
-    from deerflow.runtime.events.store.db import DbRunEventStore
-    from deerflow.runtime.journal import RunJournal
+    from luminaai.runtime.events.producer import producer_authority, producer_scope
+    from luminaai.runtime.events.store.db import DbRunEventStore
+    from luminaai.runtime.journal import RunJournal
 
     _, sf, _ = cutover_db
-    from deerflow.persistence.run.sql import RunRepository
+    from luminaai.persistence.run.sql import RunRepository
 
     row = await RunRepository(sf).put("run", thread_id="thread", user_id="alice", owner_worker_id="owner")
     events = DbRunEventStore(sf, producer_fencing="strict")
@@ -117,12 +117,12 @@ async def test_strict_journal_keeps_host_identity_across_contextless_callback(cu
 
 @pytest.mark.asyncio
 async def test_detached_idempotent_handle_cannot_publish_owner_receipt(cutover_db):
-    from deerflow.persistence.run.sql import RunRepository
-    from deerflow.runtime.events.producer import producer_authority
-    from deerflow.runtime.events.store.db import DbRunEventStore
-    from deerflow.runtime.runs.manager import RunManager, RunStartupError
-    from deerflow.runtime.runs.worker import RunContext, run_agent
-    from deerflow.runtime.stream_bridge import MemoryStreamBridge
+    from luminaai.persistence.run.sql import RunRepository
+    from luminaai.runtime.events.producer import producer_authority
+    from luminaai.runtime.events.store.db import DbRunEventStore
+    from luminaai.runtime.runs.manager import RunManager, RunStartupError
+    from luminaai.runtime.runs.worker import RunContext, run_agent
+    from luminaai.runtime.stream_bridge import MemoryStreamBridge
 
     _, sf, _ = cutover_db
     runs = RunRepository(sf)
@@ -143,15 +143,15 @@ async def test_detached_idempotent_handle_cannot_publish_owner_receipt(cutover_d
 async def test_workspace_recorder_preserves_producer_grant(cutover_db, tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from deerflow.persistence.run.sql import RunRepository
-    from deerflow.runtime.events.producer import producer_authority, producer_scope
-    from deerflow.runtime.events.store.db import DbRunEventStore
-    from deerflow.workspace_changes import WorkspaceRoot, record_workspace_changes, scan_workspace_roots
+    from luminaai.persistence.run.sql import RunRepository
+    from luminaai.runtime.events.producer import producer_authority, producer_scope
+    from luminaai.runtime.events.store.db import DbRunEventStore
+    from luminaai.workspace_changes import WorkspaceRoot, record_workspace_changes, scan_workspace_roots
 
     _, sf, _ = cutover_db
     row = await RunRepository(sf).put("run", thread_id="thread", user_id="alice", status="success", owner_worker_id="owner")
     roots = [WorkspaceRoot(name="workspace", host_path=tmp_path, virtual_prefix="/mnt/user-data/workspace")]
-    monkeypatch.setattr("deerflow.workspace_changes.recorder.build_thread_workspace_roots", lambda *args, **kwargs: roots)
+    monkeypatch.setattr("luminaai.workspace_changes.recorder.build_thread_workspace_roots", lambda *args, **kwargs: roots)
     before = scan_workspace_roots(roots)
     (tmp_path / "report.txt").write_text("completed", encoding="utf-8")
     with producer_scope(producer_authority(SimpleNamespace(**row))):

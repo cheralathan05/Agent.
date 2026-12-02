@@ -4,9 +4,9 @@ import asyncio
 
 import pytest
 
-from deerflow.config.run_ownership_config import RunOwnershipConfig
-from deerflow.runtime.runs.manager import ConflictError, RunManager
-from deerflow.runtime.runs.store.memory import MemoryRunStore
+from luminaai.config.run_ownership_config import RunOwnershipConfig
+from luminaai.runtime.runs.manager import ConflictError, RunManager
+from luminaai.runtime.runs.store.memory import MemoryRunStore
 
 
 class HeldAdmissionStore(MemoryRunStore):

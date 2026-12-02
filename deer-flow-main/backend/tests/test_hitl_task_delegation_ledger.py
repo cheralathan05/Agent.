@@ -19,13 +19,13 @@ from langchain_core.tools import InjectedToolCallId, tool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-from deerflow.agents.middlewares.durable_context_middleware import DurableContextMiddleware
-from deerflow.agents.thread_state import ThreadState
-from deerflow.approvals.middleware import ToolApprovalMiddleware
-from deerflow.config.app_config import AppConfig
-from deerflow.config.hitl_approval_config import HitlApprovalConfig
-from deerflow.runtime.context_keys import CURRENT_RUN_PRE_EXISTING_MESSAGE_IDS_KEY
-from deerflow.subagents.status_contract import make_subagent_additional_kwargs
+from luminaai.agents.middlewares.durable_context_middleware import DurableContextMiddleware
+from luminaai.agents.thread_state import ThreadState
+from luminaai.approvals.middleware import ToolApprovalMiddleware
+from luminaai.config.app_config import AppConfig
+from luminaai.config.hitl_approval_config import HitlApprovalConfig
+from luminaai.runtime.context_keys import CURRENT_RUN_PRE_EXISTING_MESSAGE_IDS_KEY
+from luminaai.subagents.status_contract import make_subagent_additional_kwargs
 
 
 class ScriptedModel(GenericFakeChatModel):
@@ -53,7 +53,7 @@ def _build_graph(responses: list[AIMessage], executed: list[str]):
     # Production order: approval gates the tool call before execution, so the
     # ledger has already captured the dispatch by the time the interrupt lands.
     policy = HitlApprovalConfig(enabled=True, tools=["task"])
-    app_config = AppConfig(sandbox={"use": "deerflow.sandbox.local:LocalSandboxProvider"}, hitl_approval=policy)
+    app_config = AppConfig(sandbox={"use": "luminaai.sandbox.local:LocalSandboxProvider"}, hitl_approval=policy)
     return create_agent(
         model=ScriptedModel(messages=iter(responses)),
         tools=[task],

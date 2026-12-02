@@ -9,7 +9,7 @@ from app.gateway.github.triggers import (
     _resolved_trigger,
     event_should_fire,
 )
-from deerflow.config.agents_config import GitHubTriggerConfig
+from luminaai.config.agents_config import GitHubTriggerConfig
 
 BOT = "coding-llm-gateway"
 
@@ -399,26 +399,26 @@ def test_pull_request_review_require_mention_skips_without_mention() -> None:
 
 
 # ---------------------------------------------------------------------------
-# @-mention boundary: ``@deerflow`` must NOT match ``@deerflow-bot``
+# @-mention boundary: ``@luminaai`` must NOT match ``@luminaai-bot``
 # ---------------------------------------------------------------------------
 
 
 def test_mention_prefix_does_not_match_longer_login() -> None:
-    # Agent with mention_login='deerflow' must NOT fire on a comment that
-    # addresses a different account, '@deerflow-bot'. Regression for the
+    # Agent with mention_login='luminaai' must NOT fire on a comment that
+    # addresses a different account, '@luminaai-bot'. Regression for the
     # naive substring ``f'@{login}' in body`` check.
-    trigger = _resolve("issue_comment", GitHubTriggerConfig(require_mention=True, mention_login="deerflow"))
+    trigger = _resolve("issue_comment", GitHubTriggerConfig(require_mention=True, mention_login="luminaai"))
     fire, reason = event_should_fire(
         "issue_comment",
         {
             "action": "created",
             "issue": {"number": 1, "user": {"login": "alice"}},
-            "comment": {"body": "Hey @deerflow-bot please review", "user": {"login": "alice"}, "author_association": "OWNER"},
+            "comment": {"body": "Hey @luminaai-bot please review", "user": {"login": "alice"}, "author_association": "OWNER"},
             "repository": {"full_name": "a/b"},
             "sender": {"login": "alice"},
         },
         trigger,
-        "deerflow",
+        "luminaai",
     )
     assert fire is False
     assert "mention required" in reason

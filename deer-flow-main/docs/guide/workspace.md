@@ -47,7 +47,7 @@ messages and include archived chats. Results show matching excerpts; selecting a
 message opens its historical context, with earlier/later navigation and a **Return
 to latest messages** button. Type `>` for new chat, settings and keyboard commands.
 Title search is built in. Enable message search with the packaged
-[workspace search extension](../../examples/deerflow-extension-workspace-search/README.md).
+[workspace search extension](../../examples/luminaai-extension-workspace-search/README.md).
 Its first search backfills existing history and shows progress while indexing.
 
 ## Chat Archive

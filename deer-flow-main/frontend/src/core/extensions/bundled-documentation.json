@@ -1,5 +1,5 @@
 {
-  "deerflow-extension-agent-teams": {
+  "luminaai-extension-agent-teams": {
     "schema_version": 1,
     "id": "community.agent-teams",
     "category": "orchestration",
@@ -48,9 +48,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-agent-teams#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-agent-teams#readme"
   },
-  "deerflow-extension-bookmarks": {
+  "luminaai-extension-bookmarks": {
     "schema_version": 1,
     "id": "community.bookmarks",
     "category": "workspace",
@@ -85,9 +85,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-bookmarks#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-bookmarks#readme"
   },
-  "deerflow-extension-example": {
+  "luminaai-extension-example": {
     "schema_version": 1,
     "id": "catalog/example",
     "category": "examples",
@@ -122,9 +122,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-example#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-example#readme"
   },
-  "deerflow-extension-jev-classify": {
+  "luminaai-extension-jev-classify": {
     "schema_version": 1,
     "id": "community.jev-classify",
     "category": "workspace",
@@ -165,9 +165,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-jev-classify#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-jev-classify#readme"
   },
-  "deerflow-extension-jev-context": {
+  "luminaai-extension-jev-context": {
     "schema_version": 1,
     "id": "community.jev-context",
     "category": "governance",
@@ -208,9 +208,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-jev-context#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-jev-context#readme"
   },
-  "deerflow-extension-jev-screening": {
+  "luminaai-extension-jev-screening": {
     "schema_version": 1,
     "id": "catalog/screening",
     "category": "governance",
@@ -251,9 +251,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-jev-screening#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-jev-screening#readme"
   },
-  "deerflow-extension-knowledge": {
+  "luminaai-extension-knowledge": {
     "schema_version": 1,
     "id": "catalog/knowledge",
     "category": "examples",
@@ -294,9 +294,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-knowledge#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-knowledge#readme"
   },
-  "deerflow-extension-knowledge-center": {
+  "luminaai-extension-knowledge-center": {
     "schema_version": 1,
     "id": "knowledge-center",
     "category": "knowledge",
@@ -345,9 +345,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-knowledge-center#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-knowledge-center#readme"
   },
-  "deerflow-extension-knowledge-management": {
+  "luminaai-extension-knowledge-management": {
     "schema_version": 1,
     "id": "knowledge-management",
     "category": "knowledge",
@@ -388,9 +388,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-knowledge-management#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-knowledge-management#readme"
   },
-  "deerflow-extension-knowledge-platform": {
+  "luminaai-extension-knowledge-platform": {
     "schema_version": 1,
     "id": "knowledge-platform",
     "category": "knowledge",
@@ -431,9 +431,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-knowledge-platform#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-knowledge-platform#readme"
   },
-  "deerflow-extension-lightrag": {
+  "luminaai-extension-lightrag": {
     "schema_version": 1,
     "id": "catalog/lightrag",
     "category": "knowledge",
@@ -474,9 +474,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-lightrag#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-lightrag#readme"
   },
-  "deerflow-extension-office-preview": {
+  "luminaai-extension-office-preview": {
     "schema_version": 1,
     "id": "office-preview",
     "category": "workspace",
@@ -527,9 +527,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-office-preview#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-office-preview#readme"
   },
-  "deerflow-extension-report-sections": {
+  "luminaai-extension-report-sections": {
     "schema_version": 1,
     "id": "community.report-sections",
     "category": "workspace",
@@ -572,9 +572,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-report-sections#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-report-sections#readme"
   },
-  "deerflow-extension-retrieval": {
+  "luminaai-extension-retrieval": {
     "schema_version": 1,
     "id": "example.retrieval",
     "category": "examples",
@@ -609,9 +609,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-retrieval#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-retrieval#readme"
   },
-  "deerflow-extension-run-postmortem": {
+  "luminaai-extension-run-postmortem": {
     "schema_version": 1,
     "id": "community.run-postmortem",
     "category": "governance",
@@ -670,9 +670,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-run-postmortem#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-run-postmortem#readme"
   },
-  "deerflow-extension-skill-evolution": {
+  "luminaai-extension-skill-evolution": {
     "schema_version": 1,
     "id": "catalog/skillEvolution",
     "category": "governance",
@@ -723,9 +723,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-skill-evolution#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-skill-evolution#readme"
   },
-  "deerflow-extension-weknora": {
+  "luminaai-extension-weknora": {
     "schema_version": 1,
     "id": "catalog/weknora",
     "category": "knowledge",
@@ -766,9 +766,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-weknora#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-weknora#readme"
   },
-  "deerflow-extension-workflows": {
+  "luminaai-extension-workflows": {
     "schema_version": 1,
     "id": "community.workflows",
     "category": "orchestration",
@@ -817,9 +817,9 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-workflows#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-workflows#readme"
   },
-  "deerflow-extension-workspace-search": {
+  "luminaai-extension-workspace-search": {
     "schema_version": 1,
     "id": "catalog/workspaceSearch",
     "category": "workspace",
@@ -860,6 +860,6 @@
         ]
       }
     },
-    "docs_url": "https://github.com/bytedance/deer-flow/tree/main/examples/deerflow-extension-workspace-search#readme"
+    "docs_url": "https://github.com/bytedance/lumina-ai/tree/main/examples/luminaai-extension-workspace-search#readme"
   }
 }

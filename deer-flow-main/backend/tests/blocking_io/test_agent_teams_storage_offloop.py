@@ -9,9 +9,9 @@ import pytest
 
 @pytest.mark.asyncio
 async def test_team_storage_lifecycle_and_queries_stay_offloop(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3] / "examples/deerflow-extension-agent-teams"))
-    from deerflow_extension_agent_teams.service import Teams
-    from deerflow_extension_agent_teams.store import Store
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[3] / "examples/luminaai-extension-agent-teams"))
+    from luminaai_extension_agent_teams.service import Teams
+    from luminaai_extension_agent_teams.store import Store
 
     store = await asyncio.to_thread(Store, tmp_path / "teams.sqlite")
     loop_thread = threading.get_ident()

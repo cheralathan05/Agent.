@@ -23,7 +23,7 @@ from app.gateway.collect.agents import (
 from app.gateway.collect.exports import generate_export_file
 from app.gateway.collect.llm_client import chat_completion, check_ollama_health
 from app.gateway.collect.retrieval import classify_source, fetch_webpage_real, is_safe_public_url, parse_uploaded_file_bytes, search_web_real
-from deerflow.persistence.collect import CollectRepository
+from luminaai.persistence.collect import CollectRepository
 
 logger = logging.getLogger(__name__)
 

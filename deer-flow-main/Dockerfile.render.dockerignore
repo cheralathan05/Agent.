@@ -59,7 +59,9 @@ logs/
 *.log
 
 # Runtime data & local secrets (supplied via Render env vars or Secret Files)
+**/.lumina-ai/
 **/.deer-flow/
+backend/*.db
 backend/sandbox/
 config.yaml
 config.yaml.bak

@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock
 from app.channels.base import Channel
 from app.channels.commands import extract_connect_code
 from app.channels.message_bus import InboundMessage, MessageBus, OutboundMessage
-from deerflow.persistence.engine import close_engine
+from luminaai.persistence.engine import close_engine
 
 
 class _StubChannel(Channel):
@@ -87,14 +87,14 @@ def test_pending_connect_code_is_none_when_connections_disabled():
 
 
 async def _make_repo(tmp_path, name: str):
-    from deerflow.persistence.channel_connections import ChannelConnectionRepository
-    from deerflow.persistence.engine import get_session_factory, init_engine
+    from luminaai.persistence.channel_connections import ChannelConnectionRepository
+    from luminaai.persistence.engine import get_session_factory, init_engine
 
     await init_engine("sqlite", url=f"sqlite+aiosqlite:///{tmp_path / f'{name}.db'}", sqlite_dir=str(tmp_path))
     return ChannelConnectionRepository(get_session_factory())
 
 
-async def _seed_state(repo, provider: str, state: str, owner_user_id: str = "deerflow-user-1") -> None:
+async def _seed_state(repo, provider: str, state: str, owner_user_id: str = "luminaai-user-1") -> None:
     await repo.create_oauth_state(
         owner_user_id=owner_user_id,
         provider=provider,
@@ -125,13 +125,13 @@ def test_feishu_connect_command_binds_identity(tmp_path):
             code=state,
         )
 
-        connections = await repo.list_connections("deerflow-user-1")
+        connections = await repo.list_connections("luminaai-user-1")
         assert handled is True
         assert len(connections) == 1
         assert connections[0]["provider"] == "feishu"
         assert connections[0]["external_account_id"] == "ou-user-1"
         assert connections[0]["workspace_id"] == "oc-chat-1"
-        channel._reply_card.assert_awaited_once_with("om-message-1", "Feishu connected to DeerFlow.")
+        channel._reply_card.assert_awaited_once_with("om-message-1", "Feishu connected to LuminaAI.")
         await close_engine()
 
     anyio.run(go)
@@ -152,7 +152,7 @@ def test_feishu_connect_replies_follow_the_code_owner_language(tmp_path, monkeyp
 
         async def get(self, user_id):
             lookups.append((user_id, self.sessions))
-            return {"locale": "zh-CN"} if user_id == "deerflow-user-1" else {}
+            return {"locale": "zh-CN"} if user_id == "luminaai-user-1" else {}
 
     monkeypatch.setattr("app.channels.reply_locale.UserPreferencesRepository", _Preferences)
 
@@ -176,11 +176,11 @@ def test_feishu_connect_replies_follow_the_code_owner_language(tmp_path, monkeyp
         await channel._bind_connection_from_connect_code(message_id="om-2", chat_id="oc-chat-1", user_id="ou-user-1", code=state)
 
         assert [call.args for call in channel._reply_card.await_args_list] == [
-            ("om-1", "飞书已连接到 DeerFlow。"),
+            ("om-1", "飞书已连接到 LuminaAI。"),
             # The code is spent: no owner is known, so the configured default applies.
             ("om-2", "Feishu connection code is invalid or expired."),
         ]
-        assert lookups == [("deerflow-user-1", repo.session_factory)]
+        assert lookups == [("luminaai-user-1", repo.session_factory)]
         await close_engine()
 
     anyio.run(go)
@@ -209,7 +209,7 @@ def test_dingtalk_connect_command_binds_identity(tmp_path):
             code=state,
         )
 
-        connections = await repo.list_connections("deerflow-user-1")
+        connections = await repo.list_connections("luminaai-user-1")
         assert handled is True
         assert len(connections) == 1
         assert connections[0]["provider"] == "dingtalk"
@@ -243,13 +243,13 @@ def test_wechat_connect_command_binds_identity(tmp_path):
             code=state,
         )
 
-        connections = await repo.list_connections("deerflow-user-1")
+        connections = await repo.list_connections("luminaai-user-1")
         assert handled is True
         assert len(connections) == 1
         assert connections[0]["provider"] == "wechat"
         assert connections[0]["external_account_id"] == "wx-user-1"
         assert connections[0]["workspace_id"] == "wx-user-1"
-        channel._send_connection_reply.assert_awaited_once_with("wx-user-1", "ctx-1", "WeChat connected to DeerFlow.")
+        channel._send_connection_reply.assert_awaited_once_with("wx-user-1", "ctx-1", "WeChat connected to LuminaAI.")
         await close_engine()
 
     anyio.run(go)
@@ -278,13 +278,13 @@ def test_wecom_connect_command_binds_identity(tmp_path):
             code=state,
         )
 
-        connections = await repo.list_connections("deerflow-user-1")
+        connections = await repo.list_connections("luminaai-user-1")
         assert handled is True
         assert len(connections) == 1
         assert connections[0]["provider"] == "wecom"
         assert connections[0]["external_account_id"] == "wecom-user-1"
         assert connections[0]["workspace_id"] == "bot-1"
-        channel._ws_client.reply.assert_awaited_once_with(frame, {"msgtype": "text", "text": {"content": "WeCom connected to DeerFlow."}})
+        channel._ws_client.reply.assert_awaited_once_with(frame, {"msgtype": "text", "text": {"content": "WeCom connected to LuminaAI."}})
         await close_engine()
 
     anyio.run(go)
@@ -301,25 +301,25 @@ def test_additional_channels_attach_owner_identity(tmp_path):
     async def go():
         repo = await _make_repo(tmp_path, "additional-identity")
         await repo.upsert_connection(
-            owner_user_id="deerflow-user-1",
+            owner_user_id="luminaai-user-1",
             provider="feishu",
             external_account_id="ou-user-1",
             workspace_id="oc-chat-1",
         )
         await repo.upsert_connection(
-            owner_user_id="deerflow-user-1",
+            owner_user_id="luminaai-user-1",
             provider="dingtalk",
             external_account_id="staff-user-1",
             workspace_id="cid-group-1",
         )
         await repo.upsert_connection(
-            owner_user_id="deerflow-user-1",
+            owner_user_id="luminaai-user-1",
             provider="wechat",
             external_account_id="wx-user-1",
             workspace_id="wx-user-1",
         )
         await repo.upsert_connection(
-            owner_user_id="deerflow-user-1",
+            owner_user_id="luminaai-user-1",
             provider="wecom",
             external_account_id="wecom-user-1",
             workspace_id="bot-1",
@@ -361,7 +361,7 @@ def test_additional_channels_attach_owner_identity(tmp_path):
 
         for channel, inbound in cases:
             attached = await channel._attach_connection_identity(inbound)
-            assert attached.owner_user_id == "deerflow-user-1"
+            assert attached.owner_user_id == "luminaai-user-1"
             assert attached.connection_id
             assert (
                 attached.workspace_id

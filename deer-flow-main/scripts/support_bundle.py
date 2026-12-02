@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a redacted DeerFlow support bundle for community troubleshooting."""
+"""Create a redacted LuminaAI support bundle for community troubleshooting."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ SECRET_KEY_RE = re.compile(
     re.IGNORECASE,
 )
 # Bare-word coverage above mirrors env_policy.py's *KEY*/*SECRET*/*TOKEN*/*PASS*/
-# *CREDENTIAL*/*DSN* sandbox-env denylist (backend/packages/harness/deerflow/sandbox/env_policy.py):
+# *CREDENTIAL*/*DSN* sandbox-env denylist (backend/packages/harness/luminaai/sandbox/env_policy.py):
 # a fixed keyword allowlist misses a secret stored under an unanticipated key name
 # inside an open-ended config dict (e.g. guardrails.provider.config, which is an
 # arbitrary dict of provider-specific kwargs). The api_key/access_key/private_key/
@@ -65,7 +65,7 @@ SECRET_FLAG_RE = re.compile(r"(?i)^--?[\w.-]*(?:api[_-]?key|token|secret|passwor
 HEADER_KEY_RE = re.compile(r"(?i)header")
 POSIX_HOME_RE = re.compile(r"(?<![\w.-])(/Users|/home)/([^/\s:]+)")
 WINDOWS_HOME_RE = re.compile(r"(?i)([A-Z]:\\Users\\)([^\\\s:]+)")
-# Must stay byte-identical to deerflow.utils.thread_id.THREAD_ID_PATTERN
+# Must stay byte-identical to luminaai.utils.thread_id.THREAD_ID_PATTERN
 # (canonical thread ID contract); pinned by a parity test in backend/tests.
 # Kept as a local copy because this script must run even in environments
 # where the backend venv is broken.
@@ -282,7 +282,7 @@ def _expand_launcher_variables(value: str, environment: dict[str, str]) -> str:
 def _thread_data_roots(project_root: Path) -> list[tuple[Path, str]]:
     """Resolve launcher-relative runtime paths without exporting .env secrets."""
     env_file = project_root / ".env"
-    names = ("DEER_FLOW_HOME", "DEER_FLOW_PROJECT_ROOT")
+    names = ("LUMINA_AI_HOME", "LUMINA_AI_PROJECT_ROOT")
     values = {name: os.environ.get(name) for name in names}
     if env_file.is_file():
         try:
@@ -310,23 +310,23 @@ def _thread_data_roots(project_root: Path) -> list[tuple[Path, str]]:
                     if binding.key in names:
                         # Even an empty .env assignment overrides inherited exports.
                         values[binding.key] = value
-    home = values["DEER_FLOW_HOME"]
-    runtime_project = values["DEER_FLOW_PROJECT_ROOT"]
+    home = values["LUMINA_AI_HOME"]
+    runtime_project = values["LUMINA_AI_PROJECT_ROOT"]
     if home:
-        return [((project_root / home).resolve(), "{DEER_FLOW_HOME}")]
+        return [((project_root / home).resolve(), "{LUMINA_AI_HOME}")]
     if runtime_project:
         # The local launcher pins this home independently of the project root.
         # Keep the standalone harness location as a second candidate.
         return [
-            (project_root / "backend" / ".deer-flow", ""),
+            (project_root / "backend" / ".lumina-ai", ""),
             (
-                (project_root / runtime_project).resolve() / ".deer-flow",
-                "{DEER_FLOW_PROJECT_ROOT}/.deer-flow",
+                (project_root / runtime_project).resolve() / ".lumina-ai",
+                "{LUMINA_AI_PROJECT_ROOT}/.lumina-ai",
             ),
         ]
     return [
-        (project_root / ".deer-flow", ""),
-        (project_root / "backend" / ".deer-flow", ""),
+        (project_root / ".lumina-ai", ""),
+        (project_root / "backend" / ".lumina-ai", ""),
     ]
 
 
@@ -651,7 +651,7 @@ def render_issue_summary(triage: dict[str, Any]) -> str:
     doctor = triage["doctor"]
     versions = triage["versions"]
     lines = [
-        "## DeerFlow support bundle summary",
+        "## LuminaAI support bundle summary",
         "",
         f"- Triage status: {triage['status']}",
         f"- Active signals: {', '.join(triage['active_signals']) or 'none'}",
@@ -732,7 +732,7 @@ def render_ai_issue_draft(triage: dict[str, Any], issue_summary: str, doctor: di
     lines = [
         "# AI issue draft",
         "",
-        "Use this when a coding agent or AI assistant files a DeerFlow bug report.",
+        "Use this when a coding agent or AI assistant files a LuminaAI bug report.",
         "Do not file this issue until every REQUIRED placeholder is replaced.",
         "Do not invent if unknown; ask the reporter for missing reproduction facts instead.",
         "",
@@ -742,7 +742,7 @@ def render_ai_issue_draft(triage: dict[str, Any], issue_summary: str, doctor: di
         "",
         "### Before you start",
         "",
-        "- [ ] I searched [existing issues](https://github.com/bytedance/deer-flow/issues?q=is%3Aissue) and this is not a duplicate.",
+        "- [ ] I searched [existing issues](https://github.com/bytedance/lumina-ai/issues?q=is%3Aissue) and this is not a duplicate.",
         "- [ ] I can reproduce this on the latest `main`.",
         "",
         "### Problem summary",
@@ -778,7 +778,7 @@ def render_ai_issue_draft(triage: dict[str, Any], issue_summary: str, doctor: di
         _doctor_excerpt(doctor),
         "```",
         "",
-        "### How are you running DeerFlow?",
+        "### How are you running LuminaAI?",
         "",
         "<REQUIRED: choose Local, Docker, CI, or Other>",
         "",
@@ -828,7 +828,7 @@ def render_ai_issue_draft(triage: dict[str, Any], issue_summary: str, doctor: di
 def render_bundle_readme(triage: dict[str, Any]) -> str:
     """Render the support bundle README."""
     lines = [
-        "# DeerFlow Support Bundle",
+        "# LuminaAI Support Bundle",
         "",
         "## Start here",
         "",
@@ -869,7 +869,7 @@ def render_bundle_readme(triage: dict[str, Any]) -> str:
 
 def _default_out_path(project_root: Path) -> Path:
     timestamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
-    return project_root / ".deer-flow" / "support-bundles" / f"deer-flow-support-bundle-{timestamp}.zip"
+    return project_root / ".lumina-ai" / "support-bundles" / f"lumina-ai-support-bundle-{timestamp}.zip"
 
 
 def _write_json(zf: zipfile.ZipFile, name: str, data: Any) -> None:
@@ -967,7 +967,7 @@ def create_support_bundle(
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     repo_root = Path(__file__).resolve().parents[1]
-    parser.add_argument("--project-root", type=Path, default=repo_root, help="DeerFlow project root")
+    parser.add_argument("--project-root", type=Path, default=repo_root, help="LuminaAI project root")
     parser.add_argument("--config", type=Path, default=None, help="Path to config.yaml")
     parser.add_argument("--extensions-config", type=Path, default=None, help="Path to extensions_config.json")
     parser.add_argument("--thread-id", default=None, help="Optional thread id to include file manifests for")

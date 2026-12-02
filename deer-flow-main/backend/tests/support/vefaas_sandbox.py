@@ -10,10 +10,10 @@ from typing import Any
 import httpx
 import pytest
 
-from deerflow.community.vefaas_sandbox import VeFaaSClient, VeFaaSSandboxProvider
-from deerflow.community.vefaas_sandbox import provider as provider_mod
-from deerflow.config.sandbox_config import SandboxConfig
-from deerflow.sandbox.sandbox_provider import hold_sandbox_shutdown_ownership
+from luminaai.community.vefaas_sandbox import VeFaaSClient, VeFaaSSandboxProvider
+from luminaai.community.vefaas_sandbox import provider as provider_mod
+from luminaai.config.sandbox_config import SandboxConfig
+from luminaai.sandbox.sandbox_provider import hold_sandbox_shutdown_ownership
 
 
 class FakeAioSandbox:
@@ -429,7 +429,7 @@ def make_vefaas_app_config(
     skills_container_path: str = "/mnt/skills",
 ) -> Any:
     raw: dict[str, Any] = {
-        "use": "deerflow.community.vefaas_sandbox:VeFaaSSandboxProvider",
+        "use": "luminaai.community.vefaas_sandbox:VeFaaSSandboxProvider",
         "idle_timeout": 0,
         "replicas": 3,
         "vefaas": {
@@ -475,8 +475,8 @@ def install_vefaas_provider(
     mock_http = httpx.Client(transport=httpx.MockTransport(fake_server.handler))
     app_cfg = make_vefaas_app_config(tmp_path, sandbox_overrides=sandbox_overrides)
     monkeypatch.setattr(provider_mod, "get_app_config", lambda: app_cfg)
-    monkeypatch.setenv("DEER_FLOW_HOME", str(tmp_path / "deer-flow-home"))
-    monkeypatch.setattr("deerflow.config.paths._paths", None)
+    monkeypatch.setenv("LUMINA_AI_HOME", str(tmp_path / "lumina-ai-home"))
+    monkeypatch.setattr("luminaai.config.paths._paths", None)
 
     created_aio: list[FakeAioSandbox] = []
 

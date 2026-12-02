@@ -19,14 +19,14 @@ from sqlalchemy import update
 
 from app.gateway.scheduled_task_validation import prepare_resume_updates, validate_scheduled_task_update
 from app.scheduler.service import ScheduledTaskService
-from deerflow.config.database_config import DatabaseConfig
-from deerflow.config.scheduler_config import SchedulerConfig
-from deerflow.persistence.engine import close_engine, get_session_factory, init_engine_from_config
-from deerflow.persistence.run import RunRepository
-from deerflow.persistence.scheduled_task_runs import ScheduledTaskRunRepository
-from deerflow.persistence.scheduled_tasks import ScheduledTaskRepository
-from deerflow.persistence.scheduled_tasks.model import ScheduledTaskRow
-from deerflow.scheduler.schedules import UNSCHEDULABLE_ERROR_PREFIX
+from luminaai.config.database_config import DatabaseConfig
+from luminaai.config.scheduler_config import SchedulerConfig
+from luminaai.persistence.engine import close_engine, get_session_factory, init_engine_from_config
+from luminaai.persistence.run import RunRepository
+from luminaai.persistence.scheduled_task_runs import ScheduledTaskRunRepository
+from luminaai.persistence.scheduled_tasks import ScheduledTaskRepository
+from luminaai.persistence.scheduled_tasks.model import ScheduledTaskRow
+from luminaai.scheduler.schedules import UNSCHEDULABLE_ERROR_PREFIX
 
 pytestmark = pytest.mark.asyncio
 

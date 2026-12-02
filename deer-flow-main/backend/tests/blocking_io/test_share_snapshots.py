@@ -8,7 +8,7 @@ import pytest
 
 from app.gateway import extension_artifacts, share_fork
 from app.gateway.persistent_writes import run_drained_write
-from deerflow.config.paths import Paths
+from luminaai.config.paths import Paths
 
 
 @pytest.mark.asyncio

@@ -22,7 +22,7 @@ interface Zip {
   }): Promise<Buffer>;
 }
 const JSZip = createRequire(
-  path.resolve("../examples/deerflow-extension-office-preview/package.json"),
+  path.resolve("../examples/luminaai-extension-office-preview/package.json"),
 )("jszip") as { loadAsync(bytes: Buffer): Promise<Zip> };
 let browserPid = 0;
 const test = base.extend({

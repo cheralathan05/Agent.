@@ -14,14 +14,14 @@ from fastapi import FastAPI
 
 from app.gateway.auth_disabled import AUTH_SOURCE_SESSION
 from app.gateway.routers import subagent_batches
-from deerflow.config.database_config import DatabaseConfig
-from deerflow.config.subagent_batches_config import SubagentBatchesConfig
-from deerflow.config.subagent_runtime_config import SubagentRuntimeConfig
-from deerflow.persistence.engine import close_engine, get_session_factory, init_engine_from_config
-from deerflow.persistence.subagent_batches import SubagentBatchRepository
-from deerflow.persistence.subagent_batches.model import SubagentBatchItemRow
-from deerflow.persistence.thread_meta import ThreadMetaRepository
-from deerflow.subagents.batch_service import SubagentBatchService
+from luminaai.config.database_config import DatabaseConfig
+from luminaai.config.subagent_batches_config import SubagentBatchesConfig
+from luminaai.config.subagent_runtime_config import SubagentRuntimeConfig
+from luminaai.persistence.engine import close_engine, get_session_factory, init_engine_from_config
+from luminaai.persistence.subagent_batches import SubagentBatchRepository
+from luminaai.persistence.subagent_batches.model import SubagentBatchItemRow
+from luminaai.persistence.thread_meta import ThreadMetaRepository
+from luminaai.subagents.batch_service import SubagentBatchService
 
 _URL = "/api/threads/thread-1/subagent-batches/batch-1"
 

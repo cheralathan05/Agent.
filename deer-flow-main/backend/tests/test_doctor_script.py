@@ -25,7 +25,7 @@ def doctor_checkout(tmp_path: Path) -> Path:
 
 
 def _run_doctor(checkout: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    env = {name: value for name, value in os.environ.items() if not name.startswith("DEER_FLOW_") and name not in {"PYTHONPATH", "PYTHONHOME"}}
+    env = {name: value for name, value in os.environ.items() if not name.startswith("LUMINA_AI_") and name not in {"PYTHONPATH", "PYTHONHOME"}}
     return subprocess.run(
         [sys.executable, str(checkout / "scripts" / "doctor.py"), *args],
         cwd=checkout,
@@ -78,10 +78,10 @@ def test_no_arguments_ignores_inherited_runtime_configuration(doctor_checkout: P
     external_env.write_bytes(env_bytes)
     external_home = tmp_path / "external home"
     for name, value in {
-        "DEER_FLOW_CONFIG_PATH": external_config,
-        "DEER_FLOW_PROJECT_ROOT": external_root,
-        "DEER_FLOW_ENV_FILE": external_env,
-        "DEER_FLOW_HOME": external_home,
+        "LUMINA_AI_CONFIG_PATH": external_config,
+        "LUMINA_AI_PROJECT_ROOT": external_root,
+        "LUMINA_AI_ENV_FILE": external_env,
+        "LUMINA_AI_HOME": external_home,
     }.items():
         monkeypatch.setenv(name, str(value))
 
@@ -120,7 +120,7 @@ class TestMemoryBackendConfigCheck:
             )
         )
 
-    def test_stale_deermem_field_fails_and_names_the_key(self, doctor):
+    def test_stale_luminamem_field_fails_and_names_the_key(self, doctor):
         result = doctor._check_memory_backend_config(self._config("openviking", {"debounce_seconds": 30}))
 
         assert result.status == "fail"
@@ -134,7 +134,7 @@ class TestMemoryBackendConfigCheck:
         assert doctor._check_memory_backend_config(config).status == "ok"
 
     def test_other_backends_are_skipped(self, doctor):
-        result = doctor._check_memory_backend_config(self._config("deermem", {"debounce_seconds": 30}))
+        result = doctor._check_memory_backend_config(self._config("luminamem", {"debounce_seconds": 30}))
 
         assert result.status == "skip"
 
@@ -153,7 +153,7 @@ class TestMemoryBackendConfigCheck:
     def test_dotted_manager_path_is_validated(self, doctor):
         result = doctor._check_memory_backend_config(
             self._config(
-                "deerflow.agents.memory.backends.openviking.openviking_manager.OpenVikingMemoryManager",
+                "luminaai.agents.memory.backends.openviking.openviking_manager.OpenVikingMemoryManager",
                 {"debounce_seconds": 30},
             )
         )
@@ -238,7 +238,7 @@ class TestMemoryBackendConfigCheck:
 
 def test_memory_backend_config_failure_is_reported_end_to_end(doctor_checkout: Path):
     (doctor_checkout / "config.yaml").write_text(
-        "config_version: 5\nmodels: []\nsandbox:\n  use: deerflow.sandbox.local:LocalSandboxProvider\nmemory:\n  enabled: true\n  manager_class: openviking\n  backend_config:\n    debounce_seconds: 30\n",
+        "config_version: 5\nmodels: []\nsandbox:\n  use: luminaai.sandbox.local:LocalSandboxProvider\nmemory:\n  enabled: true\n  manager_class: openviking\n  backend_config:\n    debounce_seconds: 30\n",
         encoding="utf-8",
     )
 
@@ -247,7 +247,7 @@ def test_memory_backend_config_failure_is_reported_end_to_end(doctor_checkout: P
     # packages (the harness is path-installed, not pip-installed).
     repo_packages = REPO_ROOT / "backend" / "packages"
     separator = ";" if os.name == "nt" else ":"
-    env = {name: value for name, value in os.environ.items() if not name.startswith("DEER_FLOW_") and name not in {"PYTHONHOME"}}
+    env = {name: value for name, value in os.environ.items() if not name.startswith("LUMINA_AI_") and name not in {"PYTHONHOME"}}
     env["PYTHONPATH"] = separator.join([str(repo_packages / "harness"), str(repo_packages / "extension-api"), str(REPO_ROOT / "backend")])
     result = subprocess.run(
         [sys.executable, str(doctor_checkout / "scripts" / "doctor.py")],

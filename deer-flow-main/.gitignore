@@ -1,4 +1,4 @@
-# DeerFlow docker image cache
+# LuminaAI docker image cache
 docker/.cache/
 # oh-my-claudecode state
 .omc/
@@ -41,7 +41,10 @@ extensions_config.json
 # Coverage report
 coverage.xml
 coverage/
+.lumina-ai/
 .deer-flow/
+backend/luminaai.db
+*.db
 .claude/
 skills/custom/*
 logs/

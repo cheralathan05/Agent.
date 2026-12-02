@@ -18,13 +18,13 @@ from starlette.datastructures import UploadFile
 from app.gateway.persistent_writes import run_drained_write
 from app.gateway.routers import uploads
 from app.gateway.upload_ingestion import prepare_published_uploads
-from deerflow.config.app_config import AppConfig
-from deerflow.config.paths import get_paths
-from deerflow.uploads.companions import register_companion
-from deerflow.uploads.manager import UPLOAD_STAGING_PREFIX, UPLOAD_STAGING_SUFFIX, normalize_filename
-from deerflow.utils.atomic_write import publish_bytes_atomically
-from deerflow.utils.file_io import await_drained, run_file_io
-from deerflow.utils.host_paths import extended_length_path
+from luminaai.config.app_config import AppConfig
+from luminaai.config.paths import get_paths
+from luminaai.uploads.companions import register_companion
+from luminaai.uploads.manager import UPLOAD_STAGING_PREFIX, UPLOAD_STAGING_SUFFIX, normalize_filename
+from luminaai.utils.atomic_write import publish_bytes_atomically
+from luminaai.utils.file_io import await_drained, run_file_io
+from luminaai.utils.host_paths import extended_length_path
 
 logger = logging.getLogger(__name__)
 QUEUED_UPLOADS_DIR = ".queued-uploads"

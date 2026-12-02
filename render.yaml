@@ -23,15 +23,9 @@ services:
         generateValue: true
       - key: AUTH_TRUSTED_PROXIES
         value: "127.0.0.1"
-      # Set DEER_FLOW_HOME=/var/data/luminaai if you enable the persistent disk above.
-      - key: DEER_FLOW_HOME
-        value: /app/backend/.deer-flow
-      # Add your model / search API keys in the Render dashboard (Environment tab),
-      # and upload your configured config.yaml as a Render Secret File named `config.yaml`
-      # (mounted at /etc/secrets/config.yaml).
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: TAVILY_API_KEY
-        sync: false
+      # Set LUMINA_AI_HOME=/var/data/luminaai if you enable the persistent disk above.
+      - key: LUMINA_AI_HOME
+        value: /app/backend/.lumina-ai
+      # Optional: if using your local PC's Ollama via Cloudflare Tunnel, set OLLAMA_BASE_URL
+      # in the Render dashboard (e.g. https://xxxx.trycloudflare.com) — no API key needed.
+      # Or upload your config.yaml under Secret Files (/etc/secrets/config.yaml).

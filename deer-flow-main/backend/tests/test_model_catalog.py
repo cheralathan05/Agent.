@@ -9,15 +9,15 @@ from fastapi import HTTPException
 from pydantic import SecretStr
 
 from app.gateway.routers import managed_models as router
-from deerflow.config.app_config import AppConfig
-from deerflow.config.managed_models import ManagedModel, ManagedModelStore
+from luminaai.config.app_config import AppConfig
+from luminaai.config.managed_models import ManagedModel, ManagedModelStore
 
 ADMIN = SimpleNamespace(state=SimpleNamespace(user=SimpleNamespace(system_role="admin")))
 
 
 @pytest.fixture
 def setup(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEER_FLOW_HOME", str(tmp_path))
+    monkeypatch.setenv("LUMINA_AI_HOME", str(tmp_path))
     monkeypatch.setattr(router, "get_app_config", lambda: AppConfig.model_validate({"sandbox": {"use": "test"}}))
     return ManagedModelStore()
 
@@ -172,7 +172,7 @@ async def test_import_reuses_disabled_record_without_enabling_or_overwriting(set
 
 def test_provider_projection_is_metadata_not_an_sdk_argument():
     from app.gateway.routers.models import _model_response
-    from deerflow.models.factory import create_chat_model
+    from luminaai.models.factory import create_chat_model
 
     profile = ManagedModel(provider="openai", model="gpt-6.1-sol", api_key="secret")
     config = profile.runtime_config()

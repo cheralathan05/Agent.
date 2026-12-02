@@ -14,23 +14,23 @@ import asyncio
 
 import pytest
 
-from deerflow.authz.adapter import GuardrailAuthorizationAdapter
-from deerflow.authz.provider import (
+from luminaai.authz.adapter import GuardrailAuthorizationAdapter
+from luminaai.authz.provider import (
     AuthorizationProvider,
     AuthzDecision,
     AuthzReason,
     AuthzRequest,
     Principal,
 )
-from deerflow.config.app_config import AppConfig
-from deerflow.config.authorization_config import (
+from luminaai.config.app_config import AppConfig
+from luminaai.config.authorization_config import (
     AuthorizationConfig,
     get_authorization_config,
     load_authorization_config_from_dict,
     reset_authorization_config,
 )
-from deerflow.config.sandbox_config import SandboxConfig
-from deerflow.guardrails.provider import GuardrailDecision, GuardrailProvider, GuardrailRequest
+from luminaai.config.sandbox_config import SandboxConfig
+from luminaai.guardrails.provider import GuardrailDecision, GuardrailProvider, GuardrailRequest
 
 # --- Test providers ---
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DeerFlow Health Check (make doctor).
+"""LuminaAI Health Check (make doctor).
 
 Checks system requirements, configuration, LLM provider, and optional
 components, then prints an actionable report.
@@ -90,7 +90,7 @@ def _load_yaml_file(path: Path) -> dict:
 
 
 def _load_app_config(config_path: Path) -> object:
-    from deerflow.config.app_config import AppConfig
+    from luminaai.config.app_config import AppConfig
 
     return AppConfig.from_file(str(config_path))
 
@@ -119,7 +119,7 @@ def _has_non_empty_token(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
-# Acceptance rules mirror backend/packages/harness/deerflow/models/credential_loader.py
+# Acceptance rules mirror backend/packages/harness/luminaai/models/credential_loader.py
 # (``load_codex_cli_credential``, ``_extract_claude_code_credential`` + ``is_expired``), which
 # stays the source of truth; keep the two in lockstep when the loader changes. The mirror is
 # deliberate: importing the loader could consume the one-shot
@@ -276,7 +276,7 @@ def check_nginx() -> CheckResult:
 
 
 # Environment variables that choose which config file the Gateway loads.
-CONFIG_LOCATION_ENV_VARS = ("DEER_FLOW_CONFIG_PATH", "DEER_FLOW_PROJECT_ROOT")
+CONFIG_LOCATION_ENV_VARS = ("LUMINA_AI_CONFIG_PATH", "LUMINA_AI_PROJECT_ROOT")
 
 
 def _unquoted_dotenv_keys(env_path: Path) -> set[str]:
@@ -290,17 +290,17 @@ def _unquoted_dotenv_keys(env_path: Path) -> set[str]:
 def resolve_config_path() -> tuple[Path, CheckResult | None]:
     """Locate the config.yaml the Gateway would read.
 
-    Delegates to the harness resolver (``DEER_FLOW_CONFIG_PATH``, then
-    ``config.yaml`` under ``DEER_FLOW_PROJECT_ROOT``, then the legacy
+    Delegates to the harness resolver (``LUMINA_AI_CONFIG_PATH``, then
+    ``config.yaml`` under ``LUMINA_AI_PROJECT_ROOT``, then the legacy
     backend/repository-root locations) so doctor checks the same file the
     Gateway loads. When an environment override would stop the Gateway from
     starting, returns the path it names (which does not exist) and a failed
     ``config.yaml found`` result carrying the Gateway's error.
     """
-    config_env = os.environ.get("DEER_FLOW_CONFIG_PATH")
-    default_path = Path(os.environ.get("DEER_FLOW_PROJECT_ROOT") or ".") / "config.yaml"
+    config_env = os.environ.get("LUMINA_AI_CONFIG_PATH")
+    default_path = Path(os.environ.get("LUMINA_AI_PROJECT_ROOT") or ".") / "config.yaml"
     try:
-        from deerflow.config.app_config import AppConfig
+        from luminaai.config.app_config import AppConfig
     except Exception as exc:
         # Keep diagnosing a broken backend environment instead of crashing
         # (any import-time failure, as in check_config_loadable); the
@@ -308,7 +308,7 @@ def resolve_config_path() -> tuple[Path, CheckResult | None]:
         return Path(config_env) if config_env else default_path, CheckResult(
             "config.yaml found",
             "fail",
-            f"cannot import the DeerFlow harness to resolve it ({type(exc).__name__}: {exc})",
+            f"cannot import the LuminaAI harness to resolve it ({type(exc).__name__}: {exc})",
             fix="Run 'make install'",
         )
 
@@ -322,14 +322,14 @@ def resolve_config_path() -> tuple[Path, CheckResult | None]:
             "config.yaml found",
             "fail",
             str(exc),
-            fix="Point DEER_FLOW_CONFIG_PATH at an existing config.yaml, or unset it",
+            fix="Point LUMINA_AI_CONFIG_PATH at an existing config.yaml, or unset it",
         )
     except ValueError as exc:
-        return Path(os.environ["DEER_FLOW_PROJECT_ROOT"]) / "config.yaml", CheckResult(
+        return Path(os.environ["LUMINA_AI_PROJECT_ROOT"]) / "config.yaml", CheckResult(
             "config.yaml found",
             "fail",
             str(exc),
-            fix="Point DEER_FLOW_PROJECT_ROOT at the DeerFlow checkout, or unset it",
+            fix="Point LUMINA_AI_PROJECT_ROOT at the LuminaAI checkout, or unset it",
         )
 
 
@@ -416,7 +416,7 @@ def check_config_loadable(config_path: Path) -> CheckResult:
 def check_memory_backend_config(config_path: Path) -> CheckResult:
     """Statically validate the selected memory backend's backend_config.
 
-    A stale backend_config (DeerMem-only keys left in place after switching
+    A stale backend_config (LuminaMem-only keys left in place after switching
     manager_class to openviking) used to surface only when MemoryMiddleware
     constructed the manager mid-conversation, after model tokens had already
     been spent. from_backend_config is side-effect-free, so the same errors
@@ -446,10 +446,10 @@ def _check_memory_backend_config(config: object) -> CheckResult:
         return CheckResult(label, "skip", "no static validator for this backend")
 
     try:
-        from deerflow.agents.memory.backends.openviking.config import OpenVikingConfig
+        from luminaai.agents.memory.backends.openviking.config import OpenVikingConfig
     except Exception as exc:
         # Importing the backend package executes openviking/__init__.py, which
-        # pulls pydantic and deerflow internals; a broken backend environment
+        # pulls pydantic and luminaai internals; a broken backend environment
         # degrades to a skip instead of crashing the report (same policy as
         # resolve_config_path).
         return CheckResult(label, "skip", str(exc))
@@ -472,8 +472,8 @@ def _resolves_to_builtin_openviking(manager_class: str) -> bool:
     in get_memory_manager), not this check's.
     """
     try:
-        from deerflow.agents.memory.backends.openviking.openviking_manager import OpenVikingMemoryManager
-        from deerflow.agents.memory.manager import _resolve_manager_class
+        from luminaai.agents.memory.backends.openviking.openviking_manager import OpenVikingMemoryManager
+        from luminaai.agents.memory.manager import _resolve_manager_class
     except Exception:
         return False
     try:
@@ -607,7 +607,7 @@ def check_llm_auth(config_path: Path) -> list[CheckResult]:
             use = model.get("use", "")
             model_name = model.get("name", "default")
 
-            if use == "deerflow.models.openai_codex_provider:CodexChatModel":
+            if use == "luminaai.models.openai_codex_provider:CodexChatModel":
                 auth_path = Path(os.environ.get("CODEX_AUTH_PATH", "~/.codex/auth.json")).expanduser()
                 if _codex_auth_file_has_access_token(auth_path):
                     results.append(CheckResult(f"Codex CLI auth available (model: {model_name})", "ok", str(auth_path)))
@@ -621,7 +621,7 @@ def check_llm_auth(config_path: Path) -> list[CheckResult]:
                         )
                     )
 
-            if use == "deerflow.models.claude_provider:ClaudeChatModel":
+            if use == "luminaai.models.claude_provider:ClaudeChatModel":
                 credential_paths = [Path(os.environ["CLAUDE_CODE_CREDENTIALS_PATH"]).expanduser() for env_name in ("CLAUDE_CODE_CREDENTIALS_PATH",) if os.environ.get(env_name)]
                 credential_paths.append(Path("~/.claude/.credentials.json").expanduser())
                 has_oauth_env = any(
@@ -685,7 +685,7 @@ def check_web_tool(config_path: Path, *, tool_name: str, label: str) -> CheckRes
                 "youcom": "You.com (works with no key; YDC_API_KEY enables the full Search API)",
             },
             "web_fetch": {"jina_ai": "Jina AI Reader (no key needed)", "crawl4ai": "Crawl4AI (self-hosted, no key needed)"},
-            "image_search": {"deerflow.community.image_search.tools": "DuckDuckGo Images (no key needed)"},
+            "image_search": {"luminaai.community.image_search.tools": "DuckDuckGo Images (no key needed)"},
         }
         key_providers = {
             "web_search": {
@@ -749,7 +749,7 @@ def check_web_tool(config_path: Path, *, tool_name: str, label: str) -> CheckRes
             # value, so doctor must not report it as a configured key. Without
             # the harness, the config checks already fail with the fix.
             try:
-                from deerflow.community.provider_credentials import is_template_placeholder
+                from luminaai.community.provider_credentials import is_template_placeholder
             except ImportError:
                 return False
             return isinstance(value, str) and is_template_placeholder(value)
@@ -811,13 +811,13 @@ def check_web_tool(config_path: Path, *, tool_name: str, label: str) -> CheckRes
             }
             use = str(tool.get("use") or "")
             for provider, (provider_label, default_url) in providers.items():
-                if not use.startswith(f"deerflow.community.{provider}."):
+                if not use.startswith(f"luminaai.community.{provider}."):
                     continue
                 if tool_name == "web_capture" and provider != "browserless":
                     return None
 
-                from deerflow.community.url_safety import validate_delegated_backend_url
-                from deerflow.config.app_config import AppConfig
+                from luminaai.community.url_safety import validate_delegated_backend_url
+                from luminaai.config.app_config import AppConfig
 
                 # Resolve only backend settings: credential diagnostics below
                 # still need the literal values and environment references.
@@ -1042,12 +1042,12 @@ def main() -> int:
     # serve.sh then replaces an unset or empty runtime root with the
     # checkout, so config resolution and the loadable check see what the
     # Gateway sees.
-    if not os.environ.get("DEER_FLOW_PROJECT_ROOT"):
-        os.environ["DEER_FLOW_PROJECT_ROOT"] = str(project_root)
+    if not os.environ.get("LUMINA_AI_PROJECT_ROOT"):
+        os.environ["LUMINA_AI_PROJECT_ROOT"] = str(project_root)
     config_path, config_failure = resolve_config_path()
 
     print()
-    print(bold("DeerFlow Health Check"))
+    print(bold("LuminaAI Health Check"))
     print("═" * 40)
 
     sections: list[tuple[str, list[CheckResult]]] = []
@@ -1114,10 +1114,10 @@ def main() -> int:
     print("═" * 40)
     if total_fails == 0 and total_warns == 0:
         print(f"Status: {green('Ready')}")
-        print(f"Run {cyan('make dev')} to start DeerFlow")
+        print(f"Run {cyan('make dev')} to start LuminaAI")
     elif total_fails == 0:
         print(f"Status: {yellow(f'Ready ({total_warns} warning(s))')}")
-        print(f"Run {cyan('make dev')} to start DeerFlow")
+        print(f"Run {cyan('make dev')} to start LuminaAI")
     else:
         print(f"Status: {red(f'{total_fails} error(s), {total_warns} warning(s)')}")
         print("Fix the errors above, then run 'make doctor' again.")
@@ -1131,7 +1131,7 @@ if __name__ == "__main__":
     # under pytest, whose argv must not reach argparse.
     parser = argparse.ArgumentParser(
         prog="python scripts/doctor.py",
-        description=("DeerFlow Health Check (make doctor): checks system requirements, configuration, LLM provider, and optional components, then prints an actionable report."),
+        description=("LuminaAI Health Check (make doctor): checks system requirements, configuration, LLM provider, and optional components, then prints an actionable report."),
     )
     parser.parse_args()
     sys.exit(main())

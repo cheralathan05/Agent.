@@ -8,17 +8,17 @@ import stat
 import sys
 from types import SimpleNamespace
 
-from deerflow.config import paths
-from deerflow.config.paths import Paths
-from deerflow.extensions.completed_run_evidence import HostCompletedRunEvidenceReader
-from deerflow.extensions.host_access import BoundHostAccess, HostAccess
-from deerflow.skills.mutations import publication
-from deerflow.skills.mutations import service as service_module
-from deerflow.skills.mutations.guard import SkillMutationRuntime, configure_mutation_runtime
-from deerflow.skills.mutations.recovery import SkillMutationRecovery
-from deerflow.skills.mutations.repository import SkillMutationRepository
-from deerflow.skills.mutations.topology import mutation_session_factory
-from deerflow.skills.storage.user_scoped_skill_storage import UserScopedSkillStorage
+from luminaai.config import paths
+from luminaai.config.paths import Paths
+from luminaai.extensions.completed_run_evidence import HostCompletedRunEvidenceReader
+from luminaai.extensions.host_access import BoundHostAccess, HostAccess
+from luminaai.skills.mutations import publication
+from luminaai.skills.mutations import service as service_module
+from luminaai.skills.mutations.guard import SkillMutationRuntime, configure_mutation_runtime
+from luminaai.skills.mutations.recovery import SkillMutationRecovery
+from luminaai.skills.mutations.repository import SkillMutationRepository
+from luminaai.skills.mutations.topology import mutation_session_factory
+from luminaai.skills.storage.user_scoped_skill_storage import UserScopedSkillStorage
 
 
 def die():

@@ -18,16 +18,16 @@ from langgraph.store.memory import InMemoryStore
 
 from app.gateway.auth.models import User
 from app.gateway.routers import threads
-from deerflow.config.app_config import AppConfig
-from deerflow.config.run_ownership_config import RunOwnershipConfig
-from deerflow.persistence.engine import close_engine, get_session_factory, init_engine
-from deerflow.persistence.run import RunRepository
-from deerflow.persistence.run.model import RunRow
-from deerflow.persistence.thread_meta import ThreadMetaRepository
-from deerflow.persistence.thread_meta.memory import MemoryThreadMetaStore
-from deerflow.runtime import RunManager, ThreadOperationKind, goal
-from deerflow.runtime.events.store.memory import MemoryRunEventStore
-from deerflow.runtime.runs.store.memory import MemoryRunStore
+from luminaai.config.app_config import AppConfig
+from luminaai.config.run_ownership_config import RunOwnershipConfig
+from luminaai.persistence.engine import close_engine, get_session_factory, init_engine
+from luminaai.persistence.run import RunRepository
+from luminaai.persistence.run.model import RunRow
+from luminaai.persistence.thread_meta import ThreadMetaRepository
+from luminaai.persistence.thread_meta.memory import MemoryThreadMetaStore
+from luminaai.runtime import RunManager, ThreadOperationKind, goal
+from luminaai.runtime.events.store.memory import MemoryRunEventStore
+from luminaai.runtime.runs.store.memory import MemoryRunStore
 
 USER = User(id=UUID("00000000-0000-0000-0000-000000000001"), email="create@example.com", password_hash="x", system_role="admin")
 
@@ -425,7 +425,7 @@ async def test_sql_seed_is_fenced_until_commit(database, changed, monkeypatch, t
         probe = "SELECT 1 FROM checkpoints WHERE thread_id = %s"
         lock_timeout, lock_error = "SET lock_timeout='50ms'", LockNotAvailable
 
-    monkeypatch.setenv("DEER_FLOW_HOME", str(tmp_path))
+    monkeypatch.setenv("LUMINA_AI_HOME", str(tmp_path))
     monkeypatch.setattr("app.gateway.deps.get_config", lambda: AppConfig.model_validate({"sandbox": {"use": "test"}}))
     async with open_saver(dsn) as writer, open_saver(dsn) as peer:
         await writer.setup()

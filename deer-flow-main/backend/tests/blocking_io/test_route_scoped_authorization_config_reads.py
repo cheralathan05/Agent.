@@ -28,13 +28,13 @@ from fastapi import FastAPI, Request
 
 from app.gateway import authz
 from app.gateway.routers import models, skills, suggestions
-from deerflow.config.app_config import get_app_config, reset_app_config
-from deerflow.config.extensions_config import reset_extensions_config
+from luminaai.config.app_config import get_app_config, reset_app_config
+from luminaai.config.extensions_config import reset_extensions_config
 
 pytestmark = pytest.mark.asyncio
 
 _CONFIG_YAML = """sandbox:
-  use: deerflow.sandbox.local:LocalSandboxProvider
+  use: luminaai.sandbox.local:LocalSandboxProvider
 models:
   - name: allowed
     use: langchain_openai:ChatOpenAI
@@ -47,7 +47,7 @@ authorization:
   fail_closed: true
   default_role: user
   provider:
-    use: deerflow.authz.rbac:RbacAuthorizationProvider
+    use: luminaai.authz.rbac:RbacAuthorizationProvider
     config:
       roles:
         user:
@@ -79,9 +79,9 @@ def _write_configs(directory: Path) -> tuple[Path, Path]:
 @pytest_asyncio.fixture
 async def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[FastAPI]:
     config_path, extensions_path = await asyncio.to_thread(_write_configs, tmp_path)
-    monkeypatch.setenv("DEER_FLOW_CONFIG_PATH", str(config_path))
-    monkeypatch.setenv("DEER_FLOW_EXTENSIONS_CONFIG_PATH", str(extensions_path))
-    monkeypatch.setenv("DEER_FLOW_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("LUMINA_AI_CONFIG_PATH", str(config_path))
+    monkeypatch.setenv("LUMINA_AI_EXTENSIONS_CONFIG_PATH", str(extensions_path))
+    monkeypatch.setenv("LUMINA_AI_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(authz, "_route_provider_cache", {})
     monkeypatch.setattr(authz, "_route_provider_config_id", None)
     monkeypatch.setattr(authz, "_route_provider_config_sig", None)

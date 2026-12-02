@@ -13,14 +13,14 @@ from sqlalchemy import event, inspect, select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from support.postgres import asyncpg_test_url
 
-from deerflow.persistence import bootstrap
-from deerflow.persistence.base import Base
-from deerflow.persistence.coordination.model import TaskStatus
-from deerflow.persistence.coordination.sql import CoordinationTaskRepository, TaskConflict, TaskNotFound
-from deerflow.persistence.coordination.workers import CoordinationWorkerRepository
-from deerflow.persistence.notification_deliveries.model import NotificationDeliveryRow
-from deerflow.persistence.postgres_schema import build_asyncpg_connect_args
-from deerflow.persistence.user.im_notifications import DISABLED_BY_OWNER, ImNotificationPreferencesRepository
+from luminaai.persistence import bootstrap
+from luminaai.persistence.base import Base
+from luminaai.persistence.coordination.model import TaskStatus
+from luminaai.persistence.coordination.sql import CoordinationTaskRepository, TaskConflict, TaskNotFound
+from luminaai.persistence.coordination.workers import CoordinationWorkerRepository
+from luminaai.persistence.notification_deliveries.model import NotificationDeliveryRow
+from luminaai.persistence.postgres_schema import build_asyncpg_connect_args
+from luminaai.persistence.user.im_notifications import DISABLED_BY_OWNER, ImNotificationPreferencesRepository
 
 _FEISHU_ORIGIN = {"provider": "feishu", "account_id": "ou_owner", "chat_id": "oc_private"}
 
@@ -348,9 +348,9 @@ async def test_coordination_migration_matches_model_and_downgrades(database):
 async def test_coordinator_decision_is_atomic_idempotent_and_fenced(database, changed_input):
     from time import time
 
-    from deerflow.persistence.coordination.workers import RUN_GRANT_METADATA, RUN_KEY_PREFIX, CoordinationWorkerRepository
-    from deerflow.persistence.run import RunRepository
-    from deerflow.persistence.user.model import UserRow
+    from luminaai.persistence.coordination.workers import RUN_GRANT_METADATA, RUN_KEY_PREFIX, CoordinationWorkerRepository
+    from luminaai.persistence.run import RunRepository
+    from luminaai.persistence.user.model import UserRow
 
     engine, dialect, schema = database
     await bootstrap.bootstrap_schema(engine, backend=dialect, postgres_schema=schema)
@@ -408,11 +408,11 @@ async def test_coordinator_settles_only_the_current_decision(database, monkeypat
 
     from sqlalchemy import select
 
-    from deerflow.persistence.coordination.workers import RUN_GRANT_METADATA, RUN_KEY_PREFIX, CoordinationWorkerRepository
-    from deerflow.persistence.notification_deliveries import NotificationDeliveryRepository
-    from deerflow.persistence.notification_deliveries.model import NotificationDeliveryRow
-    from deerflow.persistence.run import RunRepository
-    from deerflow.persistence.user.model import UserRow
+    from luminaai.persistence.coordination.workers import RUN_GRANT_METADATA, RUN_KEY_PREFIX, CoordinationWorkerRepository
+    from luminaai.persistence.notification_deliveries import NotificationDeliveryRepository
+    from luminaai.persistence.notification_deliveries.model import NotificationDeliveryRow
+    from luminaai.persistence.run import RunRepository
+    from luminaai.persistence.user.model import UserRow
 
     engine, dialect, schema = database
     await bootstrap.bootstrap_schema(engine, backend=dialect, postgres_schema=schema)
@@ -490,9 +490,9 @@ async def test_coordinator_settles_only_the_current_decision(database, monkeypat
 
 @pytest.mark.asyncio
 async def test_worker_admission_is_atomic_with_cancellation_and_replay(database):
-    from deerflow.persistence.coordination.workers import RUN_KEY_PREFIX, CoordinationWorkerRepository
-    from deerflow.persistence.run import RunRepository
-    from deerflow.runtime.runs.manager import ConflictError
+    from luminaai.persistence.coordination.workers import RUN_KEY_PREFIX, CoordinationWorkerRepository
+    from luminaai.persistence.run import RunRepository
+    from luminaai.runtime.runs.manager import ConflictError
 
     engine, dialect, schema = database
     await bootstrap.bootstrap_schema(engine, backend=dialect, postgres_schema=schema)
@@ -544,10 +544,10 @@ async def test_worker_admission_is_atomic_with_cancellation_and_replay(database)
 async def test_worker_admission_rechecks_grant_generation_and_session_version(database):
     from time import time
 
-    from deerflow.persistence.coordination.workers import RUN_GRANT_METADATA, RUN_KEY_PREFIX, CoordinationWorkerRepository
-    from deerflow.persistence.run import RunRepository
-    from deerflow.persistence.user.model import UserRow
-    from deerflow.runtime.runs.manager import ConflictError
+    from luminaai.persistence.coordination.workers import RUN_GRANT_METADATA, RUN_KEY_PREFIX, CoordinationWorkerRepository
+    from luminaai.persistence.run import RunRepository
+    from luminaai.persistence.user.model import UserRow
+    from luminaai.runtime.runs.manager import ConflictError
 
     engine, dialect, schema = database
     await bootstrap.bootstrap_schema(engine, backend=dialect, postgres_schema=schema)

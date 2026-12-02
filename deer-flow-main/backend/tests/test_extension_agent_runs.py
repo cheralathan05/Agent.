@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 import pytest_asyncio
-from deerflow_extension_api.agent_runs import AgentRunError, require_agent_runs, resolve_agent_runs
 from fastapi import FastAPI, Request
+from luminaai_extension_api.agent_runs import AgentRunError, require_agent_runs, resolve_agent_runs
 
 from app.gateway.auth.models import User
 from app.gateway.authz import AuthContext
@@ -103,10 +103,10 @@ async def test_permissions_are_intersected_with_original_grant_and_current_polic
 
 
 def test_runtime_handle_is_host_owned_redacted_and_released():
-    from deerflow_extension_api.agent_runs import AGENT_RUNS_CONTEXT_KEY
+    from luminaai_extension_api.agent_runs import AGENT_RUNS_CONTEXT_KEY
 
-    from deerflow.runtime.runs.worker import _build_runtime_context, _install_runtime_context, _release_run_scoped_references
-    from deerflow.runtime.secret_context import redact_config_secrets
+    from luminaai.runtime.runs.worker import _build_runtime_context, _install_runtime_context, _release_run_scoped_references
+    from luminaai.runtime.secret_context import redact_config_secrets
 
     key = AGENT_RUNS_CONTEXT_KEY
     assert key not in _build_runtime_context("thread", "run", {key: "forged"})
@@ -126,20 +126,20 @@ def test_runtime_handle_is_host_owned_redacted_and_released():
 async def runtime(host, monkeypatch, tmp_path):
     import asyncio
 
-    from deerflow_extension_api.agent_runs import AGENT_RUNS_CONTEXT_KEY
     from langchain_core.messages import AIMessage
     from langgraph.checkpoint.memory import InMemorySaver
     from langgraph.graph import MessagesState, StateGraph
     from langgraph.runtime import Runtime
     from langgraph.store.memory import InMemoryStore
     from langgraph.types import interrupt
+    from luminaai_extension_api.agent_runs import AGENT_RUNS_CONTEXT_KEY
 
-    from deerflow.config.app_config import AppConfig, reset_app_config, set_app_config
-    from deerflow.persistence.thread_meta.memory import MemoryThreadMetaStore
-    from deerflow.runtime import RunManager
-    from deerflow.runtime.events.store.memory import MemoryRunEventStore
-    from deerflow.runtime.runs.store.memory import MemoryRunStore
-    from deerflow.runtime.stream_bridge.memory import MemoryStreamBridge
+    from luminaai.config.app_config import AppConfig, reset_app_config, set_app_config
+    from luminaai.persistence.thread_meta.memory import MemoryThreadMetaStore
+    from luminaai.runtime import RunManager
+    from luminaai.runtime.events.store.memory import MemoryRunEventStore
+    from luminaai.runtime.runs.store.memory import MemoryRunStore
+    from luminaai.runtime.stream_bridge.memory import MemoryStreamBridge
 
     control, request, _ = host
     state = request.app.state
@@ -151,8 +151,8 @@ async def runtime(host, monkeypatch, tmp_path):
     state.run_manager = RunManager(store=state.run_store)
     state.run_event_store = MemoryRunEventStore()
     state.stream_bridge = MemoryStreamBridge()
-    monkeypatch.setenv("DEER_FLOW_HOME", str(tmp_path))
-    set_app_config(AppConfig.model_validate({"sandbox": {"use": "deerflow.sandbox.local:LocalSandboxProvider"}}))
+    monkeypatch.setenv("LUMINA_AI_HOME", str(tmp_path))
+    set_app_config(AppConfig.model_validate({"sandbox": {"use": "luminaai.sandbox.local:LocalSandboxProvider"}}))
     entered = asyncio.Event()
     handles = []
 
@@ -176,9 +176,9 @@ async def runtime(host, monkeypatch, tmp_path):
         builder.add_node("answer", answer)
         builder.set_entry_point("answer")
         builder.set_finish_point("answer")
-        from deerflow_extension_api import AgentAssemblyDescriptor
+        from luminaai_extension_api import AgentAssemblyDescriptor
 
-        from deerflow.agents.lead_agent.agent import LeadAgentAssembly
+        from luminaai.agents.lead_agent.agent import LeadAgentAssembly
 
         descriptor = AgentAssemblyDescriptor(
             namespace="fixture",
@@ -235,7 +235,7 @@ async def test_team_artifact_import_is_authorized_idempotent_and_confined(runtim
     import asyncio
     import hashlib
 
-    from deerflow.config.paths import get_paths
+    from luminaai.config.paths import get_paths
 
     runs, state, request, entered, _ = runtime
     runs = runs.for_plugin("artifact-fixture")
@@ -306,12 +306,12 @@ async def test_internal_launchers_work_with_installed_host_without_delegation(ru
 async def test_plugin_actions_isolate_same_local_idempotency_key(runtime):
     import json
 
-    from deerflow_extension_api.agent_runs import AGENT_RUNS_RESOLVER_KEY
-    from deerflow_extension_api.auth import EXTENSION_PRINCIPAL_RESOLVER_KEY, ExtensionPrincipal
-    from deerflow_extension_api.plugins import BackendAction, PluginContribution
+    from luminaai_extension_api.agent_runs import AGENT_RUNS_RESOLVER_KEY
+    from luminaai_extension_api.auth import EXTENSION_PRINCIPAL_RESOLVER_KEY, ExtensionPrincipal
+    from luminaai_extension_api.plugins import BackendAction, PluginContribution
 
     from app.gateway.routers.plugins import invoke_plugin_action
-    from deerflow.extensions.registry import ExtensionRegistry
+    from luminaai.extensions.registry import ExtensionRegistry
 
     runs, state, request, _, _ = runtime
     thread = await runs.create_thread(thread_id="plugin-keys")
@@ -362,7 +362,7 @@ async def test_plugin_scoping_preserves_key_validation_and_authorization(host):
 
 @pytest.mark.asyncio
 async def test_wait_uses_capped_backoff_and_returns_terminal_status(host, monkeypatch):
-    from deerflow_extension_api.agent_runs import AgentRun
+    from luminaai_extension_api.agent_runs import AgentRun
 
     control, request, _ = host
     runs = control.bind(request)
@@ -430,7 +430,7 @@ async def test_create_thread_rejects_an_assistant_id_that_names_no_agent(runtime
 @pytest.mark.asyncio
 async def test_custom_agent_binding_and_permission_rechecks_use_current_user(runtime, monkeypatch):
     from app.gateway.routers.thread_runs import RunResponse
-    from deerflow.runtime.user_context import get_effective_user_id
+    from luminaai.runtime.user_context import get_effective_user_id
 
     runs, state, request, _, _ = runtime
     thread = await runs.create_thread(assistant_id="researcher", thread_id="custom-agent")
@@ -456,14 +456,14 @@ async def test_auth_disabled_handle_cannot_outlive_auth_disabled_mode(host, monk
     request.state.auth = AuthContext(user, ["threads:write"])
     request.state.auth_source = "auth_disabled"
     runs = control.bind(request)
-    monkeypatch.delenv("DEER_FLOW_AUTH_DISABLED", raising=False)
+    monkeypatch.delenv("LUMINA_AI_AUTH_DISABLED", raising=False)
     with pytest.raises(AgentRunError) as denied:
         await runs.create_thread()
     assert denied.value.status_code == 403
 
 
 def test_action_and_tool_context_keep_positional_compatibility():
-    from deerflow_extension_api import ActionContext, ExtensionPrincipal, ToolContext
+    from luminaai_extension_api import ActionContext, ExtensionPrincipal, ToolContext
 
     principal = ExtensionPrincipal("owner")
     assert ActionContext(principal, {}).agent_runs is None
@@ -479,10 +479,10 @@ async def test_configuration_revision_is_private_scoped_and_detects_changes(host
     app_config = {"models": [{"api_key": "secret", "name": "a"}]}
     agent_config = {"name": "reviewer", "model": "a"}
     soul = Mock(return_value="review carefully")
-    monkeypatch.setattr("deerflow.config.app_config.get_app_config", lambda: SimpleNamespace(model_dump=lambda **kw: app_config))
-    monkeypatch.setattr("deerflow.config.extensions_config.get_extensions_config", lambda: SimpleNamespace(model_dump=lambda **kw: {}))
-    monkeypatch.setattr("deerflow.config.agents_config.load_agent_config", lambda *a, **kw: SimpleNamespace(model_dump=lambda **kw: agent_config))
-    monkeypatch.setattr("deerflow.config.agents_config.load_agent_soul", soul)
+    monkeypatch.setattr("luminaai.config.app_config.get_app_config", lambda: SimpleNamespace(model_dump=lambda **kw: app_config))
+    monkeypatch.setattr("luminaai.config.extensions_config.get_extensions_config", lambda: SimpleNamespace(model_dump=lambda **kw: {}))
+    monkeypatch.setattr("luminaai.config.agents_config.load_agent_config", lambda *a, **kw: SimpleNamespace(model_dump=lambda **kw: agent_config))
+    monkeypatch.setattr("luminaai.config.agents_config.load_agent_soul", soul)
     runs = control.bind(request)
     before = await runs.configuration_revision(assistant_ids=["reviewer", "lead_agent"])
     assert len(before) == 64 and "secret" not in before
@@ -541,10 +541,10 @@ async def test_peer_takeover_during_assembly_is_not_undone_by_evidence(runtime, 
     from sqlalchemy import update
     from test_run_repository import _cleanup, _make_repo
 
-    from deerflow.config.run_ownership_config import RunOwnershipConfig
-    from deerflow.persistence.run.model import RunRow
-    from deerflow.runtime import RunManager
-    from deerflow.runtime.assembly_evidence import EVIDENCE_KEY
+    from luminaai.config.run_ownership_config import RunOwnershipConfig
+    from luminaai.persistence.run.model import RunRow
+    from luminaai.runtime import RunManager
+    from luminaai.runtime.assembly_evidence import EVIDENCE_KEY
 
     runs, state, _, _, handles = runtime
     repository = await _make_repo(tmp_path)
@@ -597,8 +597,8 @@ async def test_peer_takeover_during_assembly_is_not_undone_by_evidence(runtime, 
 @pytest.mark.asyncio
 async def test_durable_configuration_revision_survives_host_replacement_and_rotation(host, monkeypatch):
     control, request, load_user = host
-    monkeypatch.setattr("deerflow.config.app_config.get_app_config", lambda: SimpleNamespace(model_dump=lambda **kw: {"model": "test"}))
-    monkeypatch.setattr("deerflow.config.extensions_config.get_extensions_config", lambda: SimpleNamespace(model_dump=lambda **kw: {}))
+    monkeypatch.setattr("luminaai.config.app_config.get_app_config", lambda: SimpleNamespace(model_dump=lambda **kw: {"model": "test"}))
+    monkeypatch.setattr("luminaai.config.extensions_config.get_extensions_config", lambda: SimpleNamespace(model_dump=lambda **kw: {}))
     secret = SimpleNamespace(jwt_secret="stable-test-signing-key")
     monkeypatch.setattr("app.gateway.auth.config.get_auth_config", lambda: secret)
     first = control.bind(request)
@@ -617,7 +617,7 @@ async def test_durable_configuration_revision_survives_host_replacement_and_rota
 
 @pytest.mark.asyncio
 async def test_execution_fence_namespace_and_host_prerequisites(runtime):
-    from deerflow_extension_api import ExecutionFence
+    from luminaai_extension_api import ExecutionFence
 
     runs, state, request, _, _ = runtime
     runs = runs.for_plugin("test.fenced")
@@ -630,13 +630,13 @@ async def test_execution_fence_namespace_and_host_prerequisites(runtime):
 
 @pytest.mark.asyncio
 async def test_host_forwards_fence_to_atomic_admission(runtime, monkeypatch, tmp_path):
-    from deerflow_extension_api import ExecutionFence
+    from luminaai_extension_api import ExecutionFence
     from sqlalchemy import insert
     from test_run_repository import _cleanup, _make_repo
 
-    from deerflow.config.run_ownership_config import RunOwnershipConfig
-    from deerflow.persistence.extension_leases.model import ExtensionExecutionLeaseRow
-    from deerflow.runtime import RunManager
+    from luminaai.config.run_ownership_config import RunOwnershipConfig
+    from luminaai.persistence.extension_leases.model import ExtensionExecutionLeaseRow
+    from luminaai.runtime import RunManager
 
     runs, state, request, _, _ = runtime
     repository = await _make_repo(tmp_path)
@@ -679,8 +679,8 @@ async def test_configuration_revision_canonicalizes_sets_but_preserves_list_orde
     def dump(**kwargs):
         return {**data, "exempt_tools": list(data["exempt_tools"])} if kwargs.get("mode") == "json" else data
 
-    monkeypatch.setattr("deerflow.config.app_config.get_app_config", lambda: SimpleNamespace(model_dump=dump))
-    monkeypatch.setattr("deerflow.config.extensions_config.get_extensions_config", lambda: SimpleNamespace(model_dump=lambda **kw: {}))
+    monkeypatch.setattr("luminaai.config.app_config.get_app_config", lambda: SimpleNamespace(model_dump=dump))
+    monkeypatch.setattr("luminaai.config.extensions_config.get_extensions_config", lambda: SimpleNamespace(model_dump=lambda **kw: {}))
     runs = control.bind(request)
     before = await runs.configuration_revision(assistant_ids=["lead_agent"], durable=True)
     data["exempt_tools"] = OrderedSet(["present_files", "task"])
@@ -792,13 +792,13 @@ async def worker_gateway(runtime, tmp_path):
 
     from app.gateway.coordination_workers import CoordinationWorkers
     from app.gateway.routers import coordination, thread_runs
-    from deerflow.persistence.bootstrap import bootstrap_schema
-    from deerflow.persistence.channel_connections.sql import ChannelConnectionRepository
-    from deerflow.persistence.coordination.workers import CoordinationWorkerRepository
-    from deerflow.persistence.run import RunRepository
-    from deerflow.persistence.user.model import UserRow
-    from deerflow.runtime import RunManager
-    from deerflow.runtime.user_context import reset_current_user, set_current_user
+    from luminaai.persistence.bootstrap import bootstrap_schema
+    from luminaai.persistence.channel_connections.sql import ChannelConnectionRepository
+    from luminaai.persistence.coordination.workers import CoordinationWorkerRepository
+    from luminaai.persistence.run import RunRepository
+    from luminaai.persistence.user.model import UserRow
+    from luminaai.runtime import RunManager
+    from luminaai.runtime.user_context import reset_current_user, set_current_user
 
     runs, state, request, entered, _ = runtime
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'workers.db'}")
@@ -873,7 +873,7 @@ async def test_queued_attachments_are_delivered_in_order_and_cancelled_bytes_are
 
     from sqlalchemy.exc import OperationalError
 
-    from deerflow.config.paths import get_paths
+    from luminaai.config.paths import get_paths
 
     client, runs, state, entered, owner = worker_gateway
     thread = await runs.create_thread(thread_id="queue-with-attachments")
@@ -980,7 +980,7 @@ async def test_startup_sweep_removes_published_queue_stage_after_delete_failure(
 
     from app.gateway import run_input_files
     from app.gateway.run_input_cleanup import cleanup_abandoned_queued_uploads
-    from deerflow.config.paths import get_paths
+    from luminaai.config.paths import get_paths
 
     client, runs, state, entered, owner = worker_gateway
     paths = get_paths()
@@ -1030,8 +1030,8 @@ async def test_startup_sweep_removes_published_queue_stage_after_delete_failure(
 async def test_attachment_only_queue_retry_reconciles_a_lost_dispatch_receipt(worker_gateway, monkeypatch):
     import asyncio
 
-    from deerflow.config.paths import get_paths
-    from deerflow.runtime.runs.inputs import RunInputs
+    from luminaai.config.paths import get_paths
+    from luminaai.runtime.runs.inputs import RunInputs
 
     client, runs, state, entered, owner = worker_gateway
     thread = await runs.create_thread(thread_id="queue-attachment-retry")
@@ -1078,9 +1078,9 @@ async def test_attachment_only_queue_retry_reconciles_a_lost_dispatch_receipt(wo
 async def test_queued_attachment_can_recover_when_child_stops_before_publication(worker_gateway, monkeypatch, action):
     import asyncio
 
-    from deerflow.config.paths import get_paths
-    from deerflow.runtime import RunManager
-    from deerflow.runtime.runs.inputs import RunInputs
+    from luminaai.config.paths import get_paths
+    from luminaai.runtime import RunManager
+    from luminaai.runtime.runs.inputs import RunInputs
 
     client, runs, state, entered, owner = worker_gateway
     thread = await runs.create_thread(thread_id="queue-unstarted-child")
@@ -1159,7 +1159,7 @@ async def test_queued_attachment_publication_failure_leaves_input_actionable(wor
     import asyncio
 
     from app.gateway import run_input_files
-    from deerflow.config.paths import get_paths
+    from luminaai.config.paths import get_paths
 
     client, runs, state, entered, owner = worker_gateway
     thread = await runs.create_thread(thread_id="queue-attachment-publish-error")
@@ -1256,7 +1256,7 @@ async def test_queued_report_keeps_its_relative_attachment_reference(worker_gate
     import json
     from pathlib import PurePosixPath
 
-    from deerflow.config.paths import get_paths
+    from luminaai.config.paths import get_paths
 
     client, runs, state, entered, owner = worker_gateway
     thread = await runs.create_thread(thread_id="queue-relative-attachments")
@@ -1295,8 +1295,8 @@ async def test_managed_worker_routes_followups_and_retains_the_producing_runs_fi
     from langchain_core.messages import AIMessage, ToolMessage
     from langgraph.types import Command
 
-    from deerflow.config.paths import get_paths
-    from deerflow.persistence.coordination.sql import TaskNotFound
+    from luminaai.config.paths import get_paths
+    from luminaai.persistence.coordination.sql import TaskNotFound
 
     client, runs, state, entered, owner = worker_gateway
 
@@ -1491,9 +1491,9 @@ async def test_coordinator_replans_after_restart_before_submission(worker_gatewa
 async def test_coordinator_redacts_user_text_in_both_planning_calls(worker_gateway, monkeypatch):
     from langchain_core.messages import AIMessage, HumanMessage
 
-    from deerflow.agents.middlewares.pii_redaction_middleware import redact_text
-    from deerflow.config.app_config import get_app_config, set_app_config
-    from deerflow.config.pii_redaction_config import PiiRedactionConfig
+    from luminaai.agents.middlewares.pii_redaction_middleware import redact_text
+    from luminaai.config.app_config import get_app_config, set_app_config
+    from luminaai.config.pii_redaction_config import PiiRedactionConfig
 
     client, runs, _, _, _ = worker_gateway
     pii = PiiRedactionConfig(enabled=True, token_secret="synthetic fixture only for tests")
@@ -1658,7 +1658,7 @@ async def test_managed_worker_create_retry_returns_task_after_grant_expires(work
     await asyncio.wait_for(entered.wait(), 10)
     try:
         grant = await state.coordination_workers.repo.grant(owner, task_id)
-        monkeypatch.setattr("deerflow.persistence.coordination.workers.time", lambda: grant["expires_at"] + 1)
+        monkeypatch.setattr("luminaai.persistence.coordination.workers.time", lambda: grant["expires_at"] + 1)
         detail = (await client.get(f"{url}/{task_id}")).raise_for_status().json()
         replay = (await client.post(url, json=body)).raise_for_status().json()
         assert replay == detail
@@ -1690,7 +1690,7 @@ async def test_managed_worker_replays_accepted_inputs_after_grant_expires(worker
     finished = await _wait_for_worker(client, task_id, "task", "status", "succeeded")
     workers = state.coordination_workers
     grant = await workers.repo.grant(owner, task_id)
-    monkeypatch.setattr("deerflow.persistence.coordination.workers.time", lambda: grant["expires_at"] + 1)
+    monkeypatch.setattr("luminaai.persistence.coordination.workers.time", lambda: grant["expires_at"] + 1)
     wake = Mock(side_effect=AssertionError("receipt replay must not wake a Worker"))
     monkeypatch.setattr(workers, "watch", wake)
 
@@ -1790,7 +1790,7 @@ async def test_managed_worker_cancel_returns_cancelling_and_finishes_in_backgrou
 
 async def _restart_coordination(state):
     from app.gateway.coordination_workers import CoordinationWorkers
-    from deerflow.runtime import RunManager
+    from luminaai.runtime import RunManager
 
     previous = state.coordination_workers
     await previous.close()
@@ -1810,9 +1810,9 @@ async def test_managed_worker_restart_reconciles_the_persisted_task(worker_gatew
 
     from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
-    from deerflow.config.app_config import get_app_config
-    from deerflow.runtime import ORPHAN_RECOVERY_STOP_REASON
-    from deerflow.runtime.runs.manager import STARTUP_ORPHAN_RECOVERY_ERROR
+    from luminaai.config.app_config import get_app_config
+    from luminaai.runtime import ORPHAN_RECOVERY_STOP_REASON
+    from luminaai.runtime.runs.manager import STARTUP_ORPHAN_RECOVERY_ERROR
 
     client, runs, state, entered, _ = worker_gateway
     limit = get_app_config().max_recursion_limit
@@ -1967,10 +1967,10 @@ async def test_feishu_private_task_receipt_and_proactive_delivery(worker_gateway
     from app.channels.service import ChannelService
     from app.channels.store import JsonChannelStore
     from app.scheduler.notification_delivery import NotificationDeliveryWorker
-    from deerflow.config.paths import get_paths
-    from deerflow.persistence.notification_deliveries import NotificationDeliveryRepository
-    from deerflow.persistence.notification_deliveries.model import NotificationDeliveryRow
-    from deerflow.persistence.user.im_notifications import DISABLED_BY_OWNER, ImNotificationPreferencesRepository
+    from luminaai.config.paths import get_paths
+    from luminaai.persistence.notification_deliveries import NotificationDeliveryRepository
+    from luminaai.persistence.notification_deliveries.model import NotificationDeliveryRow
+    from luminaai.persistence.user.im_notifications import DISABLED_BY_OWNER, ImNotificationPreferencesRepository
 
     client, _, state, entered, owner = worker_gateway
     tasks = state.coordination_workers
@@ -2108,7 +2108,7 @@ async def test_feishu_private_task_receipt_and_proactive_delivery(worker_gateway
         assert "channel_origin" not in final["task"]
         assert len(final["children"]) == 2
         planner = await state.run_store.get(final["execution"]["run_id"], user_id=owner)
-        assert planner["metadata"]["deerflow_origin"] == {"kind": "im_channel", "provider": "feishu"}
+        assert planner["metadata"]["luminaai_origin"] == {"kind": "im_channel", "provider": "feishu"}
 
         if delivery == "rebind":
             await connections.disconnect_connection(connection_id=connection["id"], owner_user_id=owner)

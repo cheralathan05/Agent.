@@ -35,7 +35,7 @@ from langchain.agents.middleware.types import ModelRequest
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 
-from deerflow.agents.middlewares.model_content_compatibility_middleware import (
+from luminaai.agents.middlewares.model_content_compatibility_middleware import (
     ModelContentCompatibilityMiddleware,
 )
 
@@ -508,9 +508,9 @@ class TestChainWiring:
     ToolMessages — a subagent thread holds MCP tool results too."""
 
     def test_registered_on_the_lead_agent_chain(self):
-        from deerflow.agents.lead_agent.agent import build_middlewares
-        from deerflow.config.app_config import AppConfig
-        from deerflow.config.sandbox_config import SandboxConfig
+        from luminaai.agents.lead_agent.agent import build_middlewares
+        from luminaai.config.app_config import AppConfig
+        from luminaai.config.sandbox_config import SandboxConfig
 
         middlewares = build_middlewares(
             config={"configurable": {}},
@@ -520,9 +520,9 @@ class TestChainWiring:
         assert ModelContentCompatibilityMiddleware in [type(m) for m in middlewares]
 
     def test_registered_on_the_subagent_runtime_chain(self):
-        from deerflow.agents.middlewares.tool_error_handling_middleware import build_subagent_runtime_middlewares
-        from deerflow.config.app_config import AppConfig
-        from deerflow.config.sandbox_config import SandboxConfig
+        from luminaai.agents.middlewares.tool_error_handling_middleware import build_subagent_runtime_middlewares
+        from luminaai.config.app_config import AppConfig
+        from luminaai.config.sandbox_config import SandboxConfig
 
         middlewares = build_subagent_runtime_middlewares(
             app_config=AppConfig(sandbox=SandboxConfig(use="test")),
@@ -530,8 +530,8 @@ class TestChainWiring:
         assert ModelContentCompatibilityMiddleware in [type(m) for m in middlewares]
 
     def test_registered_on_the_sdk_factory_chain(self):
-        from deerflow.agents.factory import _assemble_from_features
-        from deerflow.agents.features import RuntimeFeatures
+        from luminaai.agents.factory import _assemble_from_features
+        from luminaai.agents.features import RuntimeFeatures
 
         middlewares, _ = _assemble_from_features(RuntimeFeatures())
         assert ModelContentCompatibilityMiddleware in [type(m) for m in middlewares]
@@ -625,7 +625,7 @@ def test_responses_api_replays_projected_image_history(supports_vision, image):
     ],
 )
 async def test_text_only_image_projection_is_transient_and_idempotent(block):
-    from deerflow_extension_api import collect_release_policies
+    from luminaai_extension_api import collect_release_policies
 
     message = _tool_message([{"type": "text", "text": "Image description"}, block])
     request = _model_request([message])
@@ -650,17 +650,17 @@ def test_mcp_image_result_reaches_configured_model_as_supported_content(chain, s
     from langgraph.checkpoint.memory import InMemorySaver
     from mcp.types import CallToolResult, ImageContent, TextContent
 
-    from deerflow.config.app_config import AppConfig
-    from deerflow.config.sandbox_config import SandboxConfig
-    from deerflow.mcp.tools import _convert_call_tool_result
+    from luminaai.config.app_config import AppConfig
+    from luminaai.config.sandbox_config import SandboxConfig
+    from luminaai.mcp.tools import _convert_call_tool_result
 
     app_config = AppConfig(models=[{"name": "configured", "use": "langchain_openai:ChatOpenAI", "model": "configured", "supports_vision": supports_vision}], sandbox=SandboxConfig(use="test"))
     if chain == "lead":
-        from deerflow.agents.lead_agent.agent import build_middlewares
+        from luminaai.agents.lead_agent.agent import build_middlewares
 
         middlewares = build_middlewares(config={"configurable": {}}, model_name="configured", app_config=app_config)
     else:
-        from deerflow.agents.middlewares.tool_error_handling_middleware import build_subagent_runtime_middlewares
+        from luminaai.agents.middlewares.tool_error_handling_middleware import build_subagent_runtime_middlewares
 
         middlewares = build_subagent_runtime_middlewares(app_config=app_config, model_name="configured")
     compatibility = next(m for m in middlewares if isinstance(m, ModelContentCompatibilityMiddleware))

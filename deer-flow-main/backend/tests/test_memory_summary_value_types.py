@@ -7,11 +7,11 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from deerflow.agents.memory.backends.deermem.deermem.config import DeerMemConfig
-from deerflow.agents.memory.backends.deermem.deermem.core.storage import (
+from luminaai.agents.memory.backends.luminamem.luminamem.config import LuminaMemConfig
+from luminaai.agents.memory.backends.luminamem.luminamem.core.storage import (
     FileMemoryStorage,
 )
-from deerflow.agents.memory.backends.deermem.deermem.core.updater import MemoryUpdater
+from luminaai.agents.memory.backends.luminamem.luminamem.core.updater import MemoryUpdater
 
 _SUMMARY_SECTIONS = [
     ("user", "workContext"),
@@ -49,7 +49,7 @@ class _Extractor:
     ],
 )
 def test_extracted_summary_value_preserves_memory_and_consumes_batch(tmp_path: Path, group: str, section: str, summary: Any) -> None:
-    config = DeerMemConfig(storage_path=str(tmp_path), retrieval_adapter="")
+    config = LuminaMemConfig(storage_path=str(tmp_path), retrieval_adapter="")
     storage = FileMemoryStorage(config)
     previous = {
         "summary": "User is a software engineer",

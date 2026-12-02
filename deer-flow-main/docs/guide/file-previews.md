@@ -13,7 +13,7 @@ Public Showcase files keep their standalone viewer and download controls availab
 without requiring sign-in.
 
 For an HTML or SVG artifact, choose **Open in new window** to preview the saved
-file. DeerFlow displays HTML in a sandboxed frame and SVG as an image. Choose
+file. LuminaAI displays HTML in a sandboxed frame and SVG as an image. Choose
 **Download** to save the original file. The Gateway serves direct links to these
 files as attachments.
 
@@ -55,7 +55,7 @@ and files outside the output directory cannot be rewritten.
 
 ## Office artifact preview extension
 
-The optional [Office preview package](../../examples/deerflow-extension-office-preview/README.md)
+The optional [Office preview package](../../examples/luminaai-extension-office-preview/README.md)
 adds read-only XLSX, DOCX and PPTX readers with search, worksheet/page navigation,
 Word outlines, PowerPoint thumbnails and per-file reading preferences. It requires
 the artifact-preview host contribution and operator installation; it is not enabled
@@ -69,5 +69,5 @@ Word XML/model preparation and PPT conversion run in that Worker; the UI receive
 bounded models with images and document relationships preserved.
 Files exceeding preview budgets retain the original-file download fallback.
 
-See the [Office package guide](../../examples/deerflow-extension-office-preview/README.md)
+See the [Office package guide](../../examples/luminaai-extension-office-preview/README.md)
 for installation, supported formats, resource limits and validation commands.

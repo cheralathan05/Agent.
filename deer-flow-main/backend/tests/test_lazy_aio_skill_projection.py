@@ -11,16 +11,16 @@ from langchain.tools import ToolRuntime
 from langchain_core.messages import HumanMessage
 from langgraph.runtime import Runtime
 
-from deerflow.community.aio_sandbox import aio_sandbox_provider as aio_mod
-from deerflow.community.aio_sandbox.local_backend import LocalContainerBackend
-from deerflow.community.aio_sandbox.sandbox_info import SandboxInfo
-from deerflow.config.extensions_config import ExtensionsConfig
-from deerflow.config.paths import Paths
-from deerflow.config.sandbox_config import SandboxConfig
-from deerflow.config.skills_config import SkillsConfig
-from deerflow.sandbox.middleware import SandboxMiddleware
-from deerflow.sandbox.sandbox_provider import reset_sandbox_provider, set_sandbox_provider
-from deerflow.sandbox.tools import ensure_sandbox_initialized, ensure_sandbox_initialized_async
+from luminaai.community.aio_sandbox import aio_sandbox_provider as aio_mod
+from luminaai.community.aio_sandbox.local_backend import LocalContainerBackend
+from luminaai.community.aio_sandbox.sandbox_info import SandboxInfo
+from luminaai.config.extensions_config import ExtensionsConfig
+from luminaai.config.paths import Paths
+from luminaai.config.sandbox_config import SandboxConfig
+from luminaai.config.skills_config import SkillsConfig
+from luminaai.sandbox.middleware import SandboxMiddleware
+from luminaai.sandbox.sandbox_provider import reset_sandbox_provider, set_sandbox_provider
+from luminaai.sandbox.tools import ensure_sandbox_initialized, ensure_sandbox_initialized_async
 
 
 class _RecordingContainerBackend(LocalContainerBackend):
@@ -65,17 +65,17 @@ def lazy_aio_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     paths = Paths(base_dir=tmp_path / "state")
     skills_root = tmp_path / "skills"
     config = SimpleNamespace(
-        sandbox=SandboxConfig(use="deerflow.community.aio_sandbox:AioSandboxProvider", idle_timeout=0),
+        sandbox=SandboxConfig(use="luminaai.community.aio_sandbox:AioSandboxProvider", idle_timeout=0),
         skills=SkillsConfig(path=str(skills_root)),
         stream_bridge=None,
     )
     extensions = ExtensionsConfig()
-    monkeypatch.setattr("deerflow.config.get_app_config", lambda: config)
-    monkeypatch.setattr("deerflow.config.paths.get_paths", lambda: paths)
+    monkeypatch.setattr("luminaai.config.get_app_config", lambda: config)
+    monkeypatch.setattr("luminaai.config.paths.get_paths", lambda: paths)
     monkeypatch.setattr(aio_mod, "get_paths", lambda: paths)
     monkeypatch.setattr(aio_mod, "get_app_config", lambda: config)
-    monkeypatch.setattr("deerflow.config.extensions_config.ExtensionsConfig.from_file", lambda *a, **kw: extensions)
-    monkeypatch.setattr("deerflow.config.extensions_config.get_extensions_config", lambda: extensions)
+    monkeypatch.setattr("luminaai.config.extensions_config.ExtensionsConfig.from_file", lambda *a, **kw: extensions)
+    monkeypatch.setattr("luminaai.config.extensions_config.get_extensions_config", lambda: extensions)
 
     for name in ("public-allowed", "public-denied"):
         _write_skill(skills_root / "public", name)

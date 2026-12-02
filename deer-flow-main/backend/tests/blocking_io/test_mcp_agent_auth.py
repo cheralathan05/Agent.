@@ -10,10 +10,10 @@ from langgraph.runtime import Runtime
 from support.mcp_agent_auth import agent_auth_env as agent_auth_env
 from support.mcp_agent_auth import agent_mcp_transport as agent_mcp_transport
 
-from deerflow.config.app_config import get_app_config, reset_app_config
-from deerflow.config.extensions_config import reset_extensions_config
-from deerflow.mcp.agent_auth import AGENT_AUTH_CONTEXT_KEY, build_agent_auth_interceptor, capture_agent_authority, validate_task_agent_reference
-from deerflow.utils.assembly_io import run_assembly
+from luminaai.config.app_config import get_app_config, reset_app_config
+from luminaai.config.extensions_config import reset_extensions_config
+from luminaai.mcp.agent_auth import AGENT_AUTH_CONTEXT_KEY, build_agent_auth_interceptor, capture_agent_authority, validate_task_agent_reference
+from luminaai.utils.assembly_io import run_assembly
 
 
 @pytest.mark.asyncio
@@ -24,8 +24,8 @@ async def test_cold_admission_and_live_policy_reload(agent_auth_env, agent_mcp_t
     data = env.config.model_dump(mode="json", exclude={"extensions"})
     await asyncio.to_thread(path.write_text, json.dumps(data), encoding="utf-8")
     await asyncio.to_thread(extensions_path.write_text, env.config.extensions.model_dump_json(by_alias=True), encoding="utf-8")
-    monkeypatch.setenv("DEER_FLOW_CONFIG_PATH", str(path))
-    monkeypatch.setenv("DEER_FLOW_EXTENSIONS_CONFIG_PATH", str(extensions_path))
+    monkeypatch.setenv("LUMINA_AI_CONFIG_PATH", str(path))
+    monkeypatch.setenv("LUMINA_AI_EXTENSIONS_CONFIG_PATH", str(extensions_path))
     reset_app_config()
     reset_extensions_config()
     config = await run_assembly(get_app_config)
@@ -60,7 +60,7 @@ async def test_existing_standalone_tool_observes_enabled_protection_off_loop(age
     config.mcp_servers["tickets"].agent_auth = False
     path = tmp_path / "extensions.json"
     await asyncio.to_thread(path.write_text, config.model_dump_json(by_alias=True), encoding="utf-8")
-    monkeypatch.setenv("DEER_FLOW_EXTENSIONS_CONFIG_PATH", str(path))
+    monkeypatch.setenv("LUMINA_AI_EXTENSIONS_CONFIG_PATH", str(path))
     reset_app_config()  # MCP-only embeddings need no config.yaml.
     reset_extensions_config()
     interceptor = build_agent_auth_interceptor(config)

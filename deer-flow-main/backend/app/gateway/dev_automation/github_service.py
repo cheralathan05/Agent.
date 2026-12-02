@@ -10,8 +10,8 @@ from urllib.parse import urlencode
 
 import httpx
 
-from deerflow.config.credentials_key import CredentialsDecryptError, get_credentials_cipher
-from deerflow.persistence.dev_automation import DevAutomationRepository
+from luminaai.config.credentials_key import CredentialsDecryptError, get_credentials_cipher
+from luminaai.persistence.dev_automation import DevAutomationRepository
 
 logger = logging.getLogger(__name__)
 

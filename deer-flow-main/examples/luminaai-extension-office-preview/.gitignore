@@ -1,0 +1,4 @@
+node_modules/
+!luminaai_extension_office_preview/static/dist/
+!luminaai_extension_office_preview/static/dist/**
+*.egg-info/

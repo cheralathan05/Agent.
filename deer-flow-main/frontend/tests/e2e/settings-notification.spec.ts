@@ -4,7 +4,7 @@ import { MOCK_THREAD_ID, mockLangGraphAPI } from "./utils/mock-api";
 
 declare global {
   interface Window {
-    __deerflowNotifications?: Array<{ title: string; body?: string }>;
+    __luminaaiNotifications?: Array<{ title: string; body?: string }>;
   }
 }
 
@@ -13,7 +13,7 @@ async function installNotificationMock(
   initialPermission: NotificationPermission = "default",
 ) {
   await page.addInitScript((permission) => {
-    window.__deerflowNotifications = [];
+    window.__luminaaiNotifications = [];
 
     class MockNotification {
       static permission: NotificationPermission = permission;
@@ -28,7 +28,7 @@ async function installNotificationMock(
       closed = false;
 
       constructor(title: string, options?: NotificationOptions) {
-        window.__deerflowNotifications?.push({
+        window.__luminaaiNotifications?.push({
           title,
           body: options?.body,
         });
@@ -96,10 +96,10 @@ test.describe("Notification settings", () => {
       .click();
 
     await expect
-      .poll(() => page.evaluate(() => window.__deerflowNotifications ?? []))
+      .poll(() => page.evaluate(() => window.__luminaaiNotifications ?? []))
       .toEqual([
         {
-          title: "DeerFlow",
+          title: "LuminaAI",
           body: "This is a test notification.",
         },
       ]);
@@ -122,11 +122,11 @@ test.describe("Notification settings", () => {
     await textarea.press("Enter");
 
     await expect
-      .poll(() => page.evaluate(() => window.__deerflowNotifications ?? []))
+      .poll(() => page.evaluate(() => window.__luminaaiNotifications ?? []))
       .toEqual([
         {
           title: "New Chat",
-          body: "Hello from DeerFlow!",
+          body: "Hello from LuminaAI!",
         },
       ]);
   });
@@ -163,7 +163,7 @@ test.describe("Notification settings", () => {
         ),
       )
       .toBe(true);
-    await expect(page.getByText("Hello from DeerFlow!")).toBeVisible();
+    await expect(page.getByText("Hello from LuminaAI!")).toBeVisible();
     await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
   });
 });

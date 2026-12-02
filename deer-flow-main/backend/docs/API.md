@@ -1,10 +1,10 @@
 # API Reference
 
-This document provides a complete reference for the DeerFlow backend APIs.
+This document provides a complete reference for the LuminaAI backend APIs.
 
 ## Overview
 
-DeerFlow backend exposes two sets of APIs:
+LuminaAI backend exposes two sets of APIs:
 
 1. **LangGraph-compatible API** - Agent interactions, threads, and streaming (`/api/langgraph/*`)
 2. **Gateway API** - Models, MCP, skills, uploads, and artifacts (`/api/*`)
@@ -221,7 +221,7 @@ legacy source has an invalid ID, its new branch stores `null` and uses the lead 
 `metadata` is stored on the thread as sent and copied into its first
 checkpoint, except for the keys the server owns there: `step`, `source`,
 `writes`, `parents`, `created_at`, `counters_since_delta_snapshot` and
-`deerflow_agent_name`.
+`luminaai_agent_name`.
 
 **Response:**
 ```json
@@ -423,14 +423,14 @@ does not accept this header and keeps the existing missing-stream close of
 
 **Stream Mode Compatibility:**
 - Use: `values`, `messages-tuple`, `custom`, `updates`, `debug`, `tasks`, `checkpoints`
-- Unsupported modes, including `messages`, `events`, and `tools`, return `422` before a run is created. DeerFlow never substitutes `values` for an unsupported mode.
+- Unsupported modes, including `messages`, `events`, and `tools`, return `422` before a run is created. LuminaAI never substitutes `values` for an unsupported mode.
 
 **Run Option Compatibility:**
 - Supported concurrency strategies: `reject`, `rollback`, and `interrupt`
-- Compatibility default: `if_not_exists="create"`; this matches DeerFlow's current behavior
+- Compatibility default: `if_not_exists="create"`; this matches LuminaAI's current behavior
 - Artifact delivery is enforced automatically when a run creates or modifies regular files under `/mnt/user-data/outputs`. `present_files` or `present_shared_artifact` must present at least one path produced by the current run (or a directory containing it), and the terminal receipt must be persisted; presenting only an unrelated file does not satisfy delivery. Runs without changed outputs retain ordinary conversational behavior. `artifact_delivery` is not a client-settable run option. A run failed this way is stored as `error`, and its stream carries an `error` event (name `RunError`) with the delivery message before `end`, matching the `/wait` error envelope and the step-limit event described under `recursion_limit`. Any other terminal `error` the worker commits after the graph ends — an unpersisted delivery receipt, or a scheduled-goal cleanup that failed — publishes the same event with that error message.
 - Unsupported options return `422`: `webhook`, `stream_resumable=true`, `after_seconds`, `feedback_keys`, any non-null `on_completion` value (including the SDK values `"complete"` and `"continue"`), `if_not_exists="reject"`, and `multitask_strategy="enqueue"`
-- `stream_resumable=false` is accepted: it is the LangGraph SDK's default and requests the non-resumable stream DeerFlow already serves
+- `stream_resumable=false` is accepted: it is the LangGraph SDK's default and requests the non-resumable stream LuminaAI already serves
 - Undeclared SDK options, including `checkpoint_during` and `durability`, also return `422` instead of being silently discarded
 
 **Request Validation:**
@@ -462,7 +462,7 @@ the next request without restarting the Gateway. IM channel runs get the same
 default unless a channel `session.config` sets `recursion_limit` (GitHub channel
 runs have their own floor; see
 [CONFIGURATION.md](CONFIGURATION.md#recursion-limits)); embedded
-`DeerFlowClient` runs retain their own defaults and override paths. When the current graph
+`LuminaAIClient` runs retain their own defaults and override paths. When the current graph
 invocation has a terminal checkpoint at the limit, the Gateway finalizes the run
 normally. A run with work remaining at the limit ends with status `error` and
 `stop_reason: "recursion_capped"`. Its stream `error` event and the `/wait`
@@ -478,7 +478,7 @@ but did not present.
 **Client Context:**
 
 Top-level `context.locale` accepts `en-US` or `zh-CN` as the current run's
-preferred response and automatic DeerMem-writing language. Explicit user
+preferred response and automatic LuminaMem-writing language. Explicit user
 language requests take precedence. Unsupported values are ignored. The value
 is runtime-only and is not a checkpoint `configurable` default; legacy
 `config.context.locale` is also validated, with an explicit null/invalid
@@ -549,7 +549,7 @@ no block; only the current request's value applies.
   Changing or omitting it can invalidate reuse of the following conversation
   prefix. Actual cache hits, cost and latency depend on the model provider;
   offline message-order tests do not establish those outcomes.
-- Subagents and embedded `DeerFlowClient` runs do not receive it; the lead
+- Subagents and embedded `LuminaAIClient` runs do not receive it; the lead
   agent decides the user-facing output shape. Runs the server starts
   (schedules, IM channels, GitHub agents, MCP notifications, and extensions
   unless the plugin passes a `client`) carry none, even on a thread a custom
@@ -578,7 +578,7 @@ Gateway API callers can attach up to three explicit references to create/stream/
 ```json
 {
   "input": {"messages": [{"role": "user", "content": "Use the requirements agreed in the referenced conversation."}]},
-  "conversation_references": ["https://deerflow.example/workspace/chats/source-thread"]
+  "conversation_references": ["https://luminaai.example/workspace/chats/source-thread"]
 }
 ```
 
@@ -587,8 +587,8 @@ A reference is a valid thread ID or an absolute `/workspace/chats/{thread_id}` U
 on the host and port the client sent the run request to, without query or fragment.
 Gateway takes that host from `Forwarded` / `X-Forwarded-Host` / `Host`, as the CSRF
 check does, and appends `X-Forwarded-Port` when that host carries no port of its own.
-A stray `X-Forwarded-Port: 8443` therefore turns `deerflow.example` into
-`deerflow.example:8443`, and a link without that port gets a 422. The scheme is
+A stray `X-Forwarded-Port: 8443` therefore turns `luminaai.example` into
+`luminaai.example:8443`, and a link without that port gets a 422. The scheme is
 not compared, since behind a TLS proxy Gateway can see `http` for an `https` link. URLs are parsed as local selectors and are never fetched.
 For split-origin clients or internal proxies, pass the thread ID. The field is
 separate from message text: links in pasted documents, tool results, or previous
@@ -603,7 +603,7 @@ builds a fixed body and drops unknown keys) may send the same list as
 ```json
 {
   "input": {"messages": [{"role": "user", "content": "Use the requirements agreed in the referenced conversation."}]},
-  "context": {"conversation_references": ["https://deerflow.example/workspace/chats/source-thread"]}
+  "context": {"conversation_references": ["https://luminaai.example/workspace/chats/source-thread"]}
 }
 ```
 
@@ -781,7 +781,7 @@ Base URL: `/api`
 ### Custom Agent portability
 
 `GET /api/agents/{name}/export` downloads a version-1 JSON package for a
-caller-owned Custom Agent. The package uses `format: "deerflow.custom-agent"`
+caller-owned Custom Agent. The package uses `format: "luminaai.custom-agent"`
 and contains the portable Agent configuration plus SOUL. It excludes memory
 contents, conversations, credentials, and deployment-owned GitHub bindings.
 
@@ -793,7 +793,7 @@ the existing Agent. Import is create-only and never restores runtime state.
 
 ```json
 {
-  "format": "deerflow.custom-agent",
+  "format": "luminaai.custom-agent",
   "version": 1,
   "agent": {
     "name": "research-lead",
@@ -963,7 +963,7 @@ Content-Type: application/json
 
 Requires an authenticated admin session. API-managed `stdio` MCP servers may
 only use allowed executable names for `command` (default: `npx`, `uvx`). Set
-`DEER_FLOW_MCP_STDIO_COMMAND_ALLOWLIST` to a comma-separated list when a
+`LUMINA_AI_MCP_STDIO_COMMAND_ALLOWLIST` to a comma-separated list when a
 deployment needs additional trusted launchers.
 
 **Request Body:**
@@ -1018,7 +1018,7 @@ endpoint. Disabling a server does not require its command to be allowlisted, and
 invalid commands on other servers do not block the update. The endpoint
 preserves secrets, environment-variable placeholders, skills, custom server
 fields, and other top-level extensions config. SSE/HTTP targets may use either
-DeerFlow's `type` field or the MCP-spec `transport` field.
+LuminaAI's `type` field or the MCP-spec `transport` field.
 
 **Request Body:**
 ```json
@@ -1519,11 +1519,11 @@ Content-Type: multipart/form-data
     {
       "filename": "document.pdf",
       "size": 1234567,
-      "path": ".deer-flow/threads/abc123/user-data/uploads/document.pdf",
+      "path": ".lumina-ai/threads/abc123/user-data/uploads/document.pdf",
       "virtual_path": "/mnt/user-data/uploads/document.pdf",
       "artifact_url": "/api/threads/abc123/artifacts/mnt/user-data/uploads/document.pdf",
       "markdown_file": "document.md",
-      "markdown_path": ".deer-flow/threads/abc123/user-data/uploads/document.md",
+      "markdown_path": ".lumina-ai/threads/abc123/user-data/uploads/document.md",
       "markdown_virtual_path": "/mnt/user-data/uploads/document.md",
       "markdown_artifact_url": "/api/threads/abc123/artifacts/mnt/user-data/uploads/document.md"
     }
@@ -1556,7 +1556,7 @@ GET /api/threads/{thread_id}/uploads/list
     {
       "filename": "document.pdf",
       "size": 1234567,
-      "path": ".deer-flow/threads/abc123/user-data/uploads/document.pdf",
+      "path": ".lumina-ai/threads/abc123/user-data/uploads/document.pdf",
       "virtual_path": "/mnt/user-data/uploads/document.pdf",
       "artifact_url": "/api/threads/abc123/artifacts/mnt/user-data/uploads/document.pdf",
       "extension": ".pdf",
@@ -1585,7 +1585,7 @@ DELETE /api/threads/{thread_id}/uploads/{filename}
 
 ### Thread Cleanup
 
-Delete a thread's checkpoint data and DeerFlow-managed files and metadata.
+Delete a thread's checkpoint data and LuminaAI-managed files and metadata.
 
 ```http
 DELETE /api/threads/{thread_id}
@@ -1620,7 +1620,7 @@ an extension, an MCP notification) carry a server-owned origin in their
 metadata, and so does a thread the server creates for one:
 
 ```json
-{ "deerflow_origin": { "kind": "im_channel", "provider": "feishu" } }
+{ "luminaai_origin": { "kind": "im_channel", "provider": "feishu" } }
 ```
 
 `kind` is one of `schedule`, `im_channel`, `github`, `extension`,
@@ -1631,7 +1631,7 @@ admission drops it from `metadata` and `config.metadata`, and only server-side
 launchers and the internal channel caller may stamp it. The run's kind is also
 stored as `runs.origin_kind` (`null` for interactive and pre-upgrade runs). IM
 threads keep `metadata.channel_source` as their marker. This key is unrelated to
-the message-level `additional_kwargs.deerflow_scheduled_origin` of a scheduled
+the message-level `additional_kwargs.luminaai_scheduled_origin` of a scheduled
 prompt.
 
 **Activity feed.** Requires SQL persistence (`503` on the memory backend);
@@ -2037,7 +2037,7 @@ can manage tasks and scheduled runs can stop their own schedule.
 ignored, and it never reaches the run config, the checkpoint or the prompt.
 
 **Scheduled run messages.** A scheduled run's prompt message has the id
-`scheduled-<task_run_id>` and carries `additional_kwargs.deerflow_scheduled_origin`
+`scheduled-<task_run_id>` and carries `additional_kwargs.luminaai_scheduled_origin`
 (`task_id`, `task_run_id`, `trigger`, `run_number`, `scheduled_for`, `timezone`,
 `schedule_type`, `task_title`, `instructions`, `stop_condition`,
 `standing_notes`), the user-written parts a client shows instead of the
@@ -2071,7 +2071,7 @@ instance, or a disconnect whose channel fails to stop there, answers `400` and
 stores nothing (under `channels.leader_lease` a non-holder stores the save and
 the holder applies it on its next renewal tick). With a SQLite or
 PostgreSQL database the values are stored encrypted with
-`DEER_FLOW_CREDENTIALS_KEY` and shared by every Gateway instance; without a
+`LUMINA_AI_CREDENTIALS_KEY` and shared by every Gateway instance; without a
 usable key a save answers `503`. See `backend/docs/IM_CHANNEL_CONNECTIONS.md`.
 
 ---
@@ -2097,20 +2097,20 @@ return a coded object instead; see [Scheduled Tasks](#scheduled-tasks)):
 
 ## Authentication
 
-DeerFlow supports four HTTP identity sources. They share the same thread/run isolation rules but differ in whether a row is created in `users` and how external identities are mapped. See [AUTH_DESIGN.md](AUTH_DESIGN.md) for the full design.
+LuminaAI supports four HTTP identity sources. They share the same thread/run isolation rules but differ in whether a row is created in `users` and how external identities are mapped. See [AUTH_DESIGN.md](AUTH_DESIGN.md) for the full design.
 
 | Model | Entry | `users` table | Isolation key |
 |---|---|---|---|
 | Browser session | `access_token` cookie after login/register | Yes | `users.id` |
 | OIDC / SSO | OAuth callback → cookie | Yes | `users.id` (see [SSO.md](SSO.md)) |
 | IM channel binding | Connect code + `channel_connections` | Bound to registered user | `channel_connections.owner_user_id` |
-| **Internal Auth** | `X-DeerFlow-Internal-Token` + `X-DeerFlow-Owner-User-Id` | **No** | Owner string on `threads_meta.user_id` |
+| **Internal Auth** | `X-LuminaAI-Internal-Token` + `X-LuminaAI-Owner-User-Id` | **No** | Owner string on `threads_meta.user_id` |
 
-**IM channel binding** and **Internal Auth** are both *platform-trust* integrations: DeerFlow trusts the channel/platform to authenticate end users. IM bindings persist the mapping in `channel_connections` / `channel_conversations` and require a DeerFlow `users` row. Internal Auth lets a platform call the Gateway API directly with a deployment-shared token and a per-request owner header—no `users` row, but thread/run/checkpoint isolation works the same way.
+**IM channel binding** and **Internal Auth** are both *platform-trust* integrations: LuminaAI trusts the channel/platform to authenticate end users. IM bindings persist the mapping in `channel_connections` / `channel_conversations` and require a LuminaAI `users` row. Internal Auth lets a platform call the Gateway API directly with a deployment-shared token and a per-request owner header—no `users` row, but thread/run/checkpoint isolation works the same way.
 
 ### Browser session (default)
 
-DeerFlow enforces authentication for all non-public HTTP routes. Public routes are limited to health/docs metadata and these public auth endpoints:
+LuminaAI enforces authentication for all non-public HTTP routes. Public routes are limited to health/docs metadata and these public auth endpoints:
 
 - `POST /api/v1/auth/initialize` creates the first admin account when no admin exists.
 - `POST /api/v1/auth/login/local` logs in with email/password and sets an HttpOnly `access_token` cookie.
@@ -2131,22 +2131,22 @@ User isolation is enforced from the authenticated user context:
 - Thread files live under `{base_dir}/users/{user_id}/threads/{thread_id}/user-data/` and are exposed inside the sandbox as `/mnt/user-data/`.
 - Memory and custom agents are stored under `{base_dir}/users/{user_id}/...`.
 
-Note: MCP outbound connections can still use OAuth for configured HTTP/SSE MCP servers; that is separate from DeerFlow API authentication.
+Note: MCP outbound connections can still use OAuth for configured HTTP/SSE MCP servers; that is separate from LuminaAI API authentication.
 
 ### Internal Auth (platform HTTP integration)
 
 For server-to-server integrations (e.g. a Feishu or WeCom/Enterprise WeChat bot backend), configure:
 
 ```bash
-export DEER_FLOW_INTERNAL_AUTH_TOKEN="<long-random-secret>"
+export LUMINA_AI_INTERNAL_AUTH_TOKEN="<long-random-secret>"
 ```
 
 | Header | Required | Description |
 |---|---|---|
-| `X-DeerFlow-Internal-Token` | Yes | Must match `DEER_FLOW_INTERNAL_AUTH_TOKEN`; missing/invalid → `401` |
-| `X-DeerFlow-Owner-User-Id` | Yes for per-user isolation | Platform user id (e.g. `feishu_ou_alice`, `wecom_user_bob`); omit → `default` bucket |
+| `X-LuminaAI-Internal-Token` | Yes | Must match `LUMINA_AI_INTERNAL_AUTH_TOKEN`; missing/invalid → `401` |
+| `X-LuminaAI-Owner-User-Id` | Yes for per-user isolation | Platform user id (e.g. `feishu_ou_alice`, `wecom_user_bob`); omit → `default` bucket |
 
-Does **not** use browser cookies or CSRF tokens. Does **not** insert into `users`; sets `threads_meta.user_id` / `runs.user_id` from the owner header. DeerFlow validates only the platform token—not whether the owner id represents a real end user; user validity is entirely the platform's responsibility. See [AUTH_DESIGN.md — Internal Auth](AUTH_DESIGN.md#internal-auth-direct-http) for trust boundaries, persistence, and security notes.
+Does **not** use browser cookies or CSRF tokens. Does **not** insert into `users`; sets `threads_meta.user_id` / `runs.user_id` from the owner header. LuminaAI validates only the platform token—not whether the owner id represents a real end user; user validity is entirely the platform's responsibility. See [AUTH_DESIGN.md — Internal Auth](AUTH_DESIGN.md#internal-auth-direct-http) for trust boundaries, persistence, and security notes.
 
 Use the standard Gateway thread/run endpoints (`POST /api/threads`, `POST /api/threads/{thread_id}/runs/stream`, etc.) with the headers above on every request.
 
@@ -2186,7 +2186,7 @@ Accept: text/event-stream
 ```
 
 Both endpoints return `Content-Location: /api/threads/{thread_id}/runs/{run_id}`.
-The DeerFlow web UI and LangGraph SDK clients rely on this header to discover the
+The LuminaAI web UI and LangGraph SDK clients rely on this header to discover the
 assigned `thread_id` and `run_id` on the first message of a new chat.
 
 Every SSE response (both create endpoints above, `GET /api/threads/{thread_id}/runs/{run_id}/join`
@@ -2487,7 +2487,7 @@ Omit the field or use null to include both. Filtering applies before `limit` and
 `metadata` and `status` filters when needed.
 
 Archive with `PATCH /api/threads/{thread_id}` and body
-`{"metadata":{"deerflow_archived":true}}`; use false to restore. The flag must be
+`{"metadata":{"luminaai_archived":true}}`; use false to restore. The flag must be
 a JSON boolean. Writes containing only boolean pin/archive flags preserve
 `updated_at` and all other metadata. The owner-checked endpoint returns the normal
 thread metadata response; original thread and artifact URLs remain available.

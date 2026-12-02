@@ -4,12 +4,12 @@ import asyncio
 
 import pytest
 
-from deerflow.runtime.events.store.base import RunEventStoreNotCommittedError
-from deerflow.runtime.events.store.memory import MemoryRunEventStore
-from deerflow.runtime.runs.manager import RunManager
-from deerflow.runtime.runs.schemas import RunStatus
-from deerflow.runtime.runs.worker import RunContext, _publish_stream_item, _SubagentEventBuffer, run_agent
-from deerflow.runtime.stream_bridge import MemoryStreamBridge
+from luminaai.runtime.events.store.base import RunEventStoreNotCommittedError
+from luminaai.runtime.events.store.memory import MemoryRunEventStore
+from luminaai.runtime.runs.manager import RunManager
+from luminaai.runtime.runs.schemas import RunStatus
+from luminaai.runtime.runs.worker import RunContext, _publish_stream_item, _SubagentEventBuffer, run_agent
+from luminaai.runtime.stream_bridge import MemoryStreamBridge
 
 
 class OutcomeStore(MemoryRunEventStore):
@@ -155,7 +155,7 @@ async def test_worker_keeps_business_success_and_stream_end_after_store_failure(
 
 @pytest.mark.asyncio
 async def test_jsonl_commit_survives_reopen_without_duplicate_replay(tmp_path):
-    from deerflow.runtime.events.store.jsonl import JsonlRunEventStore
+    from luminaai.runtime.events.store.jsonl import JsonlRunEventStore
 
     class LostAckStore(JsonlRunEventStore):
         async def put_batch(self, events):

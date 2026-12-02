@@ -77,6 +77,6 @@ it("persists only the selected conversation without editing account preferences"
   expect(getBaseSettingsSnapshot()).toBe(before);
   expect(getThreadModelSnapshot("unrelated-test-thread")).toBeUndefined();
   expect(
-    localStorage.getItem("deerflow.thread-model.selection-test-thread"),
+    localStorage.getItem("luminaai.thread-model.selection-test-thread"),
   ).toBe("model-B");
 });

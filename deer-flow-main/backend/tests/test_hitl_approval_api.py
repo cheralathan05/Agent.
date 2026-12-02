@@ -21,24 +21,24 @@ from test_runtime_lifecycle_e2e import (  # noqa: F401
     _register_user,
     _reset_process_singletons,
     _run_body,
-    isolated_deer_flow_home,
+    isolated_lumina_ai_home,
 )
 
-from deerflow.config import get_app_config
+from luminaai.config import get_app_config
 
 pytestmark = pytest.mark.no_auto_user
 
-_MODEL_PATCH = "deerflow.agents.lead_agent.agent.create_chat_model"
+_MODEL_PATCH = "luminaai.agents.lead_agent.agent.create_chat_model"
 
 
 def _enable_approval():
-    from deerflow.config.tool_config import ToolConfig
+    from luminaai.config.tool_config import ToolConfig
 
     cfg = get_app_config()
     cfg.hitl_approval.enabled = True
     cfg.hitl_approval.tools = ["write_file"]
     if not any(tool.name == "write_file" for tool in cfg.tools):
-        cfg.tools.append(ToolConfig(name="write_file", use="deerflow.sandbox.tools:write_file_tool", group="file:write"))
+        cfg.tools.append(ToolConfig(name="write_file", use="luminaai.sandbox.tools:write_file_tool", group="file:write"))
 
 
 class _StateAwareModel(FakeMessagesListChatModel):
@@ -182,9 +182,9 @@ def test_live_child_approval_endpoint_fences_owner_run_and_answer(isolated_app):
 
 
 @pytest.fixture(params=["full", "delta"])
-def isolated_app(request, isolated_deer_flow_home, monkeypatch):  # noqa: F811
+def isolated_app(request, isolated_lumina_ai_home, monkeypatch):  # noqa: F811
     if request.param == "delta":
-        config_path = isolated_deer_flow_home.parent / "config.yaml"
+        config_path = isolated_lumina_ai_home.parent / "config.yaml"
         config_path.write_text(
             config_path.read_text(encoding="utf-8").replace(
                 "database:\n  backend: sqlite\n",
@@ -194,10 +194,10 @@ def isolated_app(request, isolated_deer_flow_home, monkeypatch):  # noqa: F811
         )
     _preserve_process_config_singletons(monkeypatch)
     _reset_process_singletons(monkeypatch)
-    from deerflow.config import app_config as app_config_module
+    from luminaai.config import app_config as app_config_module
 
     cfg = app_config_module.get_app_config()
-    cfg.database.sqlite_dir = str(isolated_deer_flow_home / "db")
+    cfg.database.sqlite_dir = str(isolated_lumina_ai_home / "db")
     from app.gateway.app import create_app
 
     return create_app()
@@ -685,7 +685,7 @@ async def test_generic_interrupt_resume_admission_survives_head_moving_state_upd
 @pytest.mark.asyncio
 async def test_mark_approval_answered_preserves_idempotency_fields(monkeypatch):
     from app.gateway.hitl_approval import mark_approval_answered
-    from deerflow.runtime.runs.store.memory import MemoryRunStore
+    from luminaai.runtime.runs.store.memory import MemoryRunStore
 
     identity = {"version": 1, "kind": "resume", "sha256": "a" * 64}
     store = MemoryRunStore()
@@ -762,7 +762,7 @@ async def test_run_store_fallback_uses_original_langgraph_task_id(monkeypatch):
 @pytest.mark.asyncio
 async def test_run_store_fallback_reconstructs_interrupt_without_checkpoint(monkeypatch):
     from app.gateway.hitl_approval import find_pending_interrupts
-    from deerflow.runtime.runs.store.memory import MemoryRunStore
+    from luminaai.runtime.runs.store.memory import MemoryRunStore
 
     payload = {
         "kind": "hitl_approval",

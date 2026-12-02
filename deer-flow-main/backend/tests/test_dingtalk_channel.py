@@ -29,8 +29,8 @@ from app.channels.dingtalk import (
     _parse_allowed_users,
 )
 from app.channels.message_bus import InboundMessageType, MessageBus, OutboundMessage, ResolvedAttachment
-from deerflow.config.paths import VIRTUAL_PATH_PREFIX
-from deerflow.sandbox.lease import discard_sandbox_lease_manager, get_sandbox_lease_manager
+from luminaai.config.paths import VIRTUAL_PATH_PREFIX
+from luminaai.sandbox.lease import discard_sandbox_lease_manager, get_sandbox_lease_manager
 
 
 def _run(coro):

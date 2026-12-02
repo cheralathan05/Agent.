@@ -6,7 +6,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from deerflow_extension_api import AgentRunError
+from luminaai_extension_api import AgentRunError
 
 from app.gateway.extension_artifacts import MAX_BYTES
 
@@ -29,7 +29,7 @@ def remote(tmp_path):
 
 @pytest.mark.parametrize("replacement", ["edit", "symlink", "directory", "hardlink"])
 def test_remote_publication_reuses_exact_bytes_and_preserves_changed_destinations(remote, tmp_path, replacement):
-    from deerflow.sandbox.artifact_snapshot import publish_snapshot
+    from luminaai.sandbox.artifact_snapshot import publish_snapshot
 
     content = b"\x00\xff" * 40000
     name = 'report-"文件.bin'
@@ -59,7 +59,7 @@ def test_remote_publication_reuses_exact_bytes_and_preserves_changed_destination
 
 
 def test_remote_snapshots_reject_parent_symlinks(remote, tmp_path):
-    from deerflow.sandbox.artifact_snapshot import publish_snapshot, read_snapshot
+    from luminaai.sandbox.artifact_snapshot import publish_snapshot, read_snapshot
 
     outside = tmp_path / "outside"
     outside.mkdir()
@@ -75,7 +75,7 @@ def test_remote_snapshots_reject_parent_symlinks(remote, tmp_path):
 
 @pytest.mark.parametrize("size", [0, 40000, MAX_BYTES, MAX_BYTES + 1])
 def test_remote_capture_reads_exact_bounded_binary_bytes(remote, tmp_path, size):
-    from deerflow.sandbox.artifact_snapshot import read_snapshot
+    from luminaai.sandbox.artifact_snapshot import read_snapshot
 
     outputs = tmp_path / "remote/outputs"
     outputs.mkdir()
@@ -89,7 +89,7 @@ def test_remote_capture_reads_exact_bounded_binary_bytes(remote, tmp_path, size)
 
 
 def test_remote_capture_rejects_replacement_between_chunks(remote, tmp_path):
-    from deerflow.sandbox.artifact_snapshot import read_snapshot
+    from luminaai.sandbox.artifact_snapshot import read_snapshot
 
     outputs = tmp_path / "remote/outputs"
     outputs.mkdir()
@@ -112,7 +112,7 @@ def test_remote_capture_rejects_replacement_between_chunks(remote, tmp_path):
 
 
 def test_shared_outputs_keep_larger_bytes_and_nested_paths(remote):
-    from deerflow.sandbox.artifact_snapshot import publish_snapshot, read_snapshot
+    from luminaai.sandbox.artifact_snapshot import publish_snapshot, read_snapshot
 
     content = b"x" * (MAX_BYTES + 1)
     publish_snapshot(remote, "charts/report.bin", content, area="outputs", max_bytes=3 * 1024 * 1024)

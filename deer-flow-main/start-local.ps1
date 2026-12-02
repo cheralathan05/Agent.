@@ -5,12 +5,12 @@ $BackendDir = Join-Path $Root "backend"
 $FrontendDir = Join-Path $Root "frontend"
 $LogsDir = Join-Path $Root "logs"
 $SandboxDir = Join-Path $BackendDir "sandbox"
-$DeerFlowHome = Join-Path $BackendDir ".deer-flow"
+$LuminaAIHome = Join-Path $BackendDir ".lumina-ai"
 
-New-Item -ItemType Directory -Force -Path $LogsDir, $SandboxDir, $DeerFlowHome | Out-Null
+New-Item -ItemType Directory -Force -Path $LogsDir, $SandboxDir, $LuminaAIHome | Out-Null
 
-$env:DEER_FLOW_PROJECT_ROOT = $Root
-$env:DEER_FLOW_HOME = $DeerFlowHome
+$env:LUMINA_AI_PROJECT_ROOT = $Root
+$env:LUMINA_AI_HOME = $LuminaAIHome
 $env:PYTHONUNBUFFERED = "1"
 
 $BackendPython = Join-Path $BackendDir ".venv\Scripts\python.exe"
@@ -18,7 +18,7 @@ if (-not (Test-Path $BackendPython)) {
     Write-Error "Backend virtual environment not found at $BackendPython. Run 'cd backend && uv sync --locked' first."
 }
 
-Write-Host "Starting DeerFlow Gateway (http://127.0.0.1:8001)..." -ForegroundColor Cyan
+Write-Host "Starting LuminaAI Gateway (http://127.0.0.1:8001)..." -ForegroundColor Cyan
 $gatewayProc = Start-Process -FilePath $BackendPython `
     -ArgumentList "-m", "uvicorn", "app.gateway.app:app", "--host", "127.0.0.1", "--port", "8001" `
     -WorkingDirectory $BackendDir `
@@ -26,7 +26,7 @@ $gatewayProc = Start-Process -FilePath $BackendPython `
     -RedirectStandardError (Join-Path $LogsDir "gateway.stderr.log") `
     -PassThru -NoNewWindow
 
-Write-Host "Starting DeerFlow Frontend (http://127.0.0.1:3000)..." -ForegroundColor Cyan
+Write-Host "Starting LuminaAI Frontend (http://127.0.0.1:3000)..." -ForegroundColor Cyan
 $env:PORT = "3000"
 $frontendProc = Start-Process -FilePath "node" `
     -ArgumentList "scripts/dev.mjs", "--hostname", "127.0.0.1" `
@@ -36,7 +36,7 @@ $frontendProc = Start-Process -FilePath "node" `
     -PassThru -NoNewWindow
 
 Write-Host ""
-Write-Host "DeerFlow is starting!" -ForegroundColor Green
+Write-Host "LuminaAI is starting!" -ForegroundColor Green
 Write-Host "  Website:   http://localhost:3000"
 Write-Host "  Workspace: http://localhost:3000/workspace"
 Write-Host "  API Docs:  http://localhost:8001/docs"

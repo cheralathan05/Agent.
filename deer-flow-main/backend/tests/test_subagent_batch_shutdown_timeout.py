@@ -10,10 +10,10 @@ import pytest
 from fastapi import FastAPI
 
 from app.gateway import app as gateway_app
-from deerflow.config.subagent_batches_config import SubagentBatchesConfig
-from deerflow.config.subagent_runtime_config import SubagentRuntimeConfig
-from deerflow.subagents import batch_service as batch_service_module
-from deerflow.subagents.batch_service import SubagentBatchService
+from luminaai.config.subagent_batches_config import SubagentBatchesConfig
+from luminaai.config.subagent_runtime_config import SubagentRuntimeConfig
+from luminaai.subagents import batch_service as batch_service_module
+from luminaai.subagents.batch_service import SubagentBatchService
 
 
 @pytest.mark.asyncio
@@ -143,11 +143,11 @@ async def test_lifespan_bounds_hung_subagent_batch_shutdown(
         patch("app.gateway.app.auth.close_oidc_service", AsyncMock()),
         patch("app.channels.service.start_channel_service", AsyncMock(return_value=channel_service)),
         patch("app.channels.service.stop_channel_service", AsyncMock()),
-        patch("deerflow.skills.projection.ensure_public_skill_projection"),
-        patch("deerflow.agents.memory.get_memory_manager", return_value=MagicMock()),
-        patch("deerflow.mcp.session_pool.get_session_pool", return_value=MagicMock(close_all=AsyncMock())),
+        patch("luminaai.skills.projection.ensure_public_skill_projection"),
+        patch("luminaai.agents.memory.get_memory_manager", return_value=MagicMock()),
+        patch("luminaai.mcp.session_pool.get_session_pool", return_value=MagicMock(close_all=AsyncMock())),
         patch(
-            "deerflow.community.browser_automation.get_browser_session_manager",
+            "luminaai.community.browser_automation.get_browser_session_manager",
             return_value=MagicMock(close_all_sessions=AsyncMock(return_value=0)),
         ),
     ]

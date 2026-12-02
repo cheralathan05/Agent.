@@ -19,24 +19,24 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from support.postgres import asyncpg_test_url
 
-import deerflow.persistence.models  # noqa: F401
+import luminaai.persistence.models  # noqa: F401
 from app.gateway import extension_artifacts, history_seed, share_fork, share_snapshot
 from app.gateway.auth.models import User
 from app.gateway.auth_middleware import AuthMiddleware, _is_public
 from app.gateway.csrf_middleware import CSRFMiddleware
 from app.gateway.routers import shares, threads
 from app.gateway.services import build_checkpoint_state_mutation_accessor
-from deerflow.config.authorization_config import AuthorizationConfig
-from deerflow.config.paths import Paths
-from deerflow.persistence.base import Base
-from deerflow.persistence.postgres_schema import build_asyncpg_connect_args
-from deerflow.persistence.run.sql import RunRepository
-from deerflow.persistence.thread_meta import ThreadMetaRepository
-from deerflow.runtime import ConflictError, RunManager, ThreadOperationKind
-from deerflow.runtime.events.store.db import DbRunEventStore
-from deerflow.runtime.events.store.memory import MemoryRunEventStore
-from deerflow.runtime.journal import build_branch_history_seed_events
-from deerflow.runtime.user_context import reset_current_user, set_current_user
+from luminaai.config.authorization_config import AuthorizationConfig
+from luminaai.config.paths import Paths
+from luminaai.persistence.base import Base
+from luminaai.persistence.postgres_schema import build_asyncpg_connect_args
+from luminaai.persistence.run.sql import RunRepository
+from luminaai.persistence.thread_meta import ThreadMetaRepository
+from luminaai.runtime import ConflictError, RunManager, ThreadOperationKind
+from luminaai.runtime.events.store.db import DbRunEventStore
+from luminaai.runtime.events.store.memory import MemoryRunEventStore
+from luminaai.runtime.journal import build_branch_history_seed_events
+from luminaai.runtime.user_context import reset_current_user, set_current_user
 
 ALICE = User(id=UUID(int=1), email="alice@example.com", password_hash="unused", system_role="admin")
 BOB = User(id=UUID(int=2), email="bob@example.com", password_hash="unused", system_role="user")
@@ -224,9 +224,9 @@ async def test_fork_history_is_not_captured_into_recipient_memory(share_app, mon
 
     from langgraph.runtime import Runtime
 
-    from deerflow.agents.middlewares import memory_middleware
-    from deerflow.config.memory_config import MemoryConfig
-    from deerflow.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_KEY
+    from luminaai.agents.middlewares import memory_middleware
+    from luminaai.config.memory_config import MemoryConfig
+    from luminaai.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_KEY
 
     ctx = share_app
     share = await make_share(ctx)
@@ -261,7 +261,7 @@ async def _copy_from_an_earlier_build(ctx):
 
 
 async def test_copy_from_an_earlier_build_is_marked_once_the_thread_is_free(share_app):
-    from deerflow.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_KEY
+    from luminaai.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_KEY
 
     ctx = share_app
     threads = ctx.app.state.thread_store
@@ -285,7 +285,7 @@ async def test_copy_from_an_earlier_build_is_marked_once_the_thread_is_free(shar
 
 
 async def test_copy_from_an_earlier_build_keeps_a_pending_interrupt(share_app, monkeypatch):
-    from deerflow.utils.messages import IMPORTED_HISTORY_KEY
+    from luminaai.utils.messages import IMPORTED_HISTORY_KEY
 
     ctx = share_app
     thread_id, accessor, config = await _copy_from_an_earlier_build(ctx)
@@ -322,20 +322,20 @@ def _wire_gateway_runs(ctx, monkeypatch, tmp_path):
     from _agent_e2e_helpers import FakeToolCallingModel
 
     from app.gateway.routers import thread_runs
-    from deerflow.agents.lead_agent import agent
-    from deerflow.agents.middlewares import memory_middleware
-    from deerflow.config import app_config
-    from deerflow.persistence.projects import ProjectRepository
-    from deerflow.runtime.stream_bridge.memory import MemoryStreamBridge
+    from luminaai.agents.lead_agent import agent
+    from luminaai.agents.middlewares import memory_middleware
+    from luminaai.config import app_config
+    from luminaai.persistence.projects import ProjectRepository
+    from luminaai.runtime.stream_bridge.memory import MemoryStreamBridge
 
     if not isinstance(ctx.app.state.run_event_store, DbRunEventStore) or ctx.app.state.checkpoint_channel_mode != "full":
         pytest.skip("exercises the gateway runtime with durable full checkpoints")
-    monkeypatch.setenv("DEER_FLOW_HOME", str(ctx.paths.base_dir))
-    monkeypatch.setattr("deerflow.config.paths._paths", ctx.paths)
+    monkeypatch.setenv("LUMINA_AI_HOME", str(ctx.paths.base_dir))
+    monkeypatch.setattr("luminaai.config.paths._paths", ctx.paths)
     config = app_config.AppConfig.model_validate(
         {
             "models": [{"name": "share-test", "display_name": "Share test", "use": "langchain_openai:ChatOpenAI", "model": "unused"}],
-            "sandbox": {"use": "deerflow.sandbox.local:LocalSandboxProvider"},
+            "sandbox": {"use": "luminaai.sandbox.local:LocalSandboxProvider"},
             "skills": {"path": str(tmp_path / "skills")},
             "tool_search": {"enabled": False},
             "memory": {"enabled": True, "injection_enabled": False},
@@ -365,9 +365,9 @@ def _wire_manual_compaction(monkeypatch):
 
     from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
-    from deerflow.agents.memory import summarization_hook
-    from deerflow.agents.middlewares import summarization_middleware
-    from deerflow.config import app_config
+    from luminaai.agents.memory import summarization_hook
+    from luminaai.agents.middlewares import summarization_middleware
+    from luminaai.config import app_config
 
     current = app_config._app_config
     monkeypatch.setattr(app_config, "_app_config", current.model_copy(update={"summarization": current.summarization.model_copy(update={"enabled": True})}))
@@ -385,14 +385,14 @@ async def _compact(ctx, thread_id):
 
 async def _bind_to_default_agent(accessor, config):
     """Bob already chatted in the copy on the earlier build, which bound its checkpoints to an agent."""
-    from deerflow.runtime.context_keys import CHECKPOINT_AGENT_NAME_METADATA_KEY, DEFAULT_AGENT_NAME_METADATA_VALUE
+    from luminaai.runtime.context_keys import CHECKPOINT_AGENT_NAME_METADATA_KEY, DEFAULT_AGENT_NAME_METADATA_VALUE
 
     bound = {**config, "metadata": {CHECKPOINT_AGENT_NAME_METADATA_KEY: DEFAULT_AGENT_NAME_METADATA_VALUE}}
     await accessor.aupdate(bound, {"messages": [HumanMessage(content="Bob again", id="bob-q2"), AIMessage(content="Noted", id="bob-a2")]}, as_node="branch")
 
 
 def _follows_copy(messages):
-    from deerflow.utils.messages import FOLLOWS_IMPORTED_HISTORY_KEY
+    from luminaai.utils.messages import FOLLOWS_IMPORTED_HISTORY_KEY
 
     return bool(messages) and all(message.additional_kwargs.get(FOLLOWS_IMPORTED_HISTORY_KEY) is True for message in messages)
 
@@ -408,7 +408,7 @@ async def test_next_run_in_a_copy_from_an_earlier_build_captures_only_the_owners
 
 
 async def test_copy_keeps_its_provenance_through_compaction_branching_and_continuing(share_app, monkeypatch, tmp_path):
-    from deerflow.utils.messages import IMPORTED_HISTORY_KEY
+    from luminaai.utils.messages import IMPORTED_HISTORY_KEY
 
     ctx = share_app
     manager = _wire_gateway_runs(ctx, monkeypatch, tmp_path)
@@ -443,7 +443,7 @@ async def test_copy_keeps_its_provenance_through_compaction_branching_and_contin
 
 
 async def test_manual_compaction_of_an_unmigrated_copy_flushes_only_the_owners_turns(share_app, monkeypatch, tmp_path):
-    from deerflow.utils.messages import IMPORTED_HISTORY_CHANNEL
+    from luminaai.utils.messages import IMPORTED_HISTORY_CHANNEL
 
     ctx = share_app
     _wire_gateway_runs(ctx, monkeypatch, tmp_path)
@@ -478,7 +478,7 @@ async def test_manual_compaction_skips_the_memory_flush_when_share_provenance_is
 
 
 async def test_copy_whose_import_history_is_unreadable_is_kept_out_of_memory_until_resolved(share_app, monkeypatch, tmp_path):
-    from deerflow.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_UNRESOLVED
+    from luminaai.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_UNRESOLVED
 
     ctx = share_app
     manager = _wire_gateway_runs(ctx, monkeypatch, tmp_path)
@@ -523,7 +523,7 @@ def _fail_import_history_reads(ctx, monkeypatch):
 
 
 async def test_copy_whose_import_history_read_fails_is_kept_out_of_memory(share_app, monkeypatch, tmp_path):
-    from deerflow.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_UNRESOLVED
+    from luminaai.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_UNRESOLVED
 
     ctx = share_app
     manager = _wire_gateway_runs(ctx, monkeypatch, tmp_path)
@@ -538,7 +538,7 @@ async def test_copy_whose_import_history_read_fails_is_kept_out_of_memory(share_
 
 
 async def test_run_in_a_copy_is_refused_while_its_provenance_cannot_be_recorded(share_app, monkeypatch, tmp_path):
-    from deerflow.utils.messages import IMPORTED_HISTORY_CHANNEL
+    from luminaai.utils.messages import IMPORTED_HISTORY_CHANNEL
 
     ctx = share_app
     manager = _wire_gateway_runs(ctx, monkeypatch, tmp_path)
@@ -576,7 +576,7 @@ async def test_run_in_a_copy_is_refused_while_its_provenance_cannot_be_recorded(
 
 @pytest.mark.parametrize("failure", ["missing", "read_error"])
 async def test_branch_of_a_copy_with_unreadable_import_history_is_unresolved(share_app, monkeypatch, tmp_path, failure):
-    from deerflow.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_UNRESOLVED
+    from luminaai.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_UNRESOLVED
 
     ctx = share_app
     _wire_gateway_runs(ctx, monkeypatch, tmp_path)
@@ -597,7 +597,7 @@ async def test_branch_of_a_copy_with_unreadable_import_history_is_unresolved(sha
 
 
 async def test_branch_of_an_unmigrated_copy_marks_the_copied_turns(share_app, monkeypatch, tmp_path):
-    from deerflow.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_KEY
+    from luminaai.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_KEY
 
     ctx = share_app
     _wire_gateway_runs(ctx, monkeypatch, tmp_path)
@@ -613,7 +613,7 @@ async def test_branch_of_an_unmigrated_copy_marks_the_copied_turns(share_app, mo
 
 
 async def test_copy_from_the_marking_build_gains_the_state_channel(share_app):
-    from deerflow.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_KEY
+    from luminaai.utils.messages import IMPORTED_HISTORY_CHANNEL, IMPORTED_HISTORY_KEY
 
     ctx = share_app
     threads = ctx.app.state.thread_store
@@ -693,21 +693,21 @@ async def test_fork_continues_under_recipient_run_authority(share_app, monkeypat
     from _agent_e2e_helpers import FakeToolCallingModel
 
     from app.gateway.routers import thread_runs
-    from deerflow.agents.lead_agent import agent
-    from deerflow.config import app_config
-    from deerflow.config.extensions_config import ExtensionsConfig
-    from deerflow.mcp import cache, tools
-    from deerflow.persistence.projects import ProjectRepository
-    from deerflow.persistence.thread_meta.base import THREAD_PROJECT_METADATA_KEY
-    from deerflow.persistence.thread_meta.model import ThreadMetaRow
-    from deerflow.runtime.stream_bridge.memory import MemoryStreamBridge
+    from luminaai.agents.lead_agent import agent
+    from luminaai.config import app_config
+    from luminaai.config.extensions_config import ExtensionsConfig
+    from luminaai.mcp import cache, tools
+    from luminaai.persistence.projects import ProjectRepository
+    from luminaai.persistence.thread_meta.base import THREAD_PROJECT_METADATA_KEY
+    from luminaai.persistence.thread_meta.model import ThreadMetaRow
+    from luminaai.runtime.stream_bridge.memory import MemoryStreamBridge
 
     ctx = share_app
     if not isinstance(ctx.app.state.run_event_store, DbRunEventStore) or ctx.app.state.checkpoint_channel_mode != "full":
         pytest.skip("exercises the gateway runtime with durable full checkpoints")
     publisher, recipient = str(ALICE.id), str(BOB.id)
-    monkeypatch.setenv("DEER_FLOW_HOME", str(ctx.paths.base_dir))
-    monkeypatch.setattr("deerflow.config.paths._paths", ctx.paths)
+    monkeypatch.setenv("LUMINA_AI_HOME", str(ctx.paths.base_dir))
+    monkeypatch.setattr("luminaai.config.paths._paths", ctx.paths)
     skill_dir = ctx.paths.user_custom_skills_dir(publisher) / "publisher-skill"
     skill_dir.mkdir(parents=True)
     (skill_dir / "SKILL.md").write_text("---\nname: publisher-skill\ndescription: Publisher-only skill\n---\nPublisher-only skill body.", encoding="utf-8")
@@ -715,7 +715,7 @@ async def test_fork_continues_under_recipient_run_authority(share_app, monkeypat
     custom_agent.mkdir(parents=True)
     (custom_agent / "config.yaml").write_text("name: publisher-agent\nskills: [publisher-skill]\n", encoding="utf-8")
     (custom_agent / "SOUL.md").write_text("Publisher-only agent instructions.", encoding="utf-8")
-    from deerflow.mcp.user_config import load_user_mcp_config, user_mcp_config_path
+    from luminaai.mcp.user_config import load_user_mcp_config, user_mcp_config_path
 
     personal_config = user_mcp_config_path(publisher)
     personal_config.parent.mkdir(parents=True, exist_ok=True)
@@ -742,7 +742,7 @@ async def test_fork_continues_under_recipient_run_authority(share_app, monkeypat
     config = app_config.AppConfig.model_validate(
         {
             "models": [{"name": "share-test", "display_name": "Share test", "use": "langchain_openai:ChatOpenAI", "model": "unused"}],
-            "sandbox": {"use": "deerflow.sandbox.local:LocalSandboxProvider"},
+            "sandbox": {"use": "luminaai.sandbox.local:LocalSandboxProvider"},
             "skills": {"path": str(tmp_path / "skills")},
             "tool_search": {"enabled": False},
             "memory": {"enabled": False},
@@ -750,7 +750,7 @@ async def test_fork_continues_under_recipient_run_authority(share_app, monkeypat
             "authorization": {
                 "enabled": True,
                 "provider": {
-                    "use": "deerflow.authz.rbac:RbacAuthorizationProvider",
+                    "use": "luminaai.authz.rbac:RbacAuthorizationProvider",
                     "config": {"roles": {"admin": {}, "user": {"tools": {"allow": "*", "deny": ["denied_tool"]}, "skills": {"allow": "*", "deny": ["restricted-skill"]}}}},
                 },
             },
@@ -829,7 +829,7 @@ async def test_fork_continues_under_recipient_run_authority(share_app, monkeypat
         calls.append((context["user_id"], context["user_role"], context.get("agent_name"), context.get("project_id")))
         return await handler(request)
 
-    from deerflow.mcp import interceptors
+    from luminaai.mcp import interceptors
 
     original_interceptors = tools.build_mcp_tool_interceptors
 

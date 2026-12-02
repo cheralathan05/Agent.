@@ -5,7 +5,7 @@ FROM ${BASE_IMAGE}
 # official Python Alpine image; a cached Alpine-derived base can install Python.
 RUN if ! command -v python >/dev/null 2>&1; then apk add --no-cache python3 && ln -sf /usr/bin/python3 /usr/bin/python; fi
 
-COPY backend/packages/harness/deerflow/community/aio_sandbox/network_proxy.py /opt/deerflow-network-proxy.py
+COPY backend/packages/harness/luminaai/community/aio_sandbox/network_proxy.py /opt/luminaai-network-proxy.py
 
 USER 65532:65532
-CMD ["python", "/opt/deerflow-network-proxy.py", "serve"]
+CMD ["python", "/opt/luminaai-network-proxy.py", "serve"]

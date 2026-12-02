@@ -19,8 +19,8 @@ from app.gateway.app_builder import AppBuilderService
 from app.gateway.app_builder.integrations import decrypt_secret, encrypt_secret, mask_api_key
 from app.gateway.app_builder.security_and_zip import create_verified_zip, run_security_analysis
 from app.gateway.routers import app_builder as builder_router
-from deerflow.persistence.app_builder import AppBuilderRepository
-from deerflow.persistence.base import Base
+from luminaai.persistence.app_builder import AppBuilderRepository
+from luminaai.persistence.base import Base
 
 
 @pytest_asyncio.fixture

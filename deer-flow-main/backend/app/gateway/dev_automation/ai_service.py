@@ -9,7 +9,7 @@ from typing import Any
 from app.gateway.dev_automation.execution_service import ExecutionService
 from app.gateway.dev_automation.git_service import GitService
 from app.gateway.dev_automation.security import classify_command, redact_secrets
-from deerflow.persistence.dev_automation import DevAutomationRepository
+from luminaai.persistence.dev_automation import DevAutomationRepository
 
 logger = logging.getLogger(__name__)
 
@@ -155,8 +155,8 @@ class AIDevAssistantService:
         model_name: str | None,
     ) -> tuple[str, str | None, str | None]:
         try:
-            from deerflow.config.app_config import get_app_config
-            from deerflow.models import create_chat_model
+            from luminaai.config.app_config import get_app_config
+            from luminaai.models import create_chat_model
 
             cfg = get_app_config()
             chosen = model_name or (cfg.models[0].name if cfg.models else None)

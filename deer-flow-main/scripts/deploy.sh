@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# deploy.sh - Build, start, or stop DeerFlow production services
+# deploy.sh - Build, start, or stop LuminaAI production services
 #
 # Commands:
 #   deploy.sh                    — build + start
@@ -42,7 +42,7 @@ esac
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
-ENV_FILE_SELECTOR="${DEER_FLOW_COMPOSE_ENV_FILE:-}"
+ENV_FILE_SELECTOR="${LUMINA_AI_COMPOSE_ENV_FILE:-}"
 ENV_FILE="${ENV_FILE_SELECTOR:-$REPO_ROOT/.env}"
 # Docker Compose's interpolation file and service env_file must select the same
 # host file. Relative selectors are rooted at this checkout, not docker/.
@@ -52,16 +52,16 @@ elif [[ "$ENV_FILE" != /* ]]; then
     ENV_FILE="$REPO_ROOT/$ENV_FILE"
 fi
 if [ -n "$ENV_FILE_SELECTOR" ] && [ "$CMD" != "down" ] && { [ ! -f "$ENV_FILE" ] || [ ! -r "$ENV_FILE" ]; }; then
-    echo "DEER_FLOW_COMPOSE_ENV_FILE must name a readable file: $ENV_FILE" >&2
+    echo "LUMINA_AI_COMPOSE_ENV_FILE must name a readable file: $ENV_FILE" >&2
     exit 1
 fi
-export DEER_FLOW_COMPOSE_ENV_FILE="$ENV_FILE"
+export LUMINA_AI_COMPOSE_ENV_FILE="$ENV_FILE"
 DOCKER_DIR="$REPO_ROOT/docker"
 COMPOSE_ENV_FILE_ARGS=()
 if [ -f "$ENV_FILE" ]; then
     COMPOSE_ENV_FILE_ARGS=(--env-file "$ENV_FILE")
 fi
-COMPOSE_CMD=(docker compose "${COMPOSE_ENV_FILE_ARGS[@]}" -p deer-flow -f "$DOCKER_DIR/docker-compose.yaml")
+COMPOSE_CMD=(docker compose "${COMPOSE_ENV_FILE_ARGS[@]}" -p lumina-ai -f "$DOCKER_DIR/docker-compose.yaml")
 
 load_uv_extras_from_dotenv() {
     local line=""
@@ -125,50 +125,50 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-# ── DEER_FLOW_HOME ────────────────────────────────────────────────────────────
+# ── LUMINA_AI_HOME ────────────────────────────────────────────────────────────
 
-if [ -z "$DEER_FLOW_HOME" ]; then
-    export DEER_FLOW_HOME="$REPO_ROOT/backend/.deer-flow"
+if [ -z "$LUMINA_AI_HOME" ]; then
+    export LUMINA_AI_HOME="$REPO_ROOT/backend/.lumina-ai"
 fi
-echo -e "${BLUE}DEER_FLOW_HOME=$DEER_FLOW_HOME${NC}"
-mkdir -p "$DEER_FLOW_HOME"
+echo -e "${BLUE}LUMINA_AI_HOME=$LUMINA_AI_HOME${NC}"
+mkdir -p "$LUMINA_AI_HOME"
 
-# ── DEER_FLOW_HOME writability preflight ─────────────────────────────────────
+# ── LUMINA_AI_HOME writability preflight ─────────────────────────────────────
 
 # `make docker-start` bind-mounts the host `backend/` directory into the gateway
 # container, whose process runs as root, so state it creates under
-# backend/.deer-flow ends up owned by root on the host. A later `make up` runs
+# backend/.lumina-ai ends up owned by root on the host. A later `make up` runs
 # this script as the invoking user and only fails deep into the run with a bare
 # "Permission denied" while persisting generated secrets. Detect it up front and
 # print the exact recovery command instead.
 fail_home_permission() {
     echo -e "${RED}✗ $1 is not $2 by '$(id -un)'.${NC}" >&2
     echo -e "${RED}  This usually happens when the dev stack (make docker-start) created it as root.${NC}" >&2
-    echo -e "${YELLOW}  Recover with: sudo chown -R $(id -u):$(id -g) '$DEER_FLOW_HOME'${NC}" >&2
+    echo -e "${YELLOW}  Recover with: sudo chown -R $(id -u):$(id -g) '$LUMINA_AI_HOME'${NC}" >&2
     exit 1
 }
 
-if [ "$CMD" != "down" ] && [ ! -w "$DEER_FLOW_HOME" ]; then
-    fail_home_permission "$DEER_FLOW_HOME" writable
+if [ "$CMD" != "down" ] && [ ! -w "$LUMINA_AI_HOME" ]; then
+    fail_home_permission "$LUMINA_AI_HOME" writable
 fi
 
-# ── DEER_FLOW_REPO_ROOT (for skills host path in DooD) ───────────────────────
+# ── LUMINA_AI_REPO_ROOT (for skills host path in DooD) ───────────────────────
 
-export DEER_FLOW_REPO_ROOT="$REPO_ROOT"
+export LUMINA_AI_REPO_ROOT="$REPO_ROOT"
 
 # ── config.yaml ───────────────────────────────────────────────────────────────
 
-if [ -z "$DEER_FLOW_CONFIG_PATH" ]; then
-    export DEER_FLOW_CONFIG_PATH="$REPO_ROOT/config.yaml"
+if [ -z "$LUMINA_AI_CONFIG_PATH" ]; then
+    export LUMINA_AI_CONFIG_PATH="$REPO_ROOT/config.yaml"
 fi
 
-if  [ "$CMD" != "down" ] && [ ! -f "$DEER_FLOW_CONFIG_PATH" ]; then
+if  [ "$CMD" != "down" ] && [ ! -f "$LUMINA_AI_CONFIG_PATH" ]; then
     # Try to seed from repo (config.example.yaml is the canonical template)
     if [ -f "$REPO_ROOT/config.example.yaml" ]; then
-        cp "$REPO_ROOT/config.example.yaml" "$DEER_FLOW_CONFIG_PATH"
-        echo -e "${GREEN}✓ Seeded config.example.yaml → $DEER_FLOW_CONFIG_PATH${NC}"
+        cp "$REPO_ROOT/config.example.yaml" "$LUMINA_AI_CONFIG_PATH"
+        echo -e "${GREEN}✓ Seeded config.example.yaml → $LUMINA_AI_CONFIG_PATH${NC}"
         echo -e "${YELLOW}⚠ config.yaml was seeded from the example template.${NC}"
-        echo "  Run 'make setup' to generate a minimal config, or edit $DEER_FLOW_CONFIG_PATH manually before use."
+        echo "  Run 'make setup' to generate a minimal config, or edit $LUMINA_AI_CONFIG_PATH manually before use."
     else
         echo -e "${RED}✗ No config.yaml found.${NC}"
         echo "  Run 'make setup' from the repo root (recommended),"
@@ -176,30 +176,30 @@ if  [ "$CMD" != "down" ] && [ ! -f "$DEER_FLOW_CONFIG_PATH" ]; then
         exit 1
     fi
 else
-    echo -e "${GREEN}✓ config.yaml: $DEER_FLOW_CONFIG_PATH${NC}"
+    echo -e "${GREEN}✓ config.yaml: $LUMINA_AI_CONFIG_PATH${NC}"
 fi
 
 # ── extensions_config.json ───────────────────────────────────────────────────
 
-if [ -z "$DEER_FLOW_EXTENSIONS_CONFIG_PATH" ]; then
-    export DEER_FLOW_EXTENSIONS_CONFIG_PATH="$REPO_ROOT/extensions_config.json"
+if [ -z "$LUMINA_AI_EXTENSIONS_CONFIG_PATH" ]; then
+    export LUMINA_AI_EXTENSIONS_CONFIG_PATH="$REPO_ROOT/extensions_config.json"
 fi
 
-if [ ! -f "$DEER_FLOW_EXTENSIONS_CONFIG_PATH" ]; then
+if [ ! -f "$LUMINA_AI_EXTENSIONS_CONFIG_PATH" ]; then
     if [ -f "$REPO_ROOT/extensions_config.json" ]; then
-        cp "$REPO_ROOT/extensions_config.json" "$DEER_FLOW_EXTENSIONS_CONFIG_PATH"
-        echo -e "${GREEN}✓ Seeded extensions_config.json → $DEER_FLOW_EXTENSIONS_CONFIG_PATH${NC}"
+        cp "$REPO_ROOT/extensions_config.json" "$LUMINA_AI_EXTENSIONS_CONFIG_PATH"
+        echo -e "${GREEN}✓ Seeded extensions_config.json → $LUMINA_AI_EXTENSIONS_CONFIG_PATH${NC}"
     else
         # Create a minimal empty config so the gateway doesn't fail on startup
-        echo '{"mcpServers":{},"skills":{}}' > "$DEER_FLOW_EXTENSIONS_CONFIG_PATH"
-        echo -e "${YELLOW}⚠ extensions_config.json not found, created empty config at $DEER_FLOW_EXTENSIONS_CONFIG_PATH${NC}"
+        echo '{"mcpServers":{},"skills":{}}' > "$LUMINA_AI_EXTENSIONS_CONFIG_PATH"
+        echo -e "${YELLOW}⚠ extensions_config.json not found, created empty config at $LUMINA_AI_EXTENSIONS_CONFIG_PATH${NC}"
     fi
 else
-    echo -e "${GREEN}✓ extensions_config.json: $DEER_FLOW_EXTENSIONS_CONFIG_PATH${NC}"
+    echo -e "${GREEN}✓ extensions_config.json: $LUMINA_AI_EXTENSIONS_CONFIG_PATH${NC}"
 fi
 
 
-# Compose interpolates ${BETTER_AUTH_SECRET} and ${DEER_FLOW_INTERNAL_AUTH_TOKEN}
+# Compose interpolates ${BETTER_AUTH_SECRET} and ${LUMINA_AI_INTERNAL_AUTH_TOKEN}
 # from the shell environment first and --env-file second. A secret the operator
 # wrote to $ENV_FILE therefore only reaches the stack while this script does not
 # export a competing value: generating or reloading one here would silently
@@ -219,13 +219,13 @@ fi
 compose_interpolated_value() {
     local key="$1"
     local rendered=""
-    if ! rendered="$(printf 'services:\n  probe:\n    image: scratch\n    environment:\n      DEER_FLOW_PROBE_VALUE: ${%s}\n' "$key" \
+    if ! rendered="$(printf 'services:\n  probe:\n    image: scratch\n    environment:\n      LUMINA_AI_PROBE_VALUE: ${%s}\n' "$key" \
         | docker compose "${COMPOSE_ENV_FILE_ARGS[@]}" --project-directory "$DOCKER_DIR" -f - config 2>&1)"; then
         echo -e "${RED}✗ docker compose could not resolve $key from the environment and $ENV_FILE:${NC}" >&2
         printf '%s\n' "$rendered" >&2
         exit 1
     fi
-    printf '%s\n' "$rendered" | sed -n 's/^[[:space:]]*DEER_FLOW_PROBE_VALUE: //p' | head -n 1
+    printf '%s\n' "$rendered" | sed -n 's/^[[:space:]]*LUMINA_AI_PROBE_VALUE: //p' | head -n 1
 }
 
 dotenv_provides_secret() {
@@ -239,7 +239,7 @@ dotenv_provides_secret() {
 # Required by Next.js in production. Generated once and persisted so auth
 # sessions survive container restarts.
 
-_secret_file="$DEER_FLOW_HOME/.better-auth-secret"
+_secret_file="$LUMINA_AI_HOME/.better-auth-secret"
 if [ "$CMD" != "down" ] && [ -z "$BETTER_AUTH_SECRET" ] && dotenv_provides_secret BETTER_AUTH_SECRET; then
     echo -e "${GREEN}✓ BETTER_AUTH_SECRET loaded from $ENV_FILE${NC}"
 elif [ "$CMD" != "down" ] && [ -z "$BETTER_AUTH_SECRET" ]; then
@@ -274,55 +274,55 @@ elif [ "$CMD" != "down" ] && [ -z "$BETTER_AUTH_SECRET" ]; then
     fi
 fi
 
-# ── DEER_FLOW_INTERNAL_AUTH_TOKEN ────────────────────────────────────────────
+# ── LUMINA_AI_INTERNAL_AUTH_TOKEN ────────────────────────────────────────────
 # Shared by all Gateway workers so channel workers can call internal Gateway
 # APIs even when the request is handled by a different Uvicorn worker.
 
-_internal_auth_token_file="$DEER_FLOW_HOME/.internal-auth-token"
-if [ "$CMD" != "down" ] && [ -z "$DEER_FLOW_INTERNAL_AUTH_TOKEN" ] && dotenv_provides_secret DEER_FLOW_INTERNAL_AUTH_TOKEN; then
-    echo -e "${GREEN}✓ DEER_FLOW_INTERNAL_AUTH_TOKEN loaded from $ENV_FILE${NC}"
-elif [ "$CMD" != "down" ] && [ -z "$DEER_FLOW_INTERNAL_AUTH_TOKEN" ]; then
+_internal_auth_token_file="$LUMINA_AI_HOME/.internal-auth-token"
+if [ "$CMD" != "down" ] && [ -z "$LUMINA_AI_INTERNAL_AUTH_TOKEN" ] && dotenv_provides_secret LUMINA_AI_INTERNAL_AUTH_TOKEN; then
+    echo -e "${GREEN}✓ LUMINA_AI_INTERNAL_AUTH_TOKEN loaded from $ENV_FILE${NC}"
+elif [ "$CMD" != "down" ] && [ -z "$LUMINA_AI_INTERNAL_AUTH_TOKEN" ]; then
     if [ -f "$_internal_auth_token_file" ]; then
         if [ ! -r "$_internal_auth_token_file" ]; then
             fail_home_permission "$_internal_auth_token_file" readable
         fi
-        export DEER_FLOW_INTERNAL_AUTH_TOKEN
-        DEER_FLOW_INTERNAL_AUTH_TOKEN="$(cat "$_internal_auth_token_file")"
-        echo -e "${GREEN}✓ DEER_FLOW_INTERNAL_AUTH_TOKEN loaded from $_internal_auth_token_file${NC}"
+        export LUMINA_AI_INTERNAL_AUTH_TOKEN
+        LUMINA_AI_INTERNAL_AUTH_TOKEN="$(cat "$_internal_auth_token_file")"
+        echo -e "${GREEN}✓ LUMINA_AI_INTERNAL_AUTH_TOKEN loaded from $_internal_auth_token_file${NC}"
     else
-        export DEER_FLOW_INTERNAL_AUTH_TOKEN
+        export LUMINA_AI_INTERNAL_AUTH_TOKEN
         if command -v python3 > /dev/null 2>&1 && \
-            DEER_FLOW_INTERNAL_AUTH_TOKEN="$(python3 -c 'import sys; sys.version_info >= (3, 6) or sys.exit(1); import secrets; print(secrets.token_urlsafe(32))' 2>/dev/null)"; then
+            LUMINA_AI_INTERNAL_AUTH_TOKEN="$(python3 -c 'import sys; sys.version_info >= (3, 6) or sys.exit(1); import secrets; print(secrets.token_urlsafe(32))' 2>/dev/null)"; then
             true
         elif command -v python > /dev/null 2>&1 && \
-            DEER_FLOW_INTERNAL_AUTH_TOKEN="$(python -c 'import sys; sys.version_info >= (3, 6) or sys.exit(1); import secrets; print(secrets.token_urlsafe(32))' 2>/dev/null)"; then
+            LUMINA_AI_INTERNAL_AUTH_TOKEN="$(python -c 'import sys; sys.version_info >= (3, 6) or sys.exit(1); import secrets; print(secrets.token_urlsafe(32))' 2>/dev/null)"; then
             true
         elif command -v openssl > /dev/null 2>&1 && \
-            DEER_FLOW_INTERNAL_AUTH_TOKEN="$(openssl rand -hex 32)"; then
+            LUMINA_AI_INTERNAL_AUTH_TOKEN="$(openssl rand -hex 32)"; then
             true
         else
-            echo -e "${RED}✗ Cannot generate DEER_FLOW_INTERNAL_AUTH_TOKEN: python3, python, and openssl are all unavailable.${NC}" >&2
-            echo -e "${RED}  Set DEER_FLOW_INTERNAL_AUTH_TOKEN manually before running make up.${NC}" >&2
+            echo -e "${RED}✗ Cannot generate LUMINA_AI_INTERNAL_AUTH_TOKEN: python3, python, and openssl are all unavailable.${NC}" >&2
+            echo -e "${RED}  Set LUMINA_AI_INTERNAL_AUTH_TOKEN manually before running make up.${NC}" >&2
             exit 1
         fi
-        echo "$DEER_FLOW_INTERNAL_AUTH_TOKEN" > "$_internal_auth_token_file"
+        echo "$LUMINA_AI_INTERNAL_AUTH_TOKEN" > "$_internal_auth_token_file"
         chmod 600 "$_internal_auth_token_file"
-        echo -e "${GREEN}✓ DEER_FLOW_INTERNAL_AUTH_TOKEN generated → $_internal_auth_token_file${NC}"
+        echo -e "${GREEN}✓ LUMINA_AI_INTERNAL_AUTH_TOKEN generated → $_internal_auth_token_file${NC}"
     fi
 fi
 
-# ── DEER_FLOW_CREDENTIALS_KEY ────────────────────────────────────────────────
+# ── LUMINA_AI_CREDENTIALS_KEY ────────────────────────────────────────────────
 # At-rest Fernet key the Gateway encrypts stored credentials with. Losing it
 # makes those credentials unreadable, so back the file up. It is persisted
 # under the name the Gateway itself generates in its runtime home (the
-# $DEER_FLOW_HOME bind mount), so a key either side created first is the one
+# $LUMINA_AI_HOME bind mount), so a key either side created first is the one
 # both keep. noclobber turns the redirection into an exclusive (O_EXCL)
 # create: when a concurrent run wins, its key is read back instead of ours.
 
-_credentials_key_file="$DEER_FLOW_HOME/.credentials_key"
-if [ "$CMD" != "down" ] && [ -z "$DEER_FLOW_CREDENTIALS_KEY" ] && dotenv_provides_secret DEER_FLOW_CREDENTIALS_KEY; then
-    echo -e "${GREEN}✓ DEER_FLOW_CREDENTIALS_KEY loaded from $ENV_FILE${NC}"
-elif [ "$CMD" != "down" ] && [ -z "$DEER_FLOW_CREDENTIALS_KEY" ]; then
+_credentials_key_file="$LUMINA_AI_HOME/.credentials_key"
+if [ "$CMD" != "down" ] && [ -z "$LUMINA_AI_CREDENTIALS_KEY" ] && dotenv_provides_secret LUMINA_AI_CREDENTIALS_KEY; then
+    echo -e "${GREEN}✓ LUMINA_AI_CREDENTIALS_KEY loaded from $ENV_FILE${NC}"
+elif [ "$CMD" != "down" ] && [ -z "$LUMINA_AI_CREDENTIALS_KEY" ]; then
     _generated_credentials_key=""
     if [ ! -f "$_credentials_key_file" ]; then
         # urlsafe base64 of 32 random bytes, the Fernet key format.
@@ -336,8 +336,8 @@ elif [ "$CMD" != "down" ] && [ -z "$DEER_FLOW_CREDENTIALS_KEY" ]; then
             _generated_credentials_key="$(openssl rand -base64 32 | tr '+/' '-_')"; then
             true
         else
-            echo -e "${RED}✗ Cannot generate DEER_FLOW_CREDENTIALS_KEY: python3, python, and openssl are all unavailable.${NC}" >&2
-            echo -e "${RED}  Set DEER_FLOW_CREDENTIALS_KEY manually before running make up.${NC}" >&2
+            echo -e "${RED}✗ Cannot generate LUMINA_AI_CREDENTIALS_KEY: python3, python, and openssl are all unavailable.${NC}" >&2
+            echo -e "${RED}  Set LUMINA_AI_CREDENTIALS_KEY manually before running make up.${NC}" >&2
             exit 1
         fi
         if ! ( umask 077; set -o noclobber; printf '%s\n' "$_generated_credentials_key" > "$_credentials_key_file" ) 2>/dev/null; then
@@ -345,15 +345,15 @@ elif [ "$CMD" != "down" ] && [ -z "$DEER_FLOW_CREDENTIALS_KEY" ]; then
         fi
     fi
     if [ -n "$_generated_credentials_key" ]; then
-        export DEER_FLOW_CREDENTIALS_KEY="$_generated_credentials_key"
-        echo -e "${GREEN}✓ DEER_FLOW_CREDENTIALS_KEY generated → $_credentials_key_file (back it up)${NC}"
+        export LUMINA_AI_CREDENTIALS_KEY="$_generated_credentials_key"
+        echo -e "${GREEN}✓ LUMINA_AI_CREDENTIALS_KEY generated → $_credentials_key_file (back it up)${NC}"
     else
         if [ ! -r "$_credentials_key_file" ]; then
             fail_home_permission "$_credentials_key_file" readable
         fi
-        export DEER_FLOW_CREDENTIALS_KEY
-        DEER_FLOW_CREDENTIALS_KEY="$(cat "$_credentials_key_file")"
-        echo -e "${GREEN}✓ DEER_FLOW_CREDENTIALS_KEY loaded from $_credentials_key_file${NC}"
+        export LUMINA_AI_CREDENTIALS_KEY
+        LUMINA_AI_CREDENTIALS_KEY="$(cat "$_credentials_key_file")"
+        echo -e "${GREEN}✓ LUMINA_AI_CREDENTIALS_KEY loaded from $_credentials_key_file${NC}"
     fi
     unset _generated_credentials_key
 fi
@@ -399,7 +399,7 @@ fi
 # ── detect_sandbox_mode ───────────────────────────────────────────────────────
 
 detect_sandbox_mode() {
-    bash "$REPO_ROOT/scripts/sandbox-mode.sh" "$DEER_FLOW_CONFIG_PATH"
+    bash "$REPO_ROOT/scripts/sandbox-mode.sh" "$LUMINA_AI_CONFIG_PATH"
 }
 
 # ── down ──────────────────────────────────────────────────────────────────────
@@ -407,12 +407,12 @@ detect_sandbox_mode() {
 if [ "$CMD" = "down" ]; then
     # Set minimal env var defaults so docker compose can parse the file without
     # warning about unset variables that appear in volume specs.
-    export DEER_FLOW_HOME="${DEER_FLOW_HOME:-$REPO_ROOT/backend/.deer-flow}"
-    export DEER_FLOW_CONFIG_PATH="${DEER_FLOW_CONFIG_PATH:-$DEER_FLOW_HOME/config.yaml}"
-    export DEER_FLOW_EXTENSIONS_CONFIG_PATH="${DEER_FLOW_EXTENSIONS_CONFIG_PATH:-$DEER_FLOW_HOME/extensions_config.json}"
-    export DEER_FLOW_REPO_ROOT="${DEER_FLOW_REPO_ROOT:-$REPO_ROOT}"
+    export LUMINA_AI_HOME="${LUMINA_AI_HOME:-$REPO_ROOT/backend/.lumina-ai}"
+    export LUMINA_AI_CONFIG_PATH="${LUMINA_AI_CONFIG_PATH:-$LUMINA_AI_HOME/config.yaml}"
+    export LUMINA_AI_EXTENSIONS_CONFIG_PATH="${LUMINA_AI_EXTENSIONS_CONFIG_PATH:-$LUMINA_AI_HOME/extensions_config.json}"
+    export LUMINA_AI_REPO_ROOT="${LUMINA_AI_REPO_ROOT:-$REPO_ROOT}"
     export BETTER_AUTH_SECRET="${BETTER_AUTH_SECRET:-placeholder}"
-    export DEER_FLOW_INTERNAL_AUTH_TOKEN="${DEER_FLOW_INTERNAL_AUTH_TOKEN:-placeholder}"
+    export LUMINA_AI_INTERNAL_AUTH_TOKEN="${LUMINA_AI_INTERNAL_AUTH_TOKEN:-placeholder}"
     "${COMPOSE_CMD[@]}" down
     exit 0
 fi
@@ -422,7 +422,7 @@ fi
 
 if [ "$CMD" = "build" ]; then
     echo "=========================================="
-    echo "  DeerFlow — Building Images"
+    echo "  LuminaAI — Building Images"
     echo "=========================================="
     echo ""
 
@@ -441,7 +441,7 @@ fi
 # ── Banner ────────────────────────────────────────────────────────────────────
 
 echo "=========================================="
-echo "  DeerFlow Production Deployment"
+echo "  LuminaAI Production Deployment"
 echo "=========================================="
 echo ""
 
@@ -459,13 +459,13 @@ if [ "$sandbox_mode" = "provisioner" ]; then
     services="$services provisioner"
 fi
 
-# ── DEER_FLOW_DOCKER_SOCKET (aio / pure-DooD mode only) ──────────────────────
+# ── LUMINA_AI_DOCKER_SOCKET (aio / pure-DooD mode only) ──────────────────────
 # Only aio mode (AioSandboxProvider without provisioner_url) needs the host
 # Docker socket. It is mounted via the opt-in docker-compose.dood.yaml overlay,
 # appended here, so the default (local) and provisioner modes never expose the
 # host daemon. Mounting the socket = root-equivalent host control; see SECURITY.md.
 
-docker_socket="$(read_dotenv_value DEER_FLOW_DOCKER_SOCKET)"
+docker_socket="$(read_dotenv_value LUMINA_AI_DOCKER_SOCKET)"
 docker_socket="${docker_socket:-/var/run/docker.sock}"
 
 if [ "$sandbox_mode" = "aio" ]; then
@@ -483,9 +483,9 @@ if [ "$sandbox_mode" = "aio" ]; then
     # On Windows (Git Bash / MSYS), exporting /var/run/docker.sock causes MSYS to
     # convert it to C:\Program Files\Git\var\run\docker.sock when invoking native
     # docker compose, triggering mkdir errors. Unsetting the default allows Compose
-    # to evaluate its own default literal fallback (${DEER_FLOW_DOCKER_SOCKET:-/var/run/docker.sock}).
-    if [[ "$(uname -s)" =~ ^(MINGW|MSYS|CYGWIN) ]] && [ "$DEER_FLOW_DOCKER_SOCKET" = "/var/run/docker.sock" ]; then
-        unset DEER_FLOW_DOCKER_SOCKET
+    # to evaluate its own default literal fallback (${LUMINA_AI_DOCKER_SOCKET:-/var/run/docker.sock}).
+    if [[ "$(uname -s)" =~ ^(MINGW|MSYS|CYGWIN) ]] && [ "$LUMINA_AI_DOCKER_SOCKET" = "/var/run/docker.sock" ]; then
+        unset LUMINA_AI_DOCKER_SOCKET
     fi
     echo -e "${GREEN}✓ Docker socket: $docker_socket${NC}"
     echo -e "${YELLOW}  Mounting host Docker socket into gateway (DooD = host root-equivalent). See SECURITY.md.${NC}"
@@ -497,7 +497,7 @@ echo ""
 # ── Start / Up ───────────────────────────────────────────────────────────────
 
 report_startup_failure() {
-    echo -e "${RED}✗ DeerFlow services failed to become ready.${NC}" >&2
+    echo -e "${RED}✗ LuminaAI services failed to become ready.${NC}" >&2
     echo '  If Docker Compose reports "unknown flag: --wait", upgrade to a version that' >&2
     echo '  supports `docker compose up --wait`.' >&2
     echo '  If it reports "env_file.0 must be a string", upgrade to Docker Compose 2.24+.' >&2
@@ -529,7 +529,7 @@ fi
 
 echo ""
 echo "=========================================="
-echo "  DeerFlow is running!"
+echo "  LuminaAI is running!"
 echo "=========================================="
 echo ""
 RESOLVED_PORT="$(read_dotenv_value PORT)"
@@ -556,7 +556,7 @@ echo "  Manage:"
 echo "    make down — stop and remove containers"
 echo "    Follow production logs"
 if [ -n "$ENV_FILE_SELECTOR" ]; then
-    printf '      DEER_FLOW_COMPOSE_ENV_FILE=%q make prod-logs\n' "$ENV_FILE_SELECTOR"
+    printf '      LUMINA_AI_COMPOSE_ENV_FILE=%q make prod-logs\n' "$ENV_FILE_SELECTOR"
 else
     echo "      make prod-logs"
 fi

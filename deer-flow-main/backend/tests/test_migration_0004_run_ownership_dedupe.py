@@ -30,11 +30,11 @@ import pytest
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
-import deerflow.persistence.models  # noqa: F401  -- registers ORM models
-from deerflow.persistence.base import Base
-from deerflow.persistence.bootstrap import _get_head_revision
-from deerflow.persistence.engine import close_engine, init_engine
-from deerflow.persistence.run.model import RunRow
+import luminaai.persistence.models  # noqa: F401  -- registers ORM models
+from luminaai.persistence.base import Base
+from luminaai.persistence.bootstrap import _get_head_revision
+from luminaai.persistence.engine import close_engine, init_engine
+from luminaai.persistence.run.model import RunRow
 
 pytestmark = pytest.mark.asyncio
 

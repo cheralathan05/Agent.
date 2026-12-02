@@ -14,7 +14,7 @@ subagent_runtime:
   checkpoint_enabled: true
 ```
 
-Restart the Gateway for the change to take effect. Parent and child checkpoints are saved in the same SQLite database selected by the host. When the host uses the default `database:` configuration, this is `deerflow.db` under `database.sqlite_dir`.
+Restart the Gateway for the change to take effect. Parent and child checkpoints are saved in the same SQLite database selected by the host. When the host uses the default `database:` configuration, this is `luminaai.db` under `database.sqlite_dir`.
 
 This option currently supports SQLite; PostgreSQL and memory storage are not
 supported. Both `full` and `delta` checkpoint channel modes are supported. Keep
@@ -36,9 +36,9 @@ dispatches another subagent, the nested execution runs with checkpoint history
 disabled. Tool calls and results within a recorded subagent can still be
 retained in its checkpoint history. Checkpoint history for items executed through `batch_task` is not included.
 
-Child checkpoint metadata includes `deerflow_subagent_execution_id` and
-`deerflow_subagent_name`, plus `deerflow_parent_run_id` and
-`deerflow_subagent_tool_call_id` when those identities are available. Use the
+Child checkpoint metadata includes `luminaai_subagent_execution_id` and
+`luminaai_subagent_name`, plus `luminaai_parent_run_id` and
+`luminaai_subagent_tool_call_id` when those identities are available. Use the
 server execution ID to distinguish attempts; provider tool-call IDs can repeat.
 The inherited checkpoint parent map retains the parent checkpoint reference.
 Readers can use these fields to attribute retained history without inferring
@@ -69,7 +69,7 @@ Gateway's SQLite checkpoint database and the thread ID.
 
 ```bash
 uv run --no-sync --project backend python backend/scripts/subagent_history_inventory.py \
-  --db /path/to/deerflow.db --thread-id YOUR_THREAD_ID
+  --db /path/to/luminaai.db --thread-id YOUR_THREAD_ID
 ```
 
 The command opens the database in read-only mode. For a database in WAL mode,
@@ -194,9 +194,9 @@ Agent settings and `update_agent` while the importer retains their old files
 for rollback. See [Agent Storage](../../backend/docs/CONFIGURATION.md#agent-storage)
 for the migration procedure.
 
-Custom Agents can also be moved between DeerFlow users or deployments from the
+Custom Agents can also be moved between LuminaAI users or deployments from the
 Agents gallery. **Export Agent** downloads a versioned
-`*.deerflow-agent.json` package containing the portable definition and
+`*.luminaai-agent.json` package containing the portable definition and
 `SOUL.md`; **Import Agent** validates that package and lets the receiving user
 choose a local name. Invalid packages show validation messages so you can correct
 the package and retry. Imports never overwrite an existing agent. Packages carry
@@ -380,15 +380,15 @@ If an item's final lease expires after exhausting the retry budget, the batch re
 
 Paused batches also reconcile expired attempts after a worker exits. Retryable items remain queued without starting new work until you explicitly resume the batch; exhausted attempts become failed and can be retried individually.
 
-Direct `create_deerflow_agent(...)` integrations can own the same boundary explicitly instead of relying on Gateway startup. Construct one `SubagentRuntime` and share it across every graph in that application; its `max_running`, ordinary per-run total, bound `task` tool, and optional durable-batch tools then use the same caller-owned snapshot and execution controller. A runtime with a batch repository owns a worker and must be started before graph construction and stopped during application shutdown:
+Direct `create_luminaai_agent(...)` integrations can own the same boundary explicitly instead of relying on Gateway startup. Construct one `SubagentRuntime` and share it across every graph in that application; its `max_running`, ordinary per-run total, bound `task` tool, and optional durable-batch tools then use the same caller-owned snapshot and execution controller. A runtime with a batch repository owns a worker and must be started before graph construction and stopped during application shutdown:
 
 ```python
-from deerflow.agents import RuntimeFeatures, create_deerflow_agent
-from deerflow.subagents import SubagentRuntime
+from luminaai.agents import RuntimeFeatures, create_luminaai_agent
+from luminaai.subagents import SubagentRuntime
 
 runtime = SubagentRuntime.from_app_config(app_config, batch_repository=batch_repository)
 async with runtime:
-    graph = create_deerflow_agent(
+    graph = create_luminaai_agent(
         model,
         features=RuntimeFeatures(subagent=True),
         subagent_runtime=runtime,

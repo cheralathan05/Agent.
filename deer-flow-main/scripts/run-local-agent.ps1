@@ -4,8 +4,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
-$Python = Join-Path $RepoRoot "deer-flow-main\backend\.venv\Scripts\python.exe"
-$AgentScript = Join-Path $RepoRoot "deer-flow-main\backend\local_agent\monolith_agent.py"
+$Python = Join-Path $RepoRoot "lumina-ai-main\backend\.venv\Scripts\python.exe"
+$AgentScript = Join-Path $RepoRoot "lumina-ai-main\backend\local_agent\monolith_agent.py"
 
 if (-not (Test-Path $Python)) {
   $Python = Join-Path $RepoRoot "backend\.venv\Scripts\python.exe"

@@ -41,9 +41,9 @@ export default defineConfig({
         timeout: 240_000,
         env: {
           SKIP_ENV_VALIDATION: "1",
-          DEER_FLOW_AUTH_DISABLED: "0",
-          DEER_FLOW_INTERNAL_GATEWAY_BASE_URL: "http://127.0.0.1:65535",
-          DEER_FLOW_TRUSTED_ORIGINS: frontendURL,
+          LUMINA_AI_AUTH_DISABLED: "0",
+          LUMINA_AI_INTERNAL_GATEWAY_BASE_URL: "http://127.0.0.1:65535",
+          LUMINA_AI_TRUSTED_ORIGINS: frontendURL,
         },
       },
 });

@@ -11,28 +11,28 @@ import pytest
 from langchain.agents.middleware import AgentMiddleware
 from langchain_core.messages import HumanMessage
 
-from deerflow.agents.lead_agent import agent as lead_agent_module
-from deerflow.agents.middlewares import summarization_middleware as summarization_middleware_module
-from deerflow.agents.middlewares.loop_detection_middleware import LoopDetectionMiddleware
-from deerflow.agents.middlewares.subagent_limit_middleware import SubagentLimitMiddleware
-from deerflow.agents.middlewares.view_image_middleware import ViewImageMiddleware
-from deerflow.agents.thread_state import DeltaThreadState, ThreadState
-from deerflow.config.agents_config import AgentConfig
-from deerflow.config.app_config import AppConfig
-from deerflow.config.extensions_config import ExtensionsConfig
-from deerflow.config.loop_detection_config import LoopDetectionConfig
-from deerflow.config.memory_config import MemoryConfig
-from deerflow.config.model_config import ModelConfig
-from deerflow.config.sandbox_config import SandboxConfig
-from deerflow.config.subagents_config import SubagentsAppConfig
-from deerflow.config.summarization_config import SummarizationConfig
-from deerflow.runtime.checkpoint_mode import INTERNAL_CHECKPOINT_MODE_KEY
+from luminaai.agents.lead_agent import agent as lead_agent_module
+from luminaai.agents.middlewares import summarization_middleware as summarization_middleware_module
+from luminaai.agents.middlewares.loop_detection_middleware import LoopDetectionMiddleware
+from luminaai.agents.middlewares.subagent_limit_middleware import SubagentLimitMiddleware
+from luminaai.agents.middlewares.view_image_middleware import ViewImageMiddleware
+from luminaai.agents.thread_state import DeltaThreadState, ThreadState
+from luminaai.config.agents_config import AgentConfig
+from luminaai.config.app_config import AppConfig
+from luminaai.config.extensions_config import ExtensionsConfig
+from luminaai.config.loop_detection_config import LoopDetectionConfig
+from luminaai.config.memory_config import MemoryConfig
+from luminaai.config.model_config import ModelConfig
+from luminaai.config.sandbox_config import SandboxConfig
+from luminaai.config.subagents_config import SubagentsAppConfig
+from luminaai.config.summarization_config import SummarizationConfig
+from luminaai.runtime.checkpoint_mode import INTERNAL_CHECKPOINT_MODE_KEY
 
 
 def _make_app_config(models: list[ModelConfig], loop_detection: LoopDetectionConfig | None = None) -> AppConfig:
     return AppConfig(
         models=models,
-        sandbox=SandboxConfig(use="deerflow.sandbox.local:LocalSandboxProvider"),
+        sandbox=SandboxConfig(use="luminaai.sandbox.local:LocalSandboxProvider"),
         loop_detection=loop_detection or LoopDetectionConfig(),
     )
 
@@ -51,8 +51,8 @@ def _make_model(name: str, *, supports_thinking: bool) -> ModelConfig:
 
 @pytest.fixture
 def model_control_assembly(monkeypatch):
-    import deerflow.models.selection as selection
-    import deerflow.tools as tools
+    import luminaai.models.selection as selection
+    import luminaai.tools as tools
 
     app_config = _make_app_config([_make_model(name, supports_thinking=False) for name in ("default", "chosen")])
     strict = MagicMock()
@@ -143,7 +143,7 @@ def test_make_lead_agent_signature_matches_langgraph_server_factory_abi():
     ],
 )
 def test_lead_conversation_tool_requires_callable_host_reader(monkeypatch, reader, is_subagent, is_bootstrap, expected):
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     app_config = _make_app_config([_make_model("safe-model", supports_thinking=False)])
     get_available_tools = MagicMock(return_value=[])
@@ -171,7 +171,7 @@ def test_make_lead_agent_uses_server_auth_identity_for_all_user_scoped_inputs(mo
     app_config = _make_app_config([_make_model("safe-model", supports_thinking=False)])
     captured: dict[str, object] = {}
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     def _load_agent_config(name, *, user_id=None):
         captured["agent_config_user_id"] = user_id
@@ -225,7 +225,7 @@ def test_make_lead_agent_applies_custom_agent_memory_opt_out(monkeypatch):
     app_config.memory = MemoryConfig(enabled=True, mode="tool")
     captured: dict[str, object] = {"memory_tool_appends": 0}
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(
         lead_agent_module,
@@ -270,7 +270,7 @@ def test_make_lead_agent_scopes_bootstrap_middlewares_to_custom_agent(monkeypatc
     middleware_calls: list[dict[str, object]] = []
     prompt_calls: list[dict[str, object]] = []
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(lead_agent_module, "_load_enabled_available_skills", lambda *args, **kwargs: [])
     monkeypatch.setattr(lead_agent_module, "build_middlewares", lambda *args, **kwargs: middleware_calls.append(kwargs) or [])
@@ -293,7 +293,7 @@ def test_make_lead_agent_scopes_bootstrap_middlewares_to_custom_agent(monkeypatc
 
 
 def test_bootstrap_hitl_tools_fail_closed_without_resume_support(model_control_assembly):
-    from deerflow.approvals.middleware import ToolApprovalMiddleware
+    from luminaai.approvals.middleware import ToolApprovalMiddleware
 
     app_config, _strict, _fallback, _model_factory = model_control_assembly
     app_config.hitl_approval.enabled = True
@@ -319,7 +319,7 @@ def test_make_lead_agent_attaches_tracing_callbacks_at_graph_root(monkeypatch):
     """
     app_config = _make_app_config([_make_model("safe-model", supports_thinking=False)])
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(lead_agent_module, "get_app_config", lambda: app_config)
     monkeypatch.setattr(tools_module, "get_available_tools", lambda **kwargs: [])
@@ -354,7 +354,7 @@ def test_make_lead_agent_attaches_tracing_callbacks_at_graph_root(monkeypatch):
 def test_internal_make_lead_agent_uses_explicit_app_config(monkeypatch):
     app_config = _make_app_config([_make_model("explicit-model", supports_thinking=False)])
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     def _raise_get_app_config():
         raise AssertionError("ambient get_app_config() must not be used when app_config is explicit")
@@ -410,7 +410,7 @@ def test_internal_make_lead_agent_builds_model_whose_profile_sets_reasoning_effo
     )
     app_config = _make_app_config([model])
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(tools_module, "get_available_tools", lambda **kwargs: [])
     monkeypatch.setattr(lead_agent_module, "build_middlewares", lambda config, model_name, agent_name=None, **kwargs: [])
@@ -430,7 +430,7 @@ def test_internal_make_lead_agent_selects_and_normalizes_delta_state(monkeypatch
     middleware = ViewImageMiddleware()
     original_schema = middleware.state_schema
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(tools_module, "get_available_tools", lambda **kwargs: [])
     monkeypatch.setattr(
@@ -461,7 +461,7 @@ def test_internal_make_lead_agent_selects_and_normalizes_delta_state(monkeypatch
 def test_internal_make_lead_agent_does_not_take_mode_from_runtime_context(monkeypatch):
     app_config = _make_app_config([_make_model("full-model", supports_thinking=False)])
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(tools_module, "get_available_tools", lambda **kwargs: [])
     monkeypatch.setattr(lead_agent_module, "build_middlewares", lambda *args, **kwargs: [])
@@ -484,7 +484,7 @@ def test_internal_make_lead_agent_does_not_take_mode_from_runtime_context(monkey
 
 
 def test_public_make_lead_agent_does_not_take_mode_from_runtime_context(monkeypatch):
-    from deerflow.runtime import checkpoint_mode
+    from luminaai.runtime import checkpoint_mode
 
     app_config = _make_app_config([_make_model("full-model", supports_thinking=False)])
     captured: dict[str, object] = {}
@@ -515,8 +515,8 @@ def test_public_make_lead_agent_does_not_take_mode_from_runtime_context(monkeypa
 def test_assemble_lead_agent_threads_skill_storage_to_build_middlewares(model_control_assembly, monkeypatch, tmp_path):
     """The public embedding entrypoint must preserve the injected storage through
     both assembly hops, not only in `build_middlewares`."""
-    from deerflow.runtime import checkpoint_mode
-    from deerflow.skills.storage.local_skill_storage import LocalSkillStorage
+    from luminaai.runtime import checkpoint_mode
+    from luminaai.skills.storage.local_skill_storage import LocalSkillStorage
 
     app_config, *_ = model_control_assembly
     captured: dict[str, object] = {}
@@ -550,8 +550,8 @@ def test_assemble_lead_agent_threads_skill_storage_to_build_middlewares(model_co
 
 
 def test_assemble_lead_agent_rejects_mismatched_skill_mount(model_control_assembly, monkeypatch, tmp_path):
-    from deerflow.runtime import checkpoint_mode
-    from deerflow.skills.storage.local_skill_storage import LocalSkillStorage
+    from luminaai.runtime import checkpoint_mode
+    from luminaai.skills.storage.local_skill_storage import LocalSkillStorage
 
     app_config, *_ = model_control_assembly
     monkeypatch.setattr(checkpoint_mode, "_frozen_checkpoint_channel_mode", None)
@@ -569,7 +569,7 @@ def test_assemble_lead_agent_rejects_mismatched_skill_mount(model_control_assemb
 def test_make_lead_agent_uses_runtime_app_config_from_context_without_global_read(monkeypatch):
     app_config = _make_app_config([_make_model("context-model", supports_thinking=False)])
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     def _raise_get_app_config():
         raise AssertionError("ambient get_app_config() must not be used when runtime context already carries app_config")
@@ -651,7 +651,7 @@ def test_resolve_model_name_raises_when_no_models_configured(monkeypatch):
 def test_make_lead_agent_disables_thinking_when_model_does_not_support_it(monkeypatch):
     app_config = _make_app_config([_make_model("safe-model", supports_thinking=False)])
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(lead_agent_module, "get_app_config", lambda: app_config)
     monkeypatch.setattr(tools_module, "get_available_tools", lambda **kwargs: [])
@@ -694,7 +694,7 @@ def test_make_lead_agent_reads_runtime_options_from_context(monkeypatch):
         ]
     )
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     get_available_tools = MagicMock(return_value=[])
     monkeypatch.setattr(lead_agent_module, "get_app_config", lambda: app_config)
@@ -740,7 +740,7 @@ def test_make_lead_agent_reads_runtime_options_from_context(monkeypatch):
 def test_make_lead_agent_filters_clarification_tool_for_non_interactive_runs(monkeypatch, is_bootstrap):
     app_config = _make_app_config([_make_model("safe-model", supports_thinking=False)])
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     def _named_tool(name: str):
         tool = MagicMock()
@@ -839,10 +839,10 @@ def test_build_middlewares_uses_resolved_model_name_for_vision(monkeypatch):
     #   sits at index [-5].
     assert len(middlewares) > 0 and isinstance(middlewares[-5], MagicMock)
 
-    from deerflow.agents.middlewares.clarification_middleware import ClarificationMiddleware
-    from deerflow.agents.middlewares.model_length_finish_reason_middleware import ModelLengthFinishReasonMiddleware
-    from deerflow.agents.middlewares.safety_finish_reason_middleware import SafetyFinishReasonMiddleware
-    from deerflow.agents.middlewares.terminal_response_middleware import TerminalResponseMiddleware
+    from luminaai.agents.middlewares.clarification_middleware import ClarificationMiddleware
+    from luminaai.agents.middlewares.model_length_finish_reason_middleware import ModelLengthFinishReasonMiddleware
+    from luminaai.agents.middlewares.safety_finish_reason_middleware import SafetyFinishReasonMiddleware
+    from luminaai.agents.middlewares.terminal_response_middleware import TerminalResponseMiddleware
 
     assert isinstance(middlewares[-4], TerminalResponseMiddleware)
     assert isinstance(middlewares[-3], ModelLengthFinishReasonMiddleware)
@@ -851,8 +851,8 @@ def test_build_middlewares_uses_resolved_model_name_for_vision(monkeypatch):
 
 
 def test_build_middlewares_custom_agent_memory_opt_out_keeps_dynamic_date_only(monkeypatch):
-    from deerflow.agents.middlewares.dynamic_context_middleware import DynamicContextMiddleware
-    from deerflow.agents.middlewares.memory_middleware import MemoryMiddleware
+    from luminaai.agents.middlewares.dynamic_context_middleware import DynamicContextMiddleware
+    from luminaai.agents.middlewares.memory_middleware import MemoryMiddleware
 
     app_config = _make_app_config([_make_model("safe-model", supports_thinking=False)])
     summarization_kwargs: dict[str, object] = {}
@@ -985,8 +985,8 @@ def test_build_middlewares_passes_run_model_name_to_summarization(monkeypatch):
 
 
 def test_build_middlewares_orders_skill_activation_before_durable_context(monkeypatch):
-    from deerflow.agents.middlewares.durable_context_middleware import DurableContextMiddleware
-    from deerflow.agents.middlewares.skill_activation_middleware import SkillActivationMiddleware
+    from luminaai.agents.middlewares.durable_context_middleware import DurableContextMiddleware
+    from luminaai.agents.middlewares.skill_activation_middleware import SkillActivationMiddleware
 
     app_config = _make_app_config([_make_model("safe-model", supports_thinking=False)])
     monkeypatch.setattr(lead_agent_module, "build_lead_runtime_middlewares", lambda *, app_config, lazy_init=True: [])
@@ -1005,10 +1005,10 @@ def test_build_middlewares_orders_skill_activation_before_durable_context(monkey
 
 
 def test_build_middlewares_places_mcp_routing_before_deferred_filter(monkeypatch):
-    from deerflow.agents.middlewares.deferred_tool_filter_middleware import DeferredToolFilterMiddleware
-    from deerflow.agents.middlewares.mcp_routing_middleware import McpRoutingMiddleware
-    from deerflow.agents.middlewares.tool_promotion_audit_middleware import DeferredToolPromotionAuditMiddleware
-    from deerflow.tools.builtins.tool_search import DeferredToolSetup
+    from luminaai.agents.middlewares.deferred_tool_filter_middleware import DeferredToolFilterMiddleware
+    from luminaai.agents.middlewares.mcp_routing_middleware import McpRoutingMiddleware
+    from luminaai.agents.middlewares.tool_promotion_audit_middleware import DeferredToolPromotionAuditMiddleware
+    from luminaai.tools.builtins.tool_search import DeferredToolSetup
 
     app_config = _make_app_config([_make_model("safe-model", supports_thinking=False)], loop_detection=LoopDetectionConfig(enabled=False))
     routing = McpRoutingMiddleware({"mcp_thing": {"priority": 100, "keywords": ["orders"]}}, "hash123", 3)
@@ -1210,7 +1210,7 @@ def test_make_lead_agent_falls_back_to_app_config_for_null_subagent_total_limit(
     app_config = _make_app_config([_make_model("safe-model", supports_thinking=False)])
     app_config.subagents = SubagentsAppConfig(max_total_per_run=7)
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(tools_module, "get_available_tools", lambda **kwargs: [])
     monkeypatch.setattr(lead_agent_module, "build_middlewares", lambda config, model_name, agent_name=None, **kwargs: [])
@@ -1331,7 +1331,7 @@ def test_create_summarization_middleware_uses_configured_model_alias(monkeypatch
 
     monkeypatch.setattr(summarization_middleware_module, "get_app_config", _raise_get_app_config)
     monkeypatch.setattr(summarization_middleware_module, "create_chat_model", _fake_create_chat_model)
-    monkeypatch.setattr(summarization_middleware_module, "DeerFlowSummarizationMiddleware", lambda **kwargs: kwargs)
+    monkeypatch.setattr(summarization_middleware_module, "LuminaAISummarizationMiddleware", lambda **kwargs: kwargs)
 
     middleware = lead_agent_module._create_summarization_middleware(app_config=app_config)
 
@@ -1359,7 +1359,7 @@ def test_create_summarization_middleware_uses_default_when_unconfigured(monkeypa
         return fake_model
 
     monkeypatch.setattr(summarization_middleware_module, "create_chat_model", _fake_create_chat_model)
-    monkeypatch.setattr(summarization_middleware_module, "DeerFlowSummarizationMiddleware", lambda **kwargs: kwargs)
+    monkeypatch.setattr(summarization_middleware_module, "LuminaAISummarizationMiddleware", lambda **kwargs: kwargs)
 
     middleware = lead_agent_module._create_summarization_middleware(app_config=app_config)
 
@@ -1386,7 +1386,7 @@ def test_create_summarization_middleware_threads_run_model_name(monkeypatch):
     fake_model = MagicMock()
     fake_model.with_config.return_value = fake_model
     monkeypatch.setattr(summarization_middleware_module, "create_chat_model", lambda **kwargs: fake_model)
-    monkeypatch.setattr(summarization_middleware_module, "DeerFlowSummarizationMiddleware", lambda **kwargs: kwargs)
+    monkeypatch.setattr(summarization_middleware_module, "LuminaAISummarizationMiddleware", lambda **kwargs: kwargs)
 
     middleware = lead_agent_module._create_summarization_middleware(app_config=app_config, run_model_name="custom-agent-model")
 
@@ -1409,7 +1409,7 @@ def test_create_summarization_middleware_uses_frontend_supported_update_key(monk
 
     assert middleware is not None
     update_key = f"{type(middleware).__name__}.before_model"
-    assert update_key == "DeerFlowSummarizationMiddleware.before_model"
+    assert update_key == "LuminaAISummarizationMiddleware.before_model"
 
 
 def test_create_summarization_middleware_threads_resolved_app_config_to_model(monkeypatch):
@@ -1429,7 +1429,7 @@ def test_create_summarization_middleware_threads_resolved_app_config_to_model(mo
 
     monkeypatch.setattr(summarization_middleware_module, "get_app_config", lambda: fallback_app_config)
     monkeypatch.setattr(summarization_middleware_module, "create_chat_model", _fake_create_chat_model)
-    monkeypatch.setattr(summarization_middleware_module, "DeerFlowSummarizationMiddleware", lambda **kwargs: kwargs)
+    monkeypatch.setattr(summarization_middleware_module, "LuminaAISummarizationMiddleware", lambda **kwargs: kwargs)
 
     lead_agent_module._create_summarization_middleware()
 
@@ -1437,8 +1437,8 @@ def test_create_summarization_middleware_threads_resolved_app_config_to_model(mo
 
 
 def test_memory_middleware_uses_explicit_memory_config_without_global_read(monkeypatch):
-    from deerflow.agents.middlewares import memory_middleware as memory_middleware_module
-    from deerflow.agents.middlewares.memory_middleware import MemoryMiddleware
+    from luminaai.agents.middlewares import memory_middleware as memory_middleware_module
+    from luminaai.agents.middlewares.memory_middleware import MemoryMiddleware
 
     def _raise_get_memory_config():
         raise AssertionError("ambient get_memory_config() must not be used when memory_config is explicit")
@@ -1451,8 +1451,8 @@ def test_memory_middleware_uses_explicit_memory_config_without_global_read(monke
 
 
 def test_memory_middleware_async_path_uses_async_manager_call(monkeypatch):
-    from deerflow.agents.middlewares import memory_middleware as memory_middleware_module
-    from deerflow.agents.middlewares.memory_middleware import MemoryMiddleware
+    from luminaai.agents.middlewares import memory_middleware as memory_middleware_module
+    from luminaai.agents.middlewares.memory_middleware import MemoryMiddleware
 
     manager = SimpleNamespace(aadd=AsyncMock(), add=MagicMock(side_effect=AssertionError("sync add must not run")))
     monkeypatch.setattr(memory_middleware_module, "get_memory_manager", lambda: manager)
@@ -1511,7 +1511,7 @@ def test_web_mode_defaults_cannot_downgrade_an_explicit_configurable_value():
 
 def test_switching_to_required_thinking_only_rejects_explicit_off(model_control_assembly, monkeypatch):
     from app.gateway.services import merge_run_context_overrides
-    from deerflow.models.reasoning import ReasoningPolicyError
+    from luminaai.models.reasoning import ReasoningPolicyError
 
     _, _, _, model_factory = model_control_assembly
     optional = _make_model("optional", supports_thinking=True)
@@ -1537,7 +1537,7 @@ def test_switching_to_required_thinking_only_rejects_explicit_off(model_control_
 
 
 def _make_agent_config(**kwargs):
-    from deerflow.config.agents_config import AgentConfig
+    from luminaai.config.agents_config import AgentConfig
 
     return AgentConfig(name="researcher", **kwargs)
 
@@ -1554,7 +1554,7 @@ def test_make_lead_agent_applies_agent_model_settings(monkeypatch):
         reasoning_effort="high",
     )
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(lead_agent_module, "load_agent_config", lambda name, *, user_id=None: agent_config)
     monkeypatch.setattr(tools_module, "get_available_tools", lambda **kwargs: [])
@@ -1583,7 +1583,7 @@ def test_request_thinking_overrides_agent_default(monkeypatch):
     app_config = _make_app_config([_make_model("agent-model", supports_thinking=True)])
     agent_config = _make_agent_config(model="agent-model", thinking_enabled=False)
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(lead_agent_module, "load_agent_config", lambda name, *, user_id=None: agent_config)
     monkeypatch.setattr(tools_module, "get_available_tools", lambda **kwargs: [])
@@ -1614,7 +1614,7 @@ def test_scheduled_delegation_respects_agent_allowlist(monkeypatch, mcp_plugins,
     agent_config = _make_agent_config(model="agent-model", allowed_subagents=allowed)
     agent_config.mcp_plugins = mcp_plugins
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     get_available_tools = MagicMock(return_value=[])
     monkeypatch.setattr(lead_agent_module, "load_agent_config", lambda name, *, user_id=None: agent_config)
@@ -1652,7 +1652,7 @@ def test_make_lead_agent_no_agent_settings_passes_none_overrides(monkeypatch):
     """Without a custom agent, model_overrides is None (no behavior change)."""
     app_config = _make_app_config([_make_model("safe-model", supports_thinking=False)])
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(lead_agent_module, "get_app_config", lambda: app_config)
     monkeypatch.setattr(tools_module, "get_available_tools", lambda **kwargs: [])
@@ -1691,7 +1691,7 @@ def test_internal_make_lead_agent_applies_the_required_thinking_contract(monkeyp
     )
     app_config = _make_app_config([model])
 
-    import deerflow.tools as tools_module
+    import luminaai.tools as tools_module
 
     monkeypatch.setattr(lead_agent_module, "get_app_config", lambda: app_config)
     monkeypatch.setattr(tools_module, "get_available_tools", lambda **kwargs: [])
