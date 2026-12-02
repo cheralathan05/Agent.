@@ -2927,6 +2927,18 @@ export const enUS: Translations = {
     ssoHint:
       "If your account uses single sign-on, sign in with the option below instead.",
     continueWith: (provider: string) => `Continue with ${provider}`,
+    continueWithGoogle: "Continue with Google",
+    connectingGoogle: "Connecting to Google...",
+    googleNotConfigured:
+      "Google OAuth is not configured on this server yet. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (or configure auth.oidc.providers.google) and try again.",
+    googleUnavailable:
+      "Unable to reach the authentication server to start Google sign-in. Check that the Gateway is running and try again.",
+    googlePopupBlocked:
+      "Google sign-in prompt was dismissed or unavailable. Please try again or use email sign-in.",
+    signingIn: "Signing you in...",
+    redirecting: "Redirecting...",
+    callbackFailed: "Authentication failed. Redirecting to login...",
+    backToLogin: "Back to login",
     noAccountSignUp: "Don't have an account? Sign up",
     haveAccountSignIn: "Already have an account? Sign in",
     backToHome: "← Back to home",

@@ -45,3 +45,16 @@ export function saveRememberLoginPreference({
     // Login must not depend on localStorage availability.
   }
 }
+
+export function saveRememberSessionPreference(rememberMe: boolean): void {
+  try {
+    const storage = getStorage();
+    if (!storage) return;
+    storage.setItem(REMEMBER_LOGIN_KEY, rememberMe ? "1" : "0");
+    if (!rememberMe) {
+      storage.removeItem(REMEMBERED_EMAIL_KEY);
+    }
+  } catch {
+    // Login must not depend on localStorage availability.
+  }
+}

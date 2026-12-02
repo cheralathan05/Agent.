@@ -2407,6 +2407,15 @@ export interface Translations {
     orContinueWith: string;
     ssoHint: string;
     continueWith: (provider: string) => string;
+    continueWithGoogle: string;
+    connectingGoogle: string;
+    googleNotConfigured: string;
+    googleUnavailable: string;
+    googlePopupBlocked: string;
+    signingIn: string;
+    redirecting: string;
+    callbackFailed: string;
+    backToLogin: string;
     noAccountSignUp: string;
     haveAccountSignIn: string;
     backToHome: string;

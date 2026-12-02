@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fetch, getCsrfHeaders } from "@/core/api/fetcher";
 import { useAuth } from "@/core/auth/AuthProvider";
+import { formatOAuthProviderName } from "@/core/auth/google-oauth";
 import { parseAuthError } from "@/core/auth/types";
 import { useI18n } from "@/core/i18n/hooks";
 
@@ -93,8 +94,8 @@ export function AccountSettingsPage() {
                 <span className="text-muted-foreground text-sm">
                   {t.settings.account.ssoProvider}
                 </span>
-                <span className="text-sm font-medium capitalize">
-                  {user?.oauth_provider}
+                <span className="text-sm font-medium">
+                  {formatOAuthProviderName(user?.oauth_provider)}
                 </span>
               </>
             )}
@@ -153,7 +154,7 @@ export function AccountSettingsPage() {
           <p className="text-muted-foreground text-sm">
             {t.settings.account.ssoPasswordMessage.replace(
               "{provider}",
-              user?.oauth_provider ?? "",
+              formatOAuthProviderName(user?.oauth_provider),
             )}
           </p>
         </SettingsSection>

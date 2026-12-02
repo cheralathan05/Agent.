@@ -190,31 +190,14 @@ def _parse_env_csv(name: str) -> list[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-def build_google_provider_config_from_env() -> OIDCProviderConfig | None:
-    """Build a Google OIDC provider config from environment variables, if configured.
-
-    Reads ``GOOGLE_CLIENT_ID`` (or ``GOOGLE_OAUTH_CLIENT_ID``) and
-    ``GOOGLE_CLIENT_SECRET`` (or ``GOOGLE_OAUTH_CLIENT_SECRET``) along with optional
-    ``GOOGLE_REDIRECT_URI``, ``GOOGLE_ALLOWED_EMAIL_DOMAINS``,
-    ``GOOGLE_ADMIN_EMAILS``, ``GOOGLE_AUTO_CREATE_USERS``,
-    ``GOOGLE_REQUIRE_VERIFIED_EMAIL``, ``GOOGLE_AUTH_PROMPT``, and
-    ``GOOGLE_HOSTED_DOMAIN``.
-    """
-    global _missing_google_secret_warned
-
+def get_google_client_id_from_env() -> str | None:
+    """Return the configured Google OAuth client ID from environment variables, if set."""
     client_id = (os.environ.get("GOOGLE_CLIENT_ID") or os.environ.get("GOOGLE_OAUTH_CLIENT_ID") or "").strip()
-    if not client_id:
-        return None
+    return client_id or None
 
-    client_secret = (os.environ.get("GOOGLE_CLIENT_SECRET") or os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET") or "").strip()
-    if not client_secret:
-        if not _missing_google_secret_warned:
-            _missing_google_secret_warned = True
-            logger.warning(
-                "GOOGLE_CLIENT_ID is set without GOOGLE_CLIENT_SECRET; Google OAuth will remain disabled until GOOGLE_CLIENT_SECRET is provided."
-            )
-        return None
 
+def _build_google_provider_config_from_env_fields(*, client_id: str, client_secret: str | None) -> OIDCProviderConfig:
+    """Build a Google ``OIDCProviderConfig`` from environment fields."""
     redirect_uri = (os.environ.get("GOOGLE_REDIRECT_URI") or "").strip() or None
     allowed_email_domains = [domain.lower().lstrip("@") for domain in _parse_env_csv("GOOGLE_ALLOWED_EMAIL_DOMAINS")]
     admin_emails = [email.lower() for email in _parse_env_csv("GOOGLE_ADMIN_EMAILS")]
@@ -245,6 +228,53 @@ def build_google_provider_config_from_env() -> OIDCProviderConfig | None:
         nonce_enabled=True,
         extra_auth_params=extra_auth_params,
     )
+
+
+def build_google_id_token_provider_config_from_env() -> OIDCProviderConfig | None:
+    """Build a Google OIDC provider config for ID-token verification (One Tap / GIS).
+
+    Works when ``GOOGLE_CLIENT_ID`` (or ``GOOGLE_OAUTH_CLIENT_ID``) is set even if
+    ``GOOGLE_CLIENT_SECRET`` is omitted (in which case authorization-code redirect
+    login remains disabled while ID-token sign-in can still operate).
+    """
+    client_id = get_google_client_id_from_env()
+    if not client_id:
+        return None
+    client_secret = (os.environ.get("GOOGLE_CLIENT_SECRET") or os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET") or "").strip() or None
+    return _build_google_provider_config_from_env_fields(client_id=client_id, client_secret=client_secret)
+
+
+def build_google_provider_config_from_env() -> OIDCProviderConfig | None:
+    """Build a Google OIDC provider config from environment variables, if configured.
+
+    Reads ``GOOGLE_CLIENT_ID`` (or ``GOOGLE_OAUTH_CLIENT_ID``) and
+    ``GOOGLE_CLIENT_SECRET`` (or ``GOOGLE_OAUTH_CLIENT_SECRET``) along with optional
+    ``GOOGLE_REDIRECT_URI``, ``GOOGLE_ALLOWED_EMAIL_DOMAINS``,
+    ``GOOGLE_ADMIN_EMAILS``, ``GOOGLE_AUTO_CREATE_USERS``,
+    ``GOOGLE_REQUIRE_VERIFIED_EMAIL``, ``GOOGLE_AUTH_PROMPT``, and
+    ``GOOGLE_HOSTED_DOMAIN``.
+    """
+    global _missing_google_secret_warned
+
+    client_id = get_google_client_id_from_env()
+    if not client_id:
+        return None
+
+    client_secret = (os.environ.get("GOOGLE_CLIENT_SECRET") or os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET") or "").strip()
+    if not client_secret:
+        if not _missing_google_secret_warned:
+            _missing_google_secret_warned = True
+            logger.warning(
+                "GOOGLE_CLIENT_ID is set without GOOGLE_CLIENT_SECRET; Google OAuth redirect flow will remain disabled until GOOGLE_CLIENT_SECRET is provided."
+            )
+        return None
+
+    return _build_google_provider_config_from_env_fields(client_id=client_id, client_secret=client_secret)
+
+
+def is_google_one_tap_enabled_from_env() -> bool:
+    """Return True when Google One Tap / GIS client-side prompt is enabled via env."""
+    return bool(_parse_env_bool("GOOGLE_ONE_TAP_ENABLED", default=False))
 
 
 def apply_oidc_env_defaults(oidc_config: OIDCAuthConfig, *, explicit_enabled: bool | None = None) -> OIDCAuthConfig:

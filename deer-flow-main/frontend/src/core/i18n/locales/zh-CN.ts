@@ -2749,6 +2749,18 @@ export const zhCN: Translations = {
     orContinueWith: "或使用以下方式登录",
     ssoHint: "如果你的账号使用单点登录（SSO），请改用下方的选项登录。",
     continueWith: (provider: string) => `使用 ${provider} 登录`,
+    continueWithGoogle: "使用 Google 继续",
+    connectingGoogle: "正在连接 Google...",
+    googleNotConfigured:
+      "此服务器尚未配置 Google OAuth。请设置 GOOGLE_CLIENT_ID 和 GOOGLE_CLIENT_SECRET（或配置 auth.oidc.providers.google）后重试。",
+    googleUnavailable:
+      "无法连接认证服务器以启动 Google 登录，请确认网关正在运行后重试。",
+    googlePopupBlocked:
+      "Google 登录弹窗已关闭或不可用，请重试或使用邮箱登录。",
+    signingIn: "正在登录...",
+    redirecting: "正在跳转...",
+    callbackFailed: "身份验证失败，正在返回登录页...",
+    backToLogin: "返回登录",
     noAccountSignUp: "还没有账号？立即注册",
     haveAccountSignIn: "已有账号？立即登录",
     backToHome: "← 返回首页",

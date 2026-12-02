@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { RememberSessionOption } from "@/components/auth/remember-session-option";
+import { MonolithDestinationPortal } from "@/components/monolith-destination-portal";
 import { useEntryAnimation } from "@/components/monolith-entry-animation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,29 @@ import { useI18n } from "@/core/i18n/hooks";
 
 type SetupMode = "loading" | "init_admin" | "change_password" | "unavailable";
 
+function isTestRunnerSync(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") {
+    return false;
+  }
+  return navigator.userAgent.includes("HappyDOM");
+}
+
+function isAutomatedOrReducedMotionClient(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") {
+    return false;
+  }
+  if (new URLSearchParams(window.location.search).get("intro") === "1") {
+    return false;
+  }
+  if (navigator.webdriver || navigator.userAgent.includes("HappyDOM")) {
+    return true;
+  }
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 export default function SetupPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
@@ -28,6 +52,13 @@ export default function SetupPage() {
   const { triggerEntryAnimation } = useEntryAnimation();
   const [mode, setMode] = useState<SetupMode>("loading");
   const [setupStatusAttempt, setSetupStatusAttempt] = useState(0);
+  const [skipAnimation, setSkipAnimation] = useState<boolean>(isTestRunnerSync);
+
+  useEffect(() => {
+    if (isAutomatedOrReducedMotionClient()) {
+      setSkipAnimation(true);
+    }
+  }, []);
 
   // --- Shared state ---
   const [email, setEmail] = useState("");
@@ -190,21 +221,21 @@ export default function SetupPage() {
 
   if (mode === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-muted-foreground text-sm">Loading…</p>
+      <div className="flex min-h-dvh items-center justify-center bg-[#040507] text-zinc-400">
+        <p className="font-mono text-sm">Loading…</p>
       </div>
     );
   }
 
   if (mode === "unavailable") {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4">
-        <div className="w-full max-w-md space-y-4 text-center">
+      <div className="flex min-h-dvh items-center justify-center bg-[#040507] px-4 text-white">
+        <div className="w-full max-w-md space-y-4 rounded-2xl border border-white/15 bg-black/70 p-8 text-center shadow-2xl backdrop-blur-xl">
           <div>
             <h1 className="text-xl font-semibold">
               {t.login.serviceUnavailableTitle}
             </h1>
-            <p className="text-muted-foreground mt-2 text-sm">
+            <p className="mt-2 text-sm text-zinc-400">
               {t.login.serviceUnavailableDescription}
             </p>
           </div>
@@ -221,6 +252,7 @@ export default function SetupPage() {
             <Button
               type="button"
               variant="outline"
+              className="border-white/20 bg-white/5 text-white hover:bg-white/10"
               onClick={() => router.replace("/login")}
             >
               {t.login.signIn}
@@ -234,139 +266,189 @@ export default function SetupPage() {
   // ── Admin initialization form ──────────────────────────────────────
   if (mode === "init_admin") {
     return (
-      <div className="bg-background monolith-grid relative flex min-h-screen items-center justify-center overflow-x-hidden overflow-y-auto">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,0.08),transparent_60%)]" />
-        <div className="border-border/60 bg-card/80 relative z-10 w-full max-w-md space-y-6 rounded-2xl border p-8 shadow-2xl backdrop-blur-md">
-          <div className="text-center">
-            <p className="text-muted-foreground font-mono text-[10px] tracking-[0.28em] uppercase">
-              {BRAND.tagline}
-            </p>
-            <h1 className="font-display mt-2 text-3xl font-bold tracking-[0.18em]">
-              {BRAND.name}
-            </h1>
-            <p className="text-muted-foreground mt-2 text-sm">
-              Create admin account
-            </p>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Set up the administrator account to get started.
-            </p>
+      <MonolithDestinationPortal
+        initialStage="signup"
+        skipAnimation={skipAnimation}
+        onExitToSite={() => router.push("/")}
+        renderForm={(_formMode, switchMode) => (
+          <div className="space-y-5 text-white">
+            <div className="text-center">
+              <p className="font-mono text-[10px] tracking-[0.28em] text-zinc-400 uppercase">
+                {BRAND.tagline}
+              </p>
+              <h1 className="font-display mt-2 text-2xl font-bold tracking-[0.16em] text-white sm:text-3xl">
+                {BRAND.name}
+              </h1>
+              <p className="mt-1.5 text-sm text-zinc-400">
+                Create admin account
+              </p>
+              <p className="mt-1 text-xs text-zinc-500">
+                Set up the administrator account to get started.
+              </p>
+            </div>
+
+            <form onSubmit={handleInitAdmin} noValidate className="space-y-3">
+              <div className="flex flex-col space-y-1.5">
+                <label
+                  htmlFor="email"
+                  className="text-xs font-medium tracking-wide text-zinc-300"
+                >
+                  Email
+                </label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="border-white/15 bg-white/5 text-white placeholder:text-zinc-500 focus-visible:border-white/40"
+                />
+              </div>
+              <div className="flex flex-col space-y-1.5">
+                <label
+                  htmlFor="password"
+                  className="text-xs font-medium tracking-wide text-zinc-300"
+                >
+                  Password
+                </label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="Password (min. 8 characters)"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  className="border-white/15 bg-white/5 text-white placeholder:text-zinc-500 focus-visible:border-white/40"
+                />
+              </div>
+              <div className="flex flex-col space-y-1.5">
+                <label
+                  htmlFor="confirmPassword"
+                  className="text-xs font-medium tracking-wide text-zinc-300"
+                >
+                  Confirm Password
+                </label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  placeholder="Confirm password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  className="border-white/15 bg-white/5 text-white placeholder:text-zinc-500 focus-visible:border-white/40"
+                />
+              </div>
+              <div className="[&_span]:text-zinc-300">
+                <RememberSessionOption
+                  checked={rememberMe}
+                  onCheckedChange={setRememberMe}
+                />
+              </div>
+              {error && <p className="text-sm text-red-400">{error}</p>}
+              <Button
+                type="submit"
+                className="h-10 w-full bg-white font-mono text-xs font-semibold tracking-[0.16em] text-black uppercase hover:bg-zinc-200"
+                disabled={loading}
+              >
+                {loading ? "Creating account…" : "Create Admin Account"}
+              </Button>
+            </form>
+
+            <div className="text-center text-sm">
+              <button
+                type="button"
+                onClick={() => {
+                  switchMode("login");
+                  router.push("/login");
+                }}
+                className="cursor-pointer text-zinc-300 underline-offset-4 transition-colors hover:text-white hover:underline"
+              >
+                {t.login.haveAccountSignIn}
+              </button>
+            </div>
           </div>
-          <form onSubmit={handleInitAdmin} noValidate className="space-y-2">
-            <div className="flex flex-col space-y-1">
-              <label htmlFor="email" className="text-sm font-medium">
-                Email
-              </label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="flex flex-col space-y-1">
-              <label htmlFor="password" className="text-sm font-medium">
-                Password
-              </label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Password (min. 8 characters)"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-                minLength={8}
-              />
-            </div>
-            <div className="flex flex-col space-y-1">
-              <label htmlFor="confirmPassword" className="text-sm font-medium">
-                Confirm Password
-              </label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="Confirm password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                minLength={8}
-              />
-            </div>
-            <RememberSessionOption
-              checked={rememberMe}
-              onCheckedChange={setRememberMe}
-            />
-            {error && <p className="ms-1 text-sm text-red-500">{error}</p>}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating account…" : "Create Admin Account"}
-            </Button>
-          </form>
-        </div>
-      </div>
+        )}
+      />
     );
   }
 
   // ── Change-password form (needs_setup after login) ─────────────────
   return (
-    <div className="bg-background monolith-grid relative flex min-h-screen items-center justify-center">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,0.08),transparent_60%)]" />
-      <div className="border-border/60 bg-card/80 relative z-10 w-full max-w-md space-y-6 rounded-2xl border p-8 shadow-2xl backdrop-blur-md">
-        <div className="text-center">
-          <p className="text-muted-foreground font-mono text-[10px] tracking-[0.28em] uppercase">
-            {BRAND.tagline}
-          </p>
-          <h1 className="font-display mt-2 text-3xl font-bold tracking-[0.18em]">
-            {BRAND.name}
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Complete admin account setup
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Set your real email and a new password.
-          </p>
+    <MonolithDestinationPortal
+      initialStage="signup"
+      skipAnimation={skipAnimation}
+      onExitToSite={() => router.push("/")}
+      renderForm={() => (
+        <div className="space-y-5 text-white">
+          <div className="text-center">
+            <p className="font-mono text-[10px] tracking-[0.28em] text-zinc-400 uppercase">
+              {BRAND.tagline}
+            </p>
+            <h1 className="font-display mt-2 text-2xl font-bold tracking-[0.16em] text-white sm:text-3xl">
+              {BRAND.name}
+            </h1>
+            <p className="mt-1.5 text-sm text-zinc-400">
+              Complete admin account setup
+            </p>
+            <p className="mt-1 text-xs text-zinc-500">
+              Set your real email and a new password.
+            </p>
+          </div>
+          <form onSubmit={handleChangePassword} noValidate className="space-y-3">
+            <Input
+              type="email"
+              placeholder="Your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="border-white/15 bg-white/5 text-white placeholder:text-zinc-500 focus-visible:border-white/40"
+            />
+            <Input
+              type="password"
+              placeholder="Current password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              required
+              className="border-white/15 bg-white/5 text-white placeholder:text-zinc-500 focus-visible:border-white/40"
+            />
+            <Input
+              type="password"
+              placeholder="New password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+              minLength={8}
+              className="border-white/15 bg-white/5 text-white placeholder:text-zinc-500 focus-visible:border-white/40"
+            />
+            <Input
+              type="password"
+              placeholder="Confirm new password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              minLength={8}
+              className="border-white/15 bg-white/5 text-white placeholder:text-zinc-500 focus-visible:border-white/40"
+            />
+            <div className="[&_span]:text-zinc-300">
+              <RememberSessionOption
+                checked={rememberMe}
+                onCheckedChange={setRememberMe}
+              />
+            </div>
+            {error && <p className="text-sm text-red-400">{error}</p>}
+            <Button
+              type="submit"
+              className="h-10 w-full bg-white font-mono text-xs font-semibold tracking-[0.16em] text-black uppercase hover:bg-zinc-200"
+              disabled={loading}
+            >
+              {loading ? "Setting up…" : "Complete Setup"}
+            </Button>
+          </form>
         </div>
-        <form onSubmit={handleChangePassword} noValidate className="space-y-4">
-          <Input
-            type="email"
-            placeholder="Your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Input
-            type="password"
-            placeholder="Current password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            required
-          />
-          <Input
-            type="password"
-            placeholder="New password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            required
-            minLength={8}
-          />
-          <Input
-            type="password"
-            placeholder="Confirm new password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-            minLength={8}
-          />
-          <RememberSessionOption
-            checked={rememberMe}
-            onCheckedChange={setRememberMe}
-          />
-          {error && <p className="text-sm text-red-500">{error}</p>}
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Setting up…" : "Complete Setup"}
-          </Button>
-        </form>
-      </div>
-    </div>
+      )}
+    />
   );
 }

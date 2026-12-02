@@ -39,7 +39,14 @@ from app.gateway.auth.user_provisioning import get_or_provision_oidc_user
 from app.gateway.csrf_middleware import CSRF_COOKIE_NAME, _request_origin, auth_csrf_cookie_settings, generate_csrf_token, is_secure_request
 from app.gateway.deps import get_current_user_from_request, get_local_provider
 from app.gateway.utils import constant_time_equals, sanitize_log_param
-from luminaai.config.auth_config import GOOGLE_OIDC_PROVIDER_ID, OIDCAuthConfig, OIDCProviderConfig, apply_oidc_env_defaults
+from luminaai.config.auth_config import (
+    GOOGLE_OIDC_PROVIDER_ID,
+    OIDCAuthConfig,
+    OIDCProviderConfig,
+    apply_oidc_env_defaults,
+    build_google_id_token_provider_config_from_env,
+    is_google_one_tap_enabled_from_env,
+)
 from luminaai.persistence.login_throttle import LoginThrottleStore
 
 logger = logging.getLogger(__name__)
@@ -1232,11 +1239,15 @@ async def oauth_callback(
     try:
         result = await get_or_provision_oidc_user(provider, provider_config, identity, get_local_provider())
     except HTTPException as exc:
-        error_map = {
-            status.HTTP_403_FORBIDDEN: "sso_not_allowed",
-            status.HTTP_409_CONFLICT: "sso_account_exists",
-        }
-        error_code = error_map.get(exc.status_code, "sso_failed")
+        detail_code = exc.detail.get("code") if isinstance(exc.detail, dict) else None
+        if detail_code == AuthErrorCode.ACCOUNT_DISABLED:
+            error_code = "account_disabled"
+        else:
+            error_map = {
+                status.HTTP_403_FORBIDDEN: "sso_not_allowed",
+                status.HTTP_409_CONFLICT: "sso_account_exists",
+            }
+            error_code = error_map.get(exc.status_code, "sso_failed")
         logger.warning("OIDC user provisioning failed for %s (%s): %s", identity.email, provider, exc.detail)
         redirect = _build_error_redirect(oidc_config.frontend_base_url, error_code)
         redirect_response = RedirectResponse(url=redirect, status_code=status.HTTP_302_FOUND)
@@ -1267,6 +1278,63 @@ async def oauth_callback(
     return redirect_response
 
 
+class GooglePublicConfigResponse(BaseModel):
+    """Safe public Google Sign-In configuration for the login UI."""
+
+    enabled: bool
+    provider_id: str = GOOGLE_OIDC_PROVIDER_ID
+    display_name: str = "Google"
+    client_id: str | None = None
+    redirect_flow_enabled: bool = False
+    one_tap_enabled: bool = False
+    hosted_domain: str | None = None
+
+
+def _resolve_google_runtime_config(oidc_config: OIDCAuthConfig) -> tuple[OIDCProviderConfig | None, bool, bool]:
+    """Resolve Google OIDC config, redirect capability, and One Tap capability.
+
+    Returns ``(provider_config, redirect_flow_enabled, one_tap_enabled)``.
+    Respects explicit OIDC opt-outs (``AUTH_OIDC_ENABLED=false`` or
+    ``auth.oidc.enabled: false``).
+    """
+    env_enabled_raw = os.environ.get("AUTH_OIDC_ENABLED", "").strip().lower()
+    if env_enabled_raw in {"0", "false", "no", "off"}:
+        return None, False, False
+    if getattr(oidc_config, "_explicit_enabled", None) is False and env_enabled_raw not in {"1", "true", "yes", "on"}:
+        return None, False, False
+
+    if oidc_config.enabled:
+        provider_cfg = oidc_config.providers.get(GOOGLE_OIDC_PROVIDER_ID)
+        if provider_cfg is not None:
+            return provider_cfg, True, is_google_one_tap_enabled_from_env()
+
+    id_token_cfg = build_google_id_token_provider_config_from_env()
+    if id_token_cfg is not None:
+        return id_token_cfg, False, True
+
+    return None, False, False
+
+
+@router.get("/oauth/google/config", response_model=GooglePublicConfigResponse)
+async def get_google_oauth_config():
+    """Return safe public Google Sign-In metadata (never secrets or policies)."""
+    oidc_config = await _oidc_config()
+    provider_cfg, redirect_enabled, one_tap_enabled = await asyncio.to_thread(_resolve_google_runtime_config, oidc_config)
+    if provider_cfg is None:
+        return GooglePublicConfigResponse(enabled=False)
+
+    hosted_domain = getattr(provider_cfg, "extra_auth_params", {}).get("hd") or None
+    return GooglePublicConfigResponse(
+        enabled=True,
+        provider_id=GOOGLE_OIDC_PROVIDER_ID,
+        display_name=provider_cfg.display_name,
+        client_id=provider_cfg.client_id,
+        redirect_flow_enabled=redirect_enabled,
+        one_tap_enabled=one_tap_enabled,
+        hosted_domain=hosted_domain,
+    )
+
+
 class GoogleTokenLoginRequest(BaseModel):
     """Request model for Google Identity Services / One Tap ID token login."""
 
@@ -1287,12 +1355,9 @@ async def google_id_token_login(request: Request, response: Response, body: Goog
     await _check_rate_limit(client_ip)
 
     oidc_config = await _oidc_config()
-    if not oidc_config.enabled:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="SSO authentication is not enabled")
-
-    provider_config = oidc_config.providers.get(GOOGLE_OIDC_PROVIDER_ID)
-    if not provider_config:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Google authentication is not configured")
+    provider_config, _, _ = await asyncio.to_thread(_resolve_google_runtime_config, oidc_config)
+    if provider_config is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Google authentication is not configured")
 
     service = _get_oidc_service()
     try:
@@ -1316,7 +1381,27 @@ async def google_id_token_login(request: Request, response: Response, body: Goog
             detail=AuthErrorResponse(code=AuthErrorCode.INVALID_CREDENTIALS, message="Invalid or expired Google ID token").model_dump(),
         )
 
-    result = await get_or_provision_oidc_user(GOOGLE_OIDC_PROVIDER_ID, provider_config, identity, get_local_provider())
+    try:
+        result = await get_or_provision_oidc_user(GOOGLE_OIDC_PROVIDER_ID, provider_config, identity, get_local_provider())
+    except HTTPException as exc:
+        detail_code = exc.detail.get("code") if isinstance(exc.detail, dict) else None
+        if detail_code == AuthErrorCode.ACCOUNT_DISABLED:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=AuthErrorResponse(
+                    code=AuthErrorCode.ACCOUNT_DISABLED,
+                    message="This account has been disabled. Please contact your administrator.",
+                ).model_dump(),
+            ) from None
+        if exc.status_code == status.HTTP_409_CONFLICT:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=AuthErrorResponse(
+                    code=AuthErrorCode.EMAIL_ALREADY_EXISTS,
+                    message=str(exc.detail),
+                ).model_dump(),
+            ) from None
+        raise
     user = result["user"]
 
     await _record_login_success(client_ip)

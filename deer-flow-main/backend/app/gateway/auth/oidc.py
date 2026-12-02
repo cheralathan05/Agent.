@@ -351,13 +351,19 @@ class OIDCService:
             if signing_key is None:
                 raise OIDCValidationError(f"No matching JWK found for kid={kid} after JWKS refresh")
 
+        expected_issuer: str | list[str] = metadata.issuer
+        # Google ID tokens may carry either "https://accounts.google.com" or
+        # "accounts.google.com" as their `iss` claim per Google's OIDC docs.
+        if metadata.issuer.rstrip("/") == "https://accounts.google.com":
+            expected_issuer = ["https://accounts.google.com", "accounts.google.com"]
+
         try:
             claims = jwt.decode(
                 id_token,
                 key=signing_key,
                 algorithms=allowed_algorithms,
                 audience=client_id,
-                issuer=metadata.issuer,
+                issuer=expected_issuer,
                 leeway=ID_TOKEN_CLOCK_SKEW_LEEWAY_SECONDS,
                 options={
                     "verify_exp": True,

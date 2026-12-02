@@ -12,6 +12,7 @@ import logging
 
 from fastapi import HTTPException, status
 
+from app.gateway.auth.errors import AuthErrorCode, AuthErrorResponse
 from app.gateway.auth.local_provider import LocalAuthProvider
 from app.gateway.auth.oidc import OIDCIdentity
 from luminaai.config.auth_config import OIDCProviderConfig
@@ -44,7 +45,10 @@ async def get_or_provision_oidc_user(
             # linked so re-enabling restores access unchanged.
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="This account has been disabled. Please contact your administrator.",
+                detail=AuthErrorResponse(
+                    code=AuthErrorCode.ACCOUNT_DISABLED,
+                    message="This account has been disabled. Please contact your administrator.",
+                ).model_dump(),
             )
         return {"user": existing, "created": False}
 
