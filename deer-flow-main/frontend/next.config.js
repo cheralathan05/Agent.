@@ -30,6 +30,18 @@ const config = {
   turbopack: {
     root: fileURLToPath(new URL(".", import.meta.url)),
   },
+  ...(process.env.NEXT_LOW_MEMORY_BUILD === "1"
+    ? {
+        experimental: {
+          cpus: 2,
+          memoryBasedWorkersCount: true,
+          staticGenerationMaxConcurrency: 2,
+          turbopackPluginRuntimeStrategy: "workerThreads",
+          turbopackGc: true,
+          webpackMemoryOptimizations: true,
+        },
+      }
+    : {}),
   devIndicators: false,
   onDemandEntries: {
     // Keep workspace & MONOLITH automation routes warm in dev mode instead of
