@@ -2,21 +2,31 @@
 # Deploy via Render Dashboard -> New -> Blueprint -> connect this repository.
 # Docs: https://docs.render.com/blueprint-spec
 
+databases:
+  - name: luminaai-db
+    databaseName: luminaai
+    user: luminaai
+    plan: free
+
 services:
   - type: web
     name: luminaai
     runtime: docker
     dockerfilePath: ./deer-flow-main/Dockerfile.render
     dockerContext: ./deer-flow-main
-    plan: starter
+    plan: free
     healthCheckPath: /health
-    # Uncomment the disk block below on paid plans (Starter+) to persist SQLite data,
-    # uploaded files, conversation threads, and generated credentials across deploys.
+    # Uncomment the disk block below on paid plans (Starter+) to persist uploaded
+    # files and runtime artifacts across deploys when using SQLite/local storage.
     # disk:
     #   name: luminaai-data
     #   mountPath: /var/data/luminaai
     #   sizeGB: 10
     envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: luminaai-db
+          property: connectionString
       - key: BETTER_AUTH_SECRET
         generateValue: true
       - key: AUTH_JWT_SECRET
@@ -26,6 +36,6 @@ services:
       # Set LUMINA_AI_HOME=/var/data/luminaai if you enable the persistent disk above.
       - key: LUMINA_AI_HOME
         value: /app/backend/.lumina-ai
-      # Optional: if using your local PC's Ollama via Cloudflare Tunnel, set OLLAMA_BASE_URL
-      # in the Render dashboard (e.g. https://xxxx.trycloudflare.com) — no API key needed.
+      # Add at least one LLM provider env var in the Render dashboard (Environment tab):
+      # GEMINI_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, or OLLAMA_BASE_URL.
       # Or upload your config.yaml under Secret Files (/etc/secrets/config.yaml).

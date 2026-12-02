@@ -18,7 +18,7 @@ if [ ! -f "$LUMINA_AI_CONFIG_PATH" ]; then
     cp /etc/secrets/config.yaml "$LUMINA_AI_CONFIG_PATH"
   elif [ -f /app/config.example.yaml ]; then
     cp /app/config.example.yaml "$LUMINA_AI_CONFIG_PATH"
-    # Auto-wire optional free/local providers from environment variables if set.
+    # Auto-wire database and optional LLM providers from environment variables if set.
     /app/backend/.venv/bin/python - <<'PY'
 import os
 from pathlib import Path
@@ -26,6 +26,16 @@ import yaml
 
 cfg_path = Path(os.environ["LUMINA_AI_CONFIG_PATH"])
 data = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+updated = False
+
+database_url = (os.environ.get("DATABASE_URL") or "").strip()
+if database_url:
+    db_cfg = dict(data.get("database") or {})
+    db_cfg["backend"] = "postgres"
+    db_cfg["postgres_url"] = "$DATABASE_URL"
+    data["database"] = db_cfg
+    updated = True
+
 models = list(data.get("models") or [])
 
 ollama_url = (os.environ.get("OLLAMA_BASE_URL") or "").strip()
@@ -69,6 +79,9 @@ if os.environ.get("OPENAI_API_KEY"):
 
 if models:
     data["models"] = models
+    updated = True
+
+if updated:
     cfg_path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
 PY
   fi

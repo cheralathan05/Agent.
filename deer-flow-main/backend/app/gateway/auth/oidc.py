@@ -25,6 +25,7 @@ logger = logging.getLogger(__name__)
 OIDC_DISCOVERY_PATH = "/.well-known/openid-configuration"
 METADATA_CACHE_TTL = 300  # 5 minutes
 JWKS_CACHE_TTL = 300
+ID_TOKEN_CLOCK_SKEW_LEEWAY_SECONDS = 30
 
 
 @dataclass(frozen=True)
@@ -183,6 +184,7 @@ class OIDCService:
         state: str,
         nonce: str | None = None,
         code_challenge: str | None = None,
+        extra_params: dict[str, str] | None = None,
     ) -> str:
         """Build the OIDC authorization URL for the provider.
 
@@ -200,6 +202,10 @@ class OIDCService:
         if code_challenge:
             params["code_challenge"] = code_challenge
             params["code_challenge_method"] = "S256"
+        if extra_params:
+            for key, value in extra_params.items():
+                if key not in params and isinstance(value, str) and value:
+                    params[key] = value
 
         endpoint = urlsplit(metadata.authorization_endpoint)
         # OAuth endpoints may already have a query (RFC 6749 section 3.1).
@@ -352,6 +358,7 @@ class OIDCService:
                 algorithms=allowed_algorithms,
                 audience=client_id,
                 issuer=metadata.issuer,
+                leeway=ID_TOKEN_CLOCK_SKEW_LEEWAY_SECONDS,
                 options={
                     "verify_exp": True,
                     "verify_iat": True,
@@ -472,8 +479,34 @@ class OIDCService:
             except OIDCError as exc:
                 logger.warning("OIDC userinfo fetch failed (continuing with ID token): %s", exc)
 
+        return self.identity_from_claims(provider_id, claims, userinfo)
+
+    async def authenticate_id_token(
+        self,
+        provider_id: str,
+        metadata: OIDCMetadata,
+        client_id: str,
+        id_token: str,
+        nonce: str | None = None,
+    ) -> OIDCIdentity:
+        """Validate a provider-issued ID token directly and return a normalized ``OIDCIdentity``."""
+        claims = await self.validate_id_token(
+            metadata=metadata,
+            client_id=client_id,
+            id_token=id_token,
+            nonce=nonce,
+        )
+        return self.identity_from_claims(provider_id, claims)
+
+    @staticmethod
+    def identity_from_claims(
+        provider_id: str,
+        claims: dict[str, Any],
+        userinfo: dict[str, Any] | None = None,
+    ) -> OIDCIdentity:
+        """Build a normalized ``OIDCIdentity`` from validated ID token and optional userinfo claims."""
         # Merge userinfo into claims (userinfo takes precedence for email)
-        merged = {**claims, **userinfo}
+        merged = {**claims, **(userinfo or {})}
 
         email = merged.get("email") or ""
         email_verified = merged.get("email_verified") is True

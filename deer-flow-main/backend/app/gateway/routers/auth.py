@@ -39,7 +39,7 @@ from app.gateway.auth.user_provisioning import get_or_provision_oidc_user
 from app.gateway.csrf_middleware import CSRF_COOKIE_NAME, _request_origin, auth_csrf_cookie_settings, generate_csrf_token, is_secure_request
 from app.gateway.deps import get_current_user_from_request, get_local_provider
 from app.gateway.utils import constant_time_equals, sanitize_log_param
-from luminaai.config.auth_config import OIDCAuthConfig, OIDCProviderConfig
+from luminaai.config.auth_config import GOOGLE_OIDC_PROVIDER_ID, OIDCAuthConfig, OIDCProviderConfig, apply_oidc_env_defaults
 from luminaai.persistence.login_throttle import LoginThrottleStore
 
 logger = logging.getLogger(__name__)
@@ -998,7 +998,22 @@ def _set_csrf_cookie(response: Response, request: Request) -> None:
 def _live_oidc_config() -> OIDCAuthConfig:
     from luminaai.config.app_config import get_app_config
 
-    return get_app_config().auth.oidc
+    try:
+        oidc = get_app_config().auth.oidc
+    except FileNotFoundError:
+        return apply_oidc_env_defaults(OIDCAuthConfig())
+    if isinstance(oidc, OIDCAuthConfig):
+        return apply_oidc_env_defaults(oidc)
+    return oidc
+
+
+def _oidc_endpoint_overrides(provider_config: OIDCProviderConfig) -> dict[str, str | None]:
+    return {
+        "authorization_endpoint": provider_config.authorization_endpoint,
+        "token_endpoint": provider_config.token_endpoint,
+        "userinfo_endpoint": provider_config.userinfo_endpoint,
+        "jwks_uri": provider_config.jwks_uri,
+    }
 
 
 async def _oidc_config() -> OIDCAuthConfig:
@@ -1091,12 +1106,7 @@ async def oauth_login(
     code_challenge = compute_code_challenge(code_verifier) if code_verifier else None
 
     # Get provider metadata via discovery
-    overrides = {
-        "authorization_endpoint": provider_config.authorization_endpoint,
-        "token_endpoint": provider_config.token_endpoint,
-        "userinfo_endpoint": provider_config.userinfo_endpoint,
-        "jwks_uri": provider_config.jwks_uri,
-    }
+    overrides = _oidc_endpoint_overrides(provider_config)
     service = _get_oidc_service()
     try:
         metadata = await service.discover(provider_config.issuer, overrides)
@@ -1112,6 +1122,7 @@ async def oauth_login(
         state=state_value,
         nonce=nonce_value,
         code_challenge=code_challenge,
+        extra_params=getattr(provider_config, "extra_auth_params", None),
     )
 
     # Set signed state cookie
@@ -1157,8 +1168,12 @@ async def oauth_callback(
             sanitize_log_param(error),
             sanitize_log_param(error_description) if error_description is not None else None,
         )
-        redirect = _build_error_redirect(oidc_config.frontend_base_url, "sso_failed")
-        return RedirectResponse(url=redirect, status_code=status.HTTP_302_FOUND)
+        error_code = "sso_cancelled" if error == "access_denied" else "sso_failed"
+        redirect = _build_error_redirect(oidc_config.frontend_base_url, error_code)
+        redirect_response = RedirectResponse(url=redirect, status_code=status.HTTP_302_FOUND)
+        if _OIDC_PROVIDER_KEY_RE.match(provider):
+            delete_state_cookie(redirect_response, request, provider)
+        return redirect_response
 
     if not oidc_config.enabled:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="SSO authentication is not enabled")
@@ -1185,12 +1200,7 @@ async def oauth_callback(
     redirect_uri = _resolve_oidc_redirect_uri(request, provider, provider_config)
 
     # ── Get metadata ─────────────────────────────────────────────────
-    overrides = {
-        "authorization_endpoint": provider_config.authorization_endpoint,
-        "token_endpoint": provider_config.token_endpoint,
-        "userinfo_endpoint": provider_config.userinfo_endpoint,
-        "jwks_uri": provider_config.jwks_uri,
-    }
+    overrides = _oidc_endpoint_overrides(provider_config)
     service = _get_oidc_service()
     try:
         metadata = await service.discover(provider_config.issuer, overrides)
@@ -1214,7 +1224,9 @@ async def oauth_callback(
     except OIDCError as exc:
         logger.error("OIDC callback authentication failed for %s: %s", provider, exc)
         redirect = _build_error_redirect(oidc_config.frontend_base_url, "sso_failed")
-        return RedirectResponse(url=redirect, status_code=status.HTTP_302_FOUND)
+        redirect_response = RedirectResponse(url=redirect, status_code=status.HTTP_302_FOUND)
+        delete_state_cookie(redirect_response, request, provider)
+        return redirect_response
 
     # ── Provision / link user ────────────────────────────────────────
     try:
@@ -1227,7 +1239,9 @@ async def oauth_callback(
         error_code = error_map.get(exc.status_code, "sso_failed")
         logger.warning("OIDC user provisioning failed for %s (%s): %s", identity.email, provider, exc.detail)
         redirect = _build_error_redirect(oidc_config.frontend_base_url, error_code)
-        return RedirectResponse(url=redirect, status_code=status.HTTP_302_FOUND)
+        redirect_response = RedirectResponse(url=redirect, status_code=status.HTTP_302_FOUND)
+        delete_state_cookie(redirect_response, request, provider)
+        return redirect_response
 
     user = result["user"]
 
@@ -1251,6 +1265,69 @@ async def oauth_callback(
     delete_state_cookie(redirect_response, request, provider)
 
     return redirect_response
+
+
+class GoogleTokenLoginRequest(BaseModel):
+    """Request model for Google Identity Services / One Tap ID token login."""
+
+    id_token: str = Field(..., min_length=16, max_length=16384)
+    remember_me: bool = True
+
+
+@router.post("/oauth/google/token", response_model=LoginResponse)
+async def google_id_token_login(request: Request, response: Response, body: GoogleTokenLoginRequest):
+    """Authenticate using a Google-issued OIDC ID token (e.g. Google One Tap or mobile SDK).
+
+    Verifies the token signature against Google's JWKS, checks issuer/audience/
+    expiration, provisions or resolves the user according to the Google OIDC
+    policy, and issues the standard HttpOnly LuminaAI session cookie.
+    """
+    setattr(request.state, SKIP_AUTH_CSRF_COOKIE_STATE_ATTR, True)
+    client_ip = await _get_client_ip(request)
+    await _check_rate_limit(client_ip)
+
+    oidc_config = await _oidc_config()
+    if not oidc_config.enabled:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="SSO authentication is not enabled")
+
+    provider_config = oidc_config.providers.get(GOOGLE_OIDC_PROVIDER_ID)
+    if not provider_config:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Google authentication is not configured")
+
+    service = _get_oidc_service()
+    try:
+        metadata = await service.discover(provider_config.issuer, _oidc_endpoint_overrides(provider_config))
+    except OIDCError as exc:
+        logger.error("Google OIDC discovery failed: %s", exc)
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Failed to connect to Google authentication service")
+
+    try:
+        identity = await service.authenticate_id_token(
+            provider_id=GOOGLE_OIDC_PROVIDER_ID,
+            metadata=metadata,
+            client_id=provider_config.client_id,
+            id_token=body.id_token,
+        )
+    except OIDCError as exc:
+        logger.warning("Google ID token validation failed: %s", exc)
+        await _record_login_failure(client_ip)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=AuthErrorResponse(code=AuthErrorCode.INVALID_CREDENTIALS, message="Invalid or expired Google ID token").model_dump(),
+        )
+
+    result = await get_or_provision_oidc_user(GOOGLE_OIDC_PROVIDER_ID, provider_config, identity, get_local_provider())
+    user = result["user"]
+
+    await _record_login_success(client_ip)
+    token = create_access_token(str(user.id), token_version=user.token_version)
+    _set_session_cookie(response, token, request, remember_me=body.remember_me)
+    setattr(request.state, SKIP_AUTH_CSRF_COOKIE_STATE_ATTR, False)
+
+    return LoginResponse(
+        expires_in=get_auth_config().token_expiry_days * 24 * 3600,
+        needs_setup=user.needs_setup,
+    )
 
 
 def _build_error_redirect(frontend_base_url: str | None, error_code: str) -> str:

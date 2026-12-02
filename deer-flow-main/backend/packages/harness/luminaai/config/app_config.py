@@ -14,7 +14,7 @@ from luminaai.config._boolean_guards import reject_boolean
 from luminaai.config.acp_config import ACPAgentConfig, load_acp_config_from_dict
 from luminaai.config.agent_storage_config import AgentStorageConfig
 from luminaai.config.agents_api_config import AgentsApiConfig, load_agents_api_config_from_dict
-from luminaai.config.auth_config import AuthAppConfig
+from luminaai.config.auth_config import AuthAppConfig, apply_oidc_env_defaults
 from luminaai.config.authorization_config import AuthorizationConfig, load_authorization_config_from_dict
 from luminaai.config.blob_storage_config import BlobStorageConfig, load_blob_storage_config_from_dict
 from luminaai.config.channel_connections_config import ChannelConnectionsConfig
@@ -550,6 +550,14 @@ class AppConfig(BaseModel):
         config_data["extensions"] = extensions_data
 
         result = cls.model_validate(config_data)
+        raw_auth = config_data.get("auth")
+        raw_oidc = raw_auth.get("oidc") if isinstance(raw_auth, Mapping) else None
+        explicit_oidc_enabled = (
+            raw_oidc.get("enabled")
+            if isinstance(raw_oidc, Mapping) and "enabled" in raw_oidc and isinstance(raw_oidc.get("enabled"), bool)
+            else None
+        )
+        result.auth.oidc = apply_oidc_env_defaults(result.auth.oidc, explicit_enabled=explicit_oidc_enabled)
         if not result.models:
             logger.warning(
                 "No models are configured in %s. Add at least one entry under `models:` (see the commented examples in config.example.yaml) or run `make setup`.",

@@ -55,6 +55,7 @@ _PUBLIC_PATH_PREFIXES: tuple[str, ...] = (
 _PUBLIC_EXACT_PATHS: frozenset[str] = frozenset(
     {
         "/api/v1/auth/login/local",
+        "/api/v1/auth/oauth/google/token",
         "/api/v1/auth/register",
         "/api/v1/auth/forgot-password",
         "/api/v1/auth/reset-password",
