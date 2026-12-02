@@ -36,9 +36,11 @@ const config = {
           cpus: 2,
           memoryBasedWorkersCount: true,
           staticGenerationMaxConcurrency: 2,
-          turbopackPluginRuntimeStrategy: "workerThreads",
-          turbopackGc: true,
+          webpackBuildWorker: false,
           webpackMemoryOptimizations: true,
+          turbopackPluginRuntimeStrategy: "workerThreads",
+          turbopackMemoryEviction: "full",
+          turbopackGc: true,
         },
       }
     : {}),

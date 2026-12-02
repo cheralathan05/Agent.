@@ -47,11 +47,12 @@ COPY --from=backend-builder /app/backend/pyproject.toml /tmp/.backend-ready
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NEXT_LOW_MEMORY_BUILD=1 \
     NODE_OPTIONS="--max-old-space-size=3072" \
+    MALLOC_ARENA_MAX=2 \
     RAYON_NUM_THREADS=2 \
     TOKIO_WORKER_THREADS=2 \
     UV_THREADPOOL_SIZE=2
 
-RUN cd /app/frontend && SKIP_ENV_VALIDATION=1 pnpm build \
+RUN cd /app/frontend && SKIP_ENV_VALIDATION=1 pnpm exec next build --webpack && pnpm run search:index \
     && rm -rf /app/frontend/.next/cache /tmp/.backend-ready
 
 # ── Stage 3: Unified Runtime ─────────────────────────────────────────────────
