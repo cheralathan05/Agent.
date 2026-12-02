@@ -78,4 +78,14 @@ test.describe("workspace login bounce", () => {
 
     await expect(page).toHaveURL("/login");
   });
+
+  test("root '/' sends unauthenticated visitors straight to /login without playing entry intro first", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(page).toHaveURL("/login");
+    await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
+    await expect(page.getByTestId("monolith-tunnel-stage")).toHaveCount(0);
+  });
 });

@@ -1131,7 +1131,7 @@ export function MonolithDestinationPortal({
   }, [onExitToSite, stage, triggerLaunchFromVisor]);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#040507] text-white select-none">
+    <div className="relative min-h-dvh w-full overflow-hidden bg-[#040507] text-white select-none">
       {/* Background 60fps Starfield + 3D Pixel-Mosaic Planets + Particles */}
       <canvas
         ref={canvasRef}
@@ -1192,7 +1192,7 @@ export function MonolithDestinationPortal({
           STAGE B: "SELECT A DESTINATION" -> LOGIN (LEFT) & SIGN UP (RIGHT)
          =============================================================== */}
       {stage === "select" && (
-        <div className="relative z-10 flex min-h-screen w-full flex-col items-center justify-between px-4 py-8 sm:py-12">
+        <div className="relative z-10 flex min-h-dvh w-full flex-col items-center justify-between px-4 py-8 sm:py-12">
           <div
             ref={selectHeaderRef}
             className="flex flex-col items-center text-center"
@@ -1219,7 +1219,7 @@ export function MonolithDestinationPortal({
               onFocus={() => setHoveredPlanet("login")}
               onBlur={() => setHoveredPlanet(null)}
               style={{ left: "31%", top: "54%" }}
-              className="pointer-events-auto absolute flex h-44 w-44 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-full pt-10 focus:outline-none sm:h-72 sm:w-72 sm:pt-14"
+              className="pointer-events-auto absolute flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-full pt-8 focus:outline-none sm:h-72 sm:w-72 sm:pt-14"
             >
               <PixelText
                 text="LOGIN"
@@ -1244,7 +1244,7 @@ export function MonolithDestinationPortal({
               onFocus={() => setHoveredPlanet("signup")}
               onBlur={() => setHoveredPlanet(null)}
               style={{ left: "69%", top: "54%" }}
-              className="pointer-events-auto absolute flex h-48 w-48 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-full pt-10 focus:outline-none sm:h-76 sm:w-76 sm:pt-14"
+              className="pointer-events-auto absolute flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-full pt-8 focus:outline-none sm:h-76 sm:w-76 sm:pt-14"
             >
               <PixelText
                 text="SIGN UP"
@@ -1281,7 +1281,7 @@ export function MonolithDestinationPortal({
           STAGE C: INTERACTIVE 3D PIXEL SPHERE + LOGIN / SIGN UP FORM
          =============================================================== */}
       {(stage === "login" || stage === "signup") && (
-        <div className="relative z-10 flex min-h-screen w-full flex-col px-5 py-7 sm:px-10 sm:py-9">
+        <div className="relative z-10 flex min-h-dvh w-full flex-col px-5 py-7 sm:px-10 sm:py-9">
           {/* Interactive Sphere Drag-Orbit Region (strictly on the sphere half behind content) */}
           {!skipAnimation && (
             <div
@@ -1381,7 +1381,7 @@ export function MonolithDestinationPortal({
 
           {/* Form Placement Opposite the Active Mosaic Planet (unchanged Login / Sign Up form) */}
           <div
-            className={`relative z-20 mt-44 flex flex-1 items-center sm:mt-0 ${
+            className={`relative z-20 mt-16 flex flex-1 items-center sm:mt-0 ${
               stage === "login"
                 ? "justify-center md:justify-end md:pr-[6%] lg:pr-[10%]"
                 : "justify-center md:justify-start md:pl-[6%] lg:pl-[10%]"

@@ -556,7 +556,7 @@ function renderTunnelFrame(
 
 function shouldAutoPlayOnPath(pathname: string | null): boolean {
   if (!pathname) return false;
-  return pathname === "/" || pathname.startsWith("/workspace");
+  return pathname.startsWith("/workspace");
 }
 
 function isAutomatedOrReducedMotion(): boolean {
@@ -597,22 +597,14 @@ export function EntryAnimationProvider({ children }: { children: ReactNode }) {
     initialCheckedRef.current = true;
 
     if (runIdRef.current > 0) return;
-    if (isAutomatedOrReducedMotion()) return;
 
+    // Only play unprompted workspace entry animation when explicitly requested
+    // via `?intro=1`; normal flows trigger the sequence right after login/signup.
     const forceIntro =
       typeof window !== "undefined" &&
       new URLSearchParams(window.location.search).get("intro") === "1";
-
-    if (!forceIntro) {
-      try {
-        if (sessionStorage.getItem(SESSION_SEEN_KEY) === "1") {
-          return;
-        }
-        sessionStorage.setItem(SESSION_SEEN_KEY, "1");
-      } catch {
-        // Proceed if sessionStorage is unavailable
-      }
-    }
+    if (!forceIntro) return;
+    if (isAutomatedOrReducedMotion()) return;
 
     runIdRef.current += 1;
     setActiveRun({ id: runIdRef.current, mode: "enter" });

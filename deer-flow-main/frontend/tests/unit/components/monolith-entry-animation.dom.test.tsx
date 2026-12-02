@@ -64,28 +64,26 @@ afterEach(() => {
 });
 
 describe("EntryAnimationProvider", () => {
-  it("auto-plays once on website entry for '/' and '/workspace'", () => {
+  it("does not auto-play at startup on '/' or '/workspace' before login/signup", () => {
     mockPathname = "/";
     render(
       <EntryAnimationProvider>
         <TriggerHarness />
       </EntryAnimationProvider>,
     );
+    expect(screen.queryByRole("dialog")).toBeNull();
 
-    const dialog = screen.getByRole("dialog", {
-      name: /MONOLITH entry sequence/i,
-    });
-    expect(dialog).toBeTruthy();
-    expect(screen.getByTestId("monolith-tunnel-stage")).toBeTruthy();
-    expect(
-      screen.getByText(/We built MONOLITH all-in on agents/i),
-    ).toBeTruthy();
-    expect(screen.getByText("INTELLIGENCE")).toBeTruthy();
-    expect(screen.getByText("HARNESS")).toBeTruthy();
-    expect(screen.getAllByRole("img").length).toBe(10);
+    cleanup();
+    mockPathname = "/workspace/chats/new";
+    render(
+      <EntryAnimationProvider>
+        <TriggerHarness />
+      </EntryAnimationProvider>,
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("does not auto-play on '/login', but plays tailored copy on signin and signup triggers", () => {
+  it("does not auto-play on '/login', and plays Stage 1 & Stage 2 after signin and signup triggers", () => {
     mockPathname = "/login";
     render(
       <EntryAnimationProvider>
@@ -96,10 +94,17 @@ describe("EntryAnimationProvider", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Trigger Signin" }));
+    expect(
+      screen.getByRole("dialog", { name: /LuminaAI entry sequence/i }),
+    ).toBeTruthy();
+    expect(screen.getByTestId("monolith-tunnel-stage")).toBeTruthy();
+    expect(screen.getByText(/Signing in to LuminaAI/i)).toBeTruthy();
     expect(screen.getByText("SESSION")).toBeTruthy();
     expect(screen.getByText("VERIFIED")).toBeTruthy();
+    expect(screen.getAllByRole("img").length).toBe(10);
 
     fireEvent.click(screen.getByRole("button", { name: "Trigger Signup" }));
+    expect(screen.getByText(/Welcome to LuminaAI/i)).toBeTruthy();
     expect(screen.getByText("ACCOUNT")).toBeTruthy();
     expect(screen.getByText("CREATED")).toBeTruthy();
   });
@@ -112,6 +117,7 @@ describe("EntryAnimationProvider", () => {
       </EntryAnimationProvider>,
     );
 
+    fireEvent.click(screen.getByRole("button", { name: "Trigger Signin" }));
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
     fireEvent.keyDown(window, { key: "Escape" });

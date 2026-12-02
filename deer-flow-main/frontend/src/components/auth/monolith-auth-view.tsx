@@ -230,7 +230,7 @@ export function MonolithAuthPortalView({
       initialStage={
         skipAnimation || initialError || systemNeedsAdminSetup
           ? "login"
-          : "visor"
+          : "select"
       }
       skipAnimation={skipAnimation}
       onExitToSite={onExitToSite}
